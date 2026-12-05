@@ -1,5 +1,7 @@
 package app.threedollars.manager.feature.storemanagement.components.profile
 
+import app.threedollars.manager.feature.storemanagement.components.reorder.moved
+
 internal const val MAX_REPRESENTATIVE_PHOTO_COUNT = 10
 
 internal sealed interface RepresentativePhoto {
@@ -35,6 +37,8 @@ internal data class RepresentativePhotoState(
             .map { RepresentativePhoto.Local(it) }
         return if (newPhotos.isEmpty()) this else copy(photos = newPhotos + photos)
     }
+
+    fun move(fromIndex: Int, toIndex: Int): RepresentativePhotoState = copy(photos = photos.moved(fromIndex, toIndex))
 
     fun remove(index: Int): RepresentativePhotoState =
         if (!canDelete || index !in photos.indices) this else copy(photos = photos.filterIndexed { i, _ -> i != index })

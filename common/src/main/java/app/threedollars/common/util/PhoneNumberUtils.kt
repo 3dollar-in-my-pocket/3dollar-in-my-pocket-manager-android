@@ -1,53 +1,75 @@
 package app.threedollars.common.util
 
 object PhoneNumberUtils {
-    private const val PHONE_NUMBER_DIGIT_COUNT = 11
 
-    private val PHONE_NUMBER_PATTERN = Regex("^010-\\d{4}-\\d{4}$")
+    private enum class ContactNumberType(val groupLengths: List<List<Int>>) {
+        MOBILE(listOf(listOf(3, 4, 4))),
+        SEOUL(listOf(listOf(2, 3, 4), listOf(2, 4, 4))),
+        AREA(listOf(listOf(3, 3, 4), listOf(3, 4, 4))),
+        SAFE(listOf(listOf(4, 4, 4))),
+        REPRESENTATIVE(listOf(listOf(4, 4))),
+        ;
 
-    private val DIGITS_ONLY_PATTERN = Regex("^010\\d{8}$")
+        val maxDigits: Int get() = groupLengths.maxOf { it.sum() }
 
-    fun isValidPhoneNumber(phoneNumber: String): Boolean {
-        return PHONE_NUMBER_PATTERN.matches(phoneNumber.trim())
+        fun isComplete(digitCount: Int): Boolean = groupLengths.any { it.sum() == digitCount }
+
+        fun groupsFor(digitCount: Int): List<Int> =
+            groupLengths.firstOrNull { it.sum() >= digitCount } ?: groupLengths.last()
     }
 
-    fun formatPhoneNumber(input: String): String {
-        val digitsOnly = input.replace(Regex("[^0-9]"), "")
+    private fun String.digitsOnly(): String = filter(Char::isDigit)
 
-        return when {
-            digitsOnly.isEmpty() -> ""
-            digitsOnly.length <= 3 -> digitsOnly
-            digitsOnly.length <= 7 -> "${digitsOnly.substring(0, 3)}-${digitsOnly.substring(3)}"
-            digitsOnly.length <= PHONE_NUMBER_DIGIT_COUNT -> "${digitsOnly.substring(0, 3)}-${digitsOnly.substring(3, 7)}-${digitsOnly.substring(7)}"
-            else -> "${digitsOnly.substring(0, 3)}-${digitsOnly.substring(3, 7)}-${digitsOnly.substring(7, PHONE_NUMBER_DIGIT_COUNT)}"
-        }
+    private fun typeOf(digits: String): ContactNumberType? = when {
+        digits.startsWith("02") -> ContactNumberType.SEOUL
+        digits.startsWith("050") -> ContactNumberType.SAFE
+        digits.startsWith("01") -> ContactNumberType.MOBILE
+        digits.length >= 2 && digits.startsWith("0") -> ContactNumberType.AREA
+        digits.length >= 2 && digits[0] == '1' && digits[1] in REPRESENTATIVE_SECOND_DIGITS -> ContactNumberType.REPRESENTATIVE
+        else -> null
+    }
+
+    private fun isValidPrefix(digits: String): Boolean = when (digits.length) {
+        0 -> true
+        1 -> digits[0] == '0' || digits[0] == '1'
+        else -> typeOf(digits) != null
     }
 
     fun isValidPhoneNumberInput(input: String): Boolean {
-        val digitsOnly = input.replace(Regex("[^0-9]"), "")
-
-        if (digitsOnly.isEmpty()) return true
-
-        if (digitsOnly.length > PHONE_NUMBER_DIGIT_COUNT) return false
-
-        return when (digitsOnly.length) {
-            1 -> digitsOnly.startsWith("0")
-            2 -> digitsOnly.startsWith("01")
-            else -> digitsOnly.startsWith("010")
-        }
+        val digits = input.digitsOnly()
+        val type = typeOf(digits)
+        return isValidPrefix(digits) && (type == null || digits.length <= type.maxDigits)
     }
+
+    fun isValidPhoneNumber(phoneNumber: String): Boolean =
+        isCompletePhoneNumber(phoneNumber) && phoneNumber.trim() == formatPhoneNumber(phoneNumber)
 
     fun isCompletePhoneNumber(phoneNumber: String): Boolean {
-        val digitsOnly = phoneNumber.replace(Regex("[^0-9]"), "")
-        return DIGITS_ONLY_PATTERN.matches(digitsOnly)
+        val digits = phoneNumber.digitsOnly()
+        return typeOf(digits)?.isComplete(digits.length) == true
     }
 
-    fun toApiFormat(phoneNumber: String): String {
-        val digitsOnly = phoneNumber.replace(Regex("[^0-9]"), "")
-        return if (DIGITS_ONLY_PATTERN.matches(digitsOnly)) {
-            "${digitsOnly.substring(0, 3)}-${digitsOnly.substring(3, 7)}-${digitsOnly.substring(7)}"
-        } else {
-            ""
-        }
+    fun formatPhoneNumber(input: String): String {
+        val digits = input.digitsOnly()
+        val type = typeOf(digits) ?: return digits
+        val limited = digits.take(type.maxDigits)
+        return splitByGroups(limited, type.groupsFor(limited.length))
     }
+
+    fun toApiFormat(phoneNumber: String): String =
+        if (isCompletePhoneNumber(phoneNumber)) formatPhoneNumber(phoneNumber) else ""
+
+    private fun splitByGroups(digits: String, groups: List<Int>): String {
+        val parts = mutableListOf<String>()
+        var start = 0
+        groups.forEachIndexed { index, length ->
+            if (start >= digits.length) return@forEachIndexed
+            val end = if (index == groups.lastIndex) digits.length else minOf(start + length, digits.length)
+            parts += digits.substring(start, end)
+            start = end
+        }
+        return parts.joinToString("-")
+    }
+
+    private val REPRESENTATIVE_SECOND_DIGITS = setOf('5', '6', '8')
 }

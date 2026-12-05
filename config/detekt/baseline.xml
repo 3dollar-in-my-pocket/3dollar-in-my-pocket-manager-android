@@ -50,7 +50,6 @@
     <ID>ReturnCount:CouponViewModel.kt$CouponViewModel$fun confirmClose()</ID>
     <ID>ReturnCount:ErrorMessage.kt$fun String?.toDisplayErrorMessage(): String?</ID>
     <ID>ReturnCount:MessageViewModel.kt$MessageViewModel$fun send()</ID>
-    <ID>ReturnCount:PhoneNumberUtils.kt$PhoneNumberUtils$fun isValidPhoneNumberInput(input: String): Boolean</ID>
     <ID>ReturnCount:StorePostViewModel.kt$StorePostViewModel$private suspend fun uploadLocalPhotos( photos: List&lt;UploadPhoto&gt;, localBodies: (UploadPhoto.Local) -&gt; RequestBody?, ): List&lt;String&gt;?</ID>
     <ID>ReturnCount:SystemUtils.kt$internal fun Context.getCurrentLocationName(location: LatLng?): String</ID>
     <ID>SwallowedException:CoroutineUtils.kt$e: CancellationException</ID>

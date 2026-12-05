@@ -1,0 +1,50 @@
+package app.threedollars.manager.feature.storemanagement.components.profile
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class StoreInfoEditRulesTest {
+
+    @Test
+    fun `TH1679_TC38_스킴이_없는_SNS_주소는_https를_붙이고_http는_그대로_둔다`() {
+        assertEquals("https://instagram.com/abc", normalizeSnsUrl(" instagram.com/abc "))
+        assertEquals("http://blog.naver.com/abc", normalizeSnsUrl("http://blog.naver.com/abc"))
+        assertEquals("HTTPS://instagram.com/abc", normalizeSnsUrl("HTTPS://instagram.com/abc"))
+        assertEquals("", normalizeSnsUrl("   "))
+    }
+
+    @Test
+    fun `TH1679_TC38_정규화한_값이_기존과_같으면_변경으로_보지_않는다`() {
+        val photos = RepresentativePhotoState.from(listOf("https://cdn/a.png"))
+        val original = ProfileEditForm(name = "가게", snsUrl = normalizeSnsUrl("https://instagram.com/abc"), categoryIds = listOf("1"), contactNumber = "", photos = photos)
+        val edited = original.copy(snsUrl = normalizeSnsUrl("instagram.com/abc"))
+
+        val patch = edited.toPatch(original = original)
+
+        assertNull(patch.snsUrl)
+    }
+
+    @Test
+    fun `TH1679_TC39_사진_순서를_바꿔도_새로_올린_URL은_원래_사진_자리에_들어간다`() {
+        val state = RepresentativePhotoState.from(listOf("https://cdn/a.png", "https://cdn/b.png"))
+            .add(listOf("content://new1", "content://new2"))
+
+        val reordered = state.move(fromIndex = 0, toIndex = 3)
+
+        assertEquals(listOf("content://new2", "https://cdn/a.png", "https://cdn/b.png", "content://new1"), reordered.photos.map { it.model })
+        assertEquals(
+            listOf("https://cdn/new2.png", "https://cdn/a.png", "https://cdn/b.png", "https://cdn/new1.png"),
+            reordered.resolveImageUrls(reordered.uploadTargets.map { "https://cdn/" + it.uri.removePrefix("content://") + ".png" }),
+        )
+    }
+
+    @Test
+    fun `TH1679_TC39_순서만_바꿔도_변경으로_본다`() {
+        val urls = listOf("https://cdn/a.png", "https://cdn/b.png")
+        val state = RepresentativePhotoState.from(urls)
+
+        assertEquals(true, state.move(fromIndex = 0, toIndex = 1).isChangedFrom(urls))
+        assertEquals(false, state.move(fromIndex = 0, toIndex = 0).isChangedFrom(urls))
+    }
+}

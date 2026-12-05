@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -28,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -36,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import app.threedollars.common.ext.toast
 import app.threedollars.common.ui.Black
 import app.threedollars.common.ui.Gray40
@@ -43,17 +46,35 @@ import app.threedollars.common.ui.Gray5
 import app.threedollars.common.ui.Gray50
 import app.threedollars.common.ui.Green
 import app.threedollars.manager.feature.storemanagement.R
+import app.threedollars.manager.feature.storemanagement.components.reorder.rememberLazyListReorderState
+import app.threedollars.manager.feature.storemanagement.components.reorder.reorderDragHandle
 import coil.compose.AsyncImage
 
 private const val PREVIEW_ASPECT_RATIO = 327f / 204f
+private const val ADD_PHOTO_CELL_KEY = "add_photo_cell"
+private const val PHOTO_KEY_PREFIX = "photo:"
+private const val DRAGGING_SCALE = 1.05f
+
+private fun photoKey(photo: RepresentativePhoto): String = PHOTO_KEY_PREFIX + photo.model
 
 @Composable
 internal fun RepresentativePhotoSection(
     state: RepresentativePhotoState,
     onPhotosAdd: (List<String>) -> Unit,
     onPhotoDelete: (Int) -> Unit,
+    onPhotoMove: (Int, Int) -> Unit,
 ) {
     val context = LocalContext.current
+    val listState = rememberLazyListState()
+    val reorderState = rememberLazyListReorderState(
+        listState = listState,
+        isVertical = false,
+        isMovable = { key -> key != ADD_PHOTO_CELL_KEY },
+        onMove = { fromKey, toKey ->
+            val keys = state.photos.map { photoKey(it) }
+            onPhotoMove(keys.indexOf(fromKey), keys.indexOf(toKey))
+        },
+    )
     val request = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
     val multiplePicker = rememberLauncherForActivityResult(
         ActivityResultContracts.PickMultipleVisualMedia(maxItems = state.remainingCount.coerceAtLeast(2))
@@ -72,10 +93,11 @@ internal fun RepresentativePhotoSection(
         RepresentativePreview(imageModel = state.photos.firstOrNull()?.model)
         Spacer(modifier = Modifier.height(12.dp))
         LazyRow(
+            state = listState,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = PaddingValues(top = 4.dp, end = 4.dp)
         ) {
-            item {
+            item(key = ADD_PHOTO_CELL_KEY) {
                 PhotoAddCell(
                     count = state.count,
                     onClick = {
@@ -87,8 +109,21 @@ internal fun RepresentativePhotoSection(
                     }
                 )
             }
-            itemsIndexed(state.photos) { index, photo ->
+            itemsIndexed(state.photos, key = { _, photo -> photoKey(photo) }) { index, photo ->
+                val key = photoKey(photo)
+                val isDragging = reorderState.isDragging(key)
                 PhotoThumbnail(
+                    modifier = if (isDragging) {
+                        Modifier
+                            .zIndex(1f)
+                            .graphicsLayer {
+                                translationX = reorderState.dragOffset
+                                scaleX = DRAGGING_SCALE
+                                scaleY = DRAGGING_SCALE
+                            }
+                    } else {
+                        Modifier.animateItem()
+                    }.reorderDragHandle(reorderState, key),
                     imageModel = photo.model,
                     canDelete = state.canDelete,
                     onDelete = { onPhotoDelete(index) }
@@ -178,11 +213,12 @@ private fun PhotoAddCell(
 
 @Composable
 private fun PhotoThumbnail(
+    modifier: Modifier,
     imageModel: String,
     canDelete: Boolean,
     onDelete: () -> Unit,
 ) {
-    Box(modifier = Modifier.size(72.dp)) {
+    Box(modifier = modifier.size(72.dp)) {
         AsyncImage(
             model = imageModel,
             contentDescription = stringResource(id = R.string.store_photo_description),
@@ -212,5 +248,6 @@ private fun RepresentativePhotoSectionPreview() {
         state = RepresentativePhotoState.from(listOf("a", "b")),
         onPhotosAdd = {},
         onPhotoDelete = {},
+        onPhotoMove = { _, _ -> },
     )
 }
