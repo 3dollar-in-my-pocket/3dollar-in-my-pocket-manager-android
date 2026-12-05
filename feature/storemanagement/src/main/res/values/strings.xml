@@ -42,4 +42,7 @@
 
     <string name="message_request_failed">요청에 실패했습니다. 잠시 후 다시 시도해주세요.</string>
     <string name="message_bookmark_send_message">메세지 보내기</string>
+
+    <string name="store_post_like">좋아요</string>
+    <string name="store_post_like_count">좋아요 %1$d</string>
 </resources>

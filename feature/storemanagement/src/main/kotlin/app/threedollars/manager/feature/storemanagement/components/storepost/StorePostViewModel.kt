@@ -11,6 +11,7 @@ import app.threedollars.domain.usecase.GetStorePostListUseCase
 import app.threedollars.domain.usecase.ImageUploadUseCase
 import app.threedollars.domain.usecase.PatchStorePostUseCase
 import app.threedollars.domain.usecase.PostStorePostUseCase
+import app.threedollars.domain.usecase.PutStorePostStickersUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +31,7 @@ internal class StorePostViewModel @Inject constructor(
     private val patchStorePostUseCase: PatchStorePostUseCase,
     private val deleteStorePostUseCase: DeleteStorePostUseCase,
     private val imageUploadUseCase: ImageUploadUseCase,
+    private val putStorePostStickersUseCase: PutStorePostStickersUseCase,
 ) : ViewModel() {
 
     private val _stateFlow = MutableStateFlow(StorePostState())
@@ -40,6 +42,11 @@ internal class StorePostViewModel @Inject constructor(
 
     private val _uploadFinishedFlow = MutableSharedFlow<Unit>()
     val uploadFinishedFlow = _uploadFinishedFlow.asSharedFlow()
+
+    private val _likeFailedFlow = MutableSharedFlow<String>()
+    val likeFailedFlow = _likeFailedFlow.asSharedFlow()
+
+    private val likeRequestingPostIds = mutableSetOf<String>()
 
     private var skipNextTabReload = false
     private var scrollToTopAfterLoad = false
@@ -125,6 +132,26 @@ internal class StorePostViewModel @Inject constructor(
                 _stateFlow.update { it.withPostRemoved(postId) }
             } else {
                 _stateFlow.update { it.copy(isLoading = false, errorMessage = result.errorMessage.orDefault()) }
+            }
+        }
+    }
+
+    fun toggleLike(postId: String) {
+        val state = _stateFlow.value
+        val post = state.posts.firstOrNull { it.postId == postId } ?: return
+        if (!likeRequestingPostIds.add(postId)) return
+        val liked = !post.isLikedByMe
+        viewModelScope.launch {
+            val result = putStorePostStickersUseCase(
+                storeId = state.storeId,
+                postId = postId,
+                stickerIds = likeRequestStickerIds(liked),
+            )
+            likeRequestingPostIds.remove(postId)
+            if (result is Resource.Success) {
+                _stateFlow.update { it.withLiked(postId, liked) }
+            } else {
+                _likeFailedFlow.emit(result.errorMessage.orDefault())
             }
         }
     }

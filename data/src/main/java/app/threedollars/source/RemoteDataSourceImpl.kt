@@ -17,7 +17,6 @@ import app.threedollars.data.request.SignUpRequest
 import app.threedollars.data.request.StoreMessageCreateRequest
 import app.threedollars.data.request.StorePostRequest
 import app.threedollars.data.request.StorePreferenceRequest
-import app.threedollars.data.response.StorePreferenceResponse
 import app.threedollars.data.response.AppStatusResponse
 import app.threedollars.data.response.BossAccountInfoResponse
 import app.threedollars.data.response.BossEnumsResponse
@@ -38,10 +37,11 @@ import app.threedollars.data.response.StickersReplaceRequest
 import app.threedollars.data.response.StoreCategoriesResponse
 import app.threedollars.data.response.StoreMessageCreateResponse
 import app.threedollars.data.response.StoreMessageListResponse
-import app.threedollars.data.response.StoreRecommendationResponse
 import app.threedollars.data.response.StorePostCreateResponse
 import app.threedollars.data.response.StorePostListResponse
 import app.threedollars.data.response.StorePostResponse
+import app.threedollars.data.response.StorePreferenceResponse
+import app.threedollars.data.response.StoreRecommendationResponse
 import app.threedollars.data.response.StoreReviewResponse
 import app.threedollars.network.NetworkService
 import kotlinx.coroutines.CancellationException
@@ -386,6 +386,9 @@ internal class RemoteDataSourceImpl @Inject constructor(private val networkServi
         networkService.deleteStorePost(storeId = storeId, postId = postId)
     }
 
+    override suspend fun putStorePostStickers(storeId: String, postId: String, request: StickersReplaceRequest): Resource<String> = safeApiCall {
+        networkService.putStorePostStickers(storeId = storeId, postId = postId, stickersReplaceRequest = request)
+    }
 
     override suspend fun getStorePreference(storeId: String): Resource<StorePreferenceResponse> = safeApiCall {
         networkService.getStorePreference(storeId = storeId)

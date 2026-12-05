@@ -16,7 +16,6 @@ import app.threedollars.data.request.SignUpRequest
 import app.threedollars.data.request.StoreMessageCreateRequest
 import app.threedollars.data.request.StorePostRequest
 import app.threedollars.data.request.StorePreferenceRequest
-import app.threedollars.data.response.StorePreferenceResponse
 import app.threedollars.data.response.AppStatusResponse
 import app.threedollars.data.response.BossAccountInfoResponse
 import app.threedollars.data.response.BossEnumsResponse
@@ -38,10 +37,11 @@ import app.threedollars.data.response.StickersReplaceRequest
 import app.threedollars.data.response.StoreCategoriesResponse
 import app.threedollars.data.response.StoreMessageCreateResponse
 import app.threedollars.data.response.StoreMessageListResponse
-import app.threedollars.data.response.StoreRecommendationResponse
 import app.threedollars.data.response.StorePostCreateResponse
 import app.threedollars.data.response.StorePostListResponse
 import app.threedollars.data.response.StorePostResponse
+import app.threedollars.data.response.StorePreferenceResponse
+import app.threedollars.data.response.StoreRecommendationResponse
 import app.threedollars.data.response.StoreReviewResponse
 import app.threedollars.data.response.StoreReviewResponse.StoreReview
 import okhttp3.MultipartBody
@@ -279,6 +279,13 @@ internal interface NetworkService {
         @Path("postId") postId: String,
         @Body storePostRequest: StorePostRequest,
     ): Response<BaseResponse<StorePostResponse>>
+
+    @PUT("v1/store/{storeId}/news-post/{postId}/stickers")
+    suspend fun putStorePostStickers(
+        @Path("storeId") storeId: String,
+        @Path("postId") postId: String,
+        @Body stickersReplaceRequest: StickersReplaceRequest,
+    ): Response<BaseResponse<String>>
 
     @DELETE("v1/store/{storeId}/news-post/{postId}")
     suspend fun deleteStorePost(
