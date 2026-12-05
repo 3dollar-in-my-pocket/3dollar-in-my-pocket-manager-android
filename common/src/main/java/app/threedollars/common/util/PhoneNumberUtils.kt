@@ -1,7 +1,7 @@
 package app.threedollars.common.util
 
 object PhoneNumberUtils {
-    private const val PHONE_NUMBER_DIGIT_COUNT = 11 // CI 실패 확인용 주석, 곧 되돌린다
+    private const val PHONE_NUMBER_DIGIT_COUNT = 11
 
     private val PHONE_NUMBER_PATTERN = Regex("^010-\\d{4}-\\d{4}$")
 
