@@ -36,7 +36,5 @@ abstract class BaseFragment<VM : BaseViewModel> : Fragment() {
         }
     }
 
-    open fun initLoadingEvent(isLoading: Boolean) {
-        // progress 이벤트 처리
-    }
+    open fun initLoadingEvent(isLoading: Boolean) = Unit
 }

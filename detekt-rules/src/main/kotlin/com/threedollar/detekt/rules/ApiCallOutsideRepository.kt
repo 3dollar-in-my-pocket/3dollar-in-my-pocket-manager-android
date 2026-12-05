@@ -9,11 +9,6 @@ import io.gitlab.arturbosch.detekt.api.Rule
 import io.gitlab.arturbosch.detekt.api.Severity
 import org.jetbrains.kotlin.psi.KtImportDirective
 
-/**
- * R4: UI 계층(ViewModel·Activity·`ui`/`screen`/`feature` 패키지)에서 `:data` 의 네트워크·DTO·Retrofit 을 직접 쓰지 않는다.
- * feature 모듈은 `scripts/check-module-deps.sh` 가 `:data` 의존을 막고, 이 규칙은 `:app` 안의 화면까지 막는다.
- * iOS `no_network_outside_repository` 와 같다.
- */
 class ApiCallOutsideRepository(config: Config = Config.empty) : Rule(config) {
     override val issue = Issue(
         id = javaClass.simpleName,

@@ -85,10 +85,7 @@ class SplashViewModel @Inject constructor(
                                 }
                             }
                         }
-                        "503" -> {
-                            // 503 에러는 MaintenanceInterceptor에서 처리됨
-                            // 화면 전환 없이 점검 화면만 표시
-                        }
+                        MAINTENANCE_CODE_HANDLED_BY_INTERCEPTOR -> Unit
                         "404", "400", "401" -> {
                             _effect.send(SplashEffect.OnNavigate(LoginNavItem.Login))
                         }
@@ -116,10 +113,7 @@ class SplashViewModel @Inject constructor(
                                 _effect.send(SplashEffect.OnNavigate(LoginNavItem.Home))
                             }
                         }
-                        "503" -> {
-                            // 503 에러는 MaintenanceInterceptor에서 처리됨
-                            // 화면 전환 없이 점검 화면만 표시
-                        }
+                        MAINTENANCE_CODE_HANDLED_BY_INTERCEPTOR -> Unit
                         "401" -> {
                             if (hasRetriedAutoLogin) {
                                 _effect.send(SplashEffect.OnNavigate(LoginNavItem.Login))
@@ -190,9 +184,7 @@ class SplashViewModel @Inject constructor(
                                 }
                             }
                         }
-                        "503" -> {
-                            // 503 에러는 MaintenanceInterceptor에서 처리됨
-                        }
+                        MAINTENANCE_CODE_HANDLED_BY_INTERCEPTOR -> Unit
                         "404", "400" -> {
                             _effect.send(SplashEffect.OnNavigate(LoginNavItem.Login))
                         }
@@ -205,3 +197,5 @@ class SplashViewModel @Inject constructor(
         }
     }
 }
+
+private const val MAINTENANCE_CODE_HANDLED_BY_INTERCEPTOR = "503"

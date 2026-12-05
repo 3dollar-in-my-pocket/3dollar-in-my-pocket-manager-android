@@ -9,9 +9,6 @@ import io.gitlab.arturbosch.detekt.api.Rule
 import io.gitlab.arturbosch.detekt.api.Severity
 import org.jetbrains.kotlin.psi.KtClass
 
-/**
- * R7: 새 화면은 Activity 가 아니라 Compose Navigation 목적지로 만든다. iOS `no_new_view_controller` 와 같다.
- */
 class NoNewActivity(config: Config = Config.empty) : Rule(config) {
     override val issue = Issue(
         id = javaClass.simpleName,

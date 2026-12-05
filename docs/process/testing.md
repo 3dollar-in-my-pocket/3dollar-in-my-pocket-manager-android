@@ -73,14 +73,12 @@ CI 커버리지 표    스크린샷·영상 증거    작성자 체크
 ```kotlin
 class OperatingTimeFormatterTest {
 
-    // TH-1340 TC1
     @Test
     fun `TH1340_TC1_영업시작_1시간30분경과면_01시간30분으로_표시한다`() {
-        // Given
         val elapsedSeconds = 5_400L
-        // When
+
         val text = OperatingTimeFormatter.format(elapsedSeconds)
-        // Then
+
         assertEquals("01시간 30분", text)
     }
 }
@@ -92,7 +90,7 @@ class OperatingTimeFormatterTest {
   - 테크스펙에 없는 케이스를 테스트로 만들고 싶으면 **테크스펙에 TC를 먼저 추가**하고 그 번호를 쓴다. 코드가 스펙보다 앞서가지 않는다.
   - 테크스펙이 없는 티켓(버그·태스크)은 티켓 안에서 1부터 순서대로 붙인다. 이때 번호의 원본은 PR 본문이다.
 - TC와 무관한 회귀 테스트는 `` `회귀_…` `` 접두.
-- `// TH-1234 TC1` 주석으로 묶고, Given / When / Then 주석 3개를 반드시 쓴다.
+- 주석을 쓰지 않는다. 티켓·TC는 메서드명이 이미 담고 있고, Given / When / Then 은 빈 줄로 단계를 나눠 드러낸다. 준비가 길면 `given…()` 같은 이름 있는 헬퍼로 뺀다.
 
 ### 실행
 

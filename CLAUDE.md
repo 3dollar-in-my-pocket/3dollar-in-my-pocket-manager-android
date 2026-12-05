@@ -111,6 +111,11 @@ UI (Compose) → ViewModel → UseCase → Repository → DataSource → API/Dat
 - 기본 응답 언어는 한국어. 버전 변경·의존성 추가·`build-logic` 변경은 사용자 승인 없이 하지 않는다.
 - **신규 UI는 Jetpack Compose로만 작성한다.** CI가 강제한다(XML·ViewBinding: `scripts/check-compose-only.sh`, View·Fragment·Activity: detekt). 세부 규칙은 `AGENTS.md` "UI".
 
+## Coding Style
+
+- 주석을 쓰지 않는다(KDoc, `//`, `/* */`, 테스트의 Given/When/Then 표시 포함). 설명이 필요하면 이름·함수 분리·타입으로 코드가 스스로 설명되게 고친다.
+- 예외는 도구 지시뿐이다: ktlint·detekt 억제 지시(길이 규칙 `@Suppress` 사유 포함), 자동 생성 파일, 라이선스 헤더.
+
 ## Module Dependencies
 
 - `app` depends on all feature modules, navigation, common

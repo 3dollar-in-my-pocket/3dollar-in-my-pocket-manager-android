@@ -13,14 +13,12 @@ class CouponResponseTest {
         checkNotNull(javaClass.classLoader?.getResourceAsStream(name)) { "fixture not found: $name" }
             .bufferedReader().use { it.readText() }
 
-    // TH-718 TC9
     @Test
     fun `TH718_TC9_쿠폰_응답이_쿠폰명_기간_수량_상태로_매핑된다`() {
-        // Given
         val response = json.decodeFromString<CouponListResponse>(fixture("couponList.json"))
-        // When
+
         val dto = response.toDto()
-        // Then
+
         val first = dto.contents.first()
         assertEquals("coupon-1", first.couponId)
         assertEquals("1000원 할인", first.name)
@@ -33,14 +31,12 @@ class CouponResponseTest {
         assertEquals(false, dto.cursor?.hasMore)
     }
 
-    // TH-718 TC9
     @Test
     fun `TH718_TC9_알_수_없는_status_값은_UNKNOWN으로_떨어져_크래시가_없다`() {
-        // Given
         val response = json.decodeFromString<CouponListResponse>(fixture("couponList.json"))
-        // When
+
         val second = response.toDto().contents[1]
-        // Then
+
         assertEquals(CouponStatus.UNKNOWN, second.status)
     }
 }

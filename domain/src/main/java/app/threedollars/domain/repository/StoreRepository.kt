@@ -8,7 +8,6 @@ import okhttp3.RequestBody
 
 interface StoreRepository {
 
-    // boss-store-controller
     fun putBossStore(
         bossStoreId: String,
         appearanceDays: List<AppearanceDaysRequestDto> = listOf(),
@@ -38,12 +37,10 @@ interface StoreRepository {
 
     fun deleteBossStoreAccountNumbers(bossStoreId: String): Flow<Resource<String>>
 
-    // boss-store-open-controller
     fun deleteBossStoreOpen(bossStoreId: String): Flow<Resource<String>>
 
     fun postBossStoreOpen(bossStoreId: String, mapLatitude: Double, mapLongitude: Double): Flow<Resource<String>>
 
-    // boss-store-retrieve-controller
     fun getBossStoreRetrieveSpecific(bossStoreId: String, latitude: Double, longitude: Double): Flow<Resource<BossStoreRetrieveDto>>
 
     fun getBossStoreRetrieveMe(): Flow<Resource<BossStoreRetrieveDto>>
@@ -59,26 +56,21 @@ interface StoreRepository {
 
     fun getStoreRecommendation(storeId: String, date: String): Flow<Resource<StoreRecommendationDto>>
 
-    // enum-mapper-controller
     fun getBossEnums(): Flow<Resource<BossEnumsDto>>
 
-    // faq-controller
     fun getFaqCategories(): Flow<Resource<List<FaqCategoriesDto>>>
 
     fun getFaqs(category: String = ""): Flow<Resource<List<FaqDto>>>
 
-    // feedback-controller
     fun getFeedbackFull(targetType: String, targetId: String): Flow<Resource<List<FeedbackFullDto>>>
 
     fun getFeedbackSpecific(targetId: String): Flow<PagingData<ContentsDto>>
 
     fun getFeedbackTypes(targetType: String): Flow<Resource<List<FeedbackTypesDto>>>
 
-    // image-upload-controller
     fun postImageUpload(fileType: String, requestBody: RequestBody): Flow<Resource<ImageUploadDto>>
 
     fun postImageUploadBulk(fileType: String, requestBodyList: List<RequestBody>): Flow<Resource<List<ImageUploadDto>>>
 
-    // platform-store-category-controller
     fun getStoreCategories(storeType: String): Flow<Resource<List<StoreCategoriesDto>>>
 }

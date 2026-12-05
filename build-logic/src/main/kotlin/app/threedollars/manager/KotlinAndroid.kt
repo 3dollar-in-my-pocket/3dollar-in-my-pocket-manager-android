@@ -15,12 +15,10 @@ import java.util.Properties
 internal fun Project.configureKotlinAndroid() {
     val localProperties = Properties()
     localProperties.load(FileInputStream(rootProject.file("local.properties")))
-    // Plugins
     pluginManager.apply {
         apply("org.jetbrains.kotlin.android")
     }
 
-    // Android settings
     androidExtension.apply {
 
         compileSdk = 36

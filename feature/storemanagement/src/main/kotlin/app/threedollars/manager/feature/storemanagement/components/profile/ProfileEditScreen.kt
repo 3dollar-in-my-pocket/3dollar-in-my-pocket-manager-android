@@ -358,7 +358,6 @@ fun PhoneNumberTextField(
             onValueChange = { newValue ->
                 if (PhoneNumberUtils.isValidPhoneNumberInput(newValue.text)) {
                     val formattedText = PhoneNumberUtils.formatPhoneNumber(newValue.text)
-                    // 포맷팅 후 커서를 맨 뒤로 설정
                     val newTextFieldValue = TextFieldValue(
                         text = formattedText,
                         selection = TextRange(formattedText.length)
