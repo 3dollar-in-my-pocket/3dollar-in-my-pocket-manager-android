@@ -1,5 +1,8 @@
 package app.threedollars.manager.sign
 
+import com.kakao.sdk.common.model.AuthError
+import com.kakao.sdk.common.model.AuthErrorCause
+import com.kakao.sdk.common.model.AuthErrorResponse
 import com.kakao.sdk.common.model.ClientError
 import com.kakao.sdk.common.model.ClientErrorCause
 import org.junit.Assert.assertEquals
@@ -9,7 +12,7 @@ import java.io.IOException
 class KakaoLoginResultTest {
 
     @Test
-    fun `TH1702_TC1_네트워크_오류로_로그인에_실패하면_실패로_분류해_안내한다`() {
+    fun `TH1702_TC1_네트워크_오류로_로그인에_실패하면_실패로_분류한다`() {
         val result = KakaoLoginResult.of(accessToken = null, error = IOException("offline"))
 
         assertEquals(KakaoLoginResult.Failure, result)
@@ -32,10 +35,36 @@ class KakaoLoginResultTest {
     }
 
     @Test
-    fun `TH1702_TC2_사용자가_로그인을_취소하면_취소로_분류해_안내하지_않는다`() {
+    fun `TH1702_TC2_카카오톡_로그인을_취소하면_취소로_분류한다`() {
         val result = KakaoLoginResult.of(accessToken = null, error = ClientError(ClientErrorCause.Cancelled))
 
         assertEquals(KakaoLoginResult.Cancelled, result)
+    }
+
+    @Test
+    fun `TH1702_TC2_카카오계정_로그인_화면에서_취소하면_취소로_분류한다`() {
+        val accessDenied = AuthError(
+            statusCode = 302,
+            reason = AuthErrorCause.AccessDenied,
+            response = AuthErrorResponse(error = "access_denied", errorDescription = null),
+        )
+
+        val result = KakaoLoginResult.of(accessToken = null, error = accessDenied)
+
+        assertEquals(KakaoLoginResult.Cancelled, result)
+    }
+
+    @Test
+    fun `TH1702_TC1_접근거부가_아닌_인증_오류는_실패로_분류한다`() {
+        val serverError = AuthError(
+            statusCode = 302,
+            reason = AuthErrorCause.ServerError,
+            response = AuthErrorResponse(error = "server_error", errorDescription = null),
+        )
+
+        val result = KakaoLoginResult.of(accessToken = null, error = serverError)
+
+        assertEquals(KakaoLoginResult.Failure, result)
     }
 
     @Test

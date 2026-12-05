@@ -1,5 +1,8 @@
 package app.threedollars.manager
 
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
@@ -16,8 +19,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import app.threedollars.common.MaintenanceStateManager
-import app.threedollars.common.ui.MaintenanceDialog
 import app.threedollars.common.ext.toast
+import app.threedollars.common.ui.MaintenanceDialog
 import app.threedollars.manager.sign.KakaoLoginResult
 import app.threedollars.manager.sign.LoginNavItem
 import app.threedollars.manager.util.findActivity
@@ -45,6 +48,10 @@ class LoginActivity : ComponentActivity() {
     }
 
     private fun loginKakao() {
+        if (!isNetworkConnected()) {
+            toast(R.string.kakao_login_failed)
+            return
+        }
         if (UserApiClient.instance.isKakaoTalkLoginAvailable(this)) {
             UserApiClient.instance.loginWithKakaoTalk(this) { token, error ->
                 when (val result = KakaoLoginResult.of(token?.accessToken, error)) {
@@ -72,6 +79,12 @@ class LoginActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private fun isNetworkConnected(): Boolean {
+        val connectivityManager = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val capabilities = connectivityManager.getNetworkCapabilities(connectivityManager.activeNetwork)
+        return capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
     }
 }
 

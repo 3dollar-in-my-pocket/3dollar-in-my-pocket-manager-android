@@ -1,5 +1,7 @@
 package app.threedollars.manager.sign
 
+import com.kakao.sdk.common.model.AuthError
+import com.kakao.sdk.common.model.AuthErrorCause
 import com.kakao.sdk.common.model.ClientError
 import com.kakao.sdk.common.model.ClientErrorCause
 
@@ -16,7 +18,10 @@ sealed interface KakaoLoginResult {
             else -> Success(accessToken)
         }
 
-        private fun Throwable?.isUserCancellation(): Boolean =
-            this is ClientError && reason == ClientErrorCause.Cancelled
+        private fun Throwable?.isUserCancellation(): Boolean = when (this) {
+            is ClientError -> reason == ClientErrorCause.Cancelled
+            is AuthError -> reason == AuthErrorCause.AccessDenied
+            else -> false
+        }
     }
 }
