@@ -106,11 +106,7 @@ fun SplashScreen(navController: NavController, viewModel: SplashViewModel = hilt
         }
         navItem?.let {
             when (it) {
-                LoginNavItem.Home -> {
-                    val activity = context.findActivity()
-                    context.startActivity(MainActivity.newIntent(context, activity.intent.pushDeepLink()))
-                    activity.finish()
-                }
+                LoginNavItem.Home -> startMainActivity(context)
 
                 else -> {
                     navController.popBackStack()
@@ -158,4 +154,13 @@ private fun Context.openUrl(url: String) {
     } catch (e: ActivityNotFoundException) {
         Unit
     }
+}
+
+private fun startMainActivity(context: Context) {
+    val activity = context.findActivity()
+    context.startActivity(
+        MainActivity.newIntent(context, activity.intent.pushDeepLink())
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+    )
+    activity.finish()
 }

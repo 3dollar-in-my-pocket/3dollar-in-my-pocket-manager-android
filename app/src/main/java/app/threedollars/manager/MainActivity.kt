@@ -119,6 +119,7 @@ fun MainScreenView(
     LaunchedEffect(deepLink) {
         val link = deepLink ?: return@LaunchedEffect
         navigator.navController.navigateTab(link.mainTab)
+        navigator.navController.popBackStack(route = link.mainTab.route, inclusive = false)
         when (link) {
             ManagerDeepLink.StorePreferences -> navigator.navController.navigateStorePreference()
             is ManagerDeepLink.StoreManagement -> requestedStoreTab = link.tab
