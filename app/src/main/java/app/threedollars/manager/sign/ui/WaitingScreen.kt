@@ -219,7 +219,7 @@ private fun RegistrationResultDialog(
     }
 }
 
-private const val KAKAO_CHANNEL_CHAT_URL = "http://pf.kakao.com/_RxghUb/chat"
+private const val KAKAO_CHANNEL_CHAT_URL = "https://pf.kakao.com/_RxghUb/chat"
 
 @Composable
 private fun WaitingBottom() {
