@@ -13,7 +13,15 @@ internal object AddressLookupPolicy {
 
     fun shouldLookup(lastLookup: GeoPoint?, target: GeoPoint): Boolean =
         lastLookup == null || lastLookup.distanceMetersTo(target) > MIN_MOVE_METERS
+
+    fun plan(isOpen: Boolean, storeLocation: GeoPoint, cameraTarget: GeoPoint, lastLookup: GeoPoint?): AddressLookup? {
+        val target = if (isOpen) storeLocation else cameraTarget
+        if (!shouldLookup(lastLookup, target)) return null
+        return AddressLookup(target = target, delayMillis = if (isOpen) 0L else IDLE_DEBOUNCE_MILLIS)
+    }
 }
+
+internal data class AddressLookup(val target: GeoPoint, val delayMillis: Long)
 
 internal data class GeoPoint(val latitude: Double, val longitude: Double) {
     fun distanceMetersTo(other: GeoPoint): Double {

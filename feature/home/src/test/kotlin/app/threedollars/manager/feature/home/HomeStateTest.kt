@@ -70,4 +70,20 @@ class HomeStateTest {
         assertFalse(autoOn.showSettingGuide)
         assertFalse(AutoOpenCloseState().showSettingGuide)
     }
+
+    @Test
+    fun `TH1679_TC18_영업_위치가_있으면_가게_마커는_영업_위치에_놓인다`() {
+        val openLocation = LatLng(37.3692, 126.9325)
+
+        val state = homeState().copy(openLocation = openLocation)
+
+        assertEquals(openLocation, state.storeMarkerLocation)
+    }
+
+    @Test
+    fun `TH1679_TC18_영업_위치를_모르면_가게_마커는_현재_위치에_놓인다`() {
+        val state = homeState().copy(openLocation = null)
+
+        assertEquals(state.currentLocation, state.storeMarkerLocation)
+    }
 }

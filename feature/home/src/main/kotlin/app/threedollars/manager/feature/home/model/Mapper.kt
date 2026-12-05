@@ -28,6 +28,7 @@ internal fun BossStoreRetrieveAroundDto.dtoToVo() = BossStoreRetrieveAroundVo(
 internal fun BossStoreRetrieveDto?.dtoToVo() = BossStoreRetrieveVo(
     bossStoreId = this?.bossStoreId.toStringDefault(),
     openStatus = this?.openStatus.dtoToVo(),
+    location = this?.location?.dtoToVo(),
 )
 
 internal fun LocationDto?.dtoToVo() = LocationVo(

@@ -68,7 +68,7 @@ fun HomeRoute(
             CameraPosition(uiState.currentLocation, cameraPositionState.position.zoom)
     }
 
-    LaunchedEffect(cameraPositionState, uiState.isOpen, uiState.hasCurrentLocation) {
+    LaunchedEffect(cameraPositionState, uiState.isOpen, uiState.hasCurrentLocation, uiState.openLocation) {
         snapshotFlow { cameraPositionState.position.target }
             .collect(viewModel::onCameraTargetChanged)
     }

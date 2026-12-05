@@ -3,8 +3,10 @@ package app.threedollars.manager.feature.home
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -72,7 +75,7 @@ internal fun HomeScreen(
             MapView(
                 modifier = Modifier,
                 cameraPositionState = cameraPositionState,
-                openLocation = uiState.openLocation,
+                openLocation = uiState.storeMarkerLocation,
                 currentLocation = uiState.currentLocation,
                 showOtherStores = uiState.showOtherStores,
                 bossStoreArounds = uiState.bossStoreRetrieveArounds,
@@ -84,7 +87,10 @@ internal fun HomeScreen(
             uiState.selectedAroundStore?.let { store ->
                 SelectedAroundStoreBubble(cameraPositionState = cameraPositionState, store = store)
             }
-            AddressBar(address = uiState.address, onPreferenceClick = onPreferenceClick)
+            AddressBar(
+                address = if (uiState.isAddressUnknown) stringResource(id = R.string.home_address_unknown) else uiState.address,
+                onPreferenceClick = onPreferenceClick,
+            )
             MapControls(
                 modifier = Modifier.align(Alignment.BottomStart),
                 showOtherStores = uiState.showOtherStores,
@@ -199,22 +205,29 @@ private fun SelectedAroundStoreBubble(
 ) {
     val cameraPosition = cameraPositionState.position
     val projection = cameraPositionState.projection ?: return
-    val anchor = remember(cameraPosition, store.location) {
-        projection.toScreenLocation(LatLng(store.location.latitude, store.location.longitude))
-    }
     val density = LocalDensity.current
     val markerClearancePx = with(density) { (SELECTED_MARKER_HEIGHT + BUBBLE_GAP).roundToPx() }
     val edgePaddingPx = with(density) { BUBBLE_EDGE_PADDING.roundToPx() }
-    Layout(
-        modifier = Modifier.fillMaxSize(),
-        content = { AroundStoreBubble(store = store) },
-    ) { measurables, constraints ->
-        val placeable = measurables.first().measure(constraints.copy(minWidth = 0, minHeight = 0))
-        layout(constraints.maxWidth, constraints.maxHeight) {
-            val maxX = (constraints.maxWidth - placeable.width - edgePaddingPx).coerceAtLeast(edgePaddingPx)
-            val x = (anchor.x.roundToInt() - placeable.width / 2).coerceIn(edgePaddingPx, maxX)
-            val y = anchor.y.roundToInt() - markerClearancePx - placeable.height
-            placeable.place(x, y)
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val anchor = remember(cameraPosition, store.location, constraints.maxWidth, constraints.maxHeight) {
+            projection.toScreenLocation(LatLng(store.location.latitude, store.location.longitude))
+        }
+        Layout(
+            modifier = Modifier.fillMaxSize(),
+            content = {
+                AroundStoreBubble(
+                    store = store,
+                    modifier = Modifier.pointerInput(store.bossStoreId) { detectTapGestures { } },
+                )
+            },
+        ) { measurables, layoutConstraints ->
+            val placeable = measurables.first().measure(layoutConstraints.copy(minWidth = 0, minHeight = 0))
+            layout(layoutConstraints.maxWidth, layoutConstraints.maxHeight) {
+                val maxX = (layoutConstraints.maxWidth - placeable.width - edgePaddingPx).coerceAtLeast(edgePaddingPx)
+                val x = (anchor.x.roundToInt() - placeable.width / 2).coerceIn(edgePaddingPx, maxX)
+                val y = anchor.y.roundToInt() - markerClearancePx - placeable.height
+                placeable.place(x, y)
+            }
         }
     }
 }

@@ -7,10 +7,11 @@ import com.naver.maps.geometry.LatLng
 import com.naver.maps.map.NaverMap.DEFAULT_CAMERA_POSITION
 
 internal data class HomeState(
-    val openLocation: LatLng = DEFAULT_CAMERA_POSITION.target,
+    val openLocation: LatLng? = null,
     val location: LatLng = DEFAULT_CAMERA_POSITION.target,
     val currentLocation: LatLng = DEFAULT_CAMERA_POSITION.target,
     val address: String = "",
+    val isAddressUnknown: Boolean = false,
     val bossStoreRetrieveMe: BossStoreRetrieveVo = BossStoreRetrieveVo(),
     val bossStoreRetrieveArounds: List<BossStoreRetrieveAroundVo> = listOf(),
     val autoOpenClose: AutoOpenCloseState = AutoOpenCloseState(),
@@ -20,6 +21,9 @@ internal data class HomeState(
 ) {
     val isOpen: Boolean
         get() = bossStoreRetrieveMe.openStatus.status == StoreStateType.OPEN
+
+    val storeMarkerLocation: LatLng
+        get() = openLocation ?: currentLocation
 
     val selectedAroundStore: BossStoreRetrieveAroundVo?
         get() = if (showOtherStores) bossStoreRetrieveArounds.firstOrNull { it.bossStoreId == selectedAroundStoreId } else null
