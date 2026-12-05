@@ -16,6 +16,7 @@ import app.threedollars.data.request.ReviewCommentRequest
 import app.threedollars.data.request.SignUpRequest
 import app.threedollars.data.request.StoreMessageCreateRequest
 import app.threedollars.data.request.StorePostRequest
+import app.threedollars.data.model.Address
 import app.threedollars.data.request.StorePreferenceRequest
 import app.threedollars.data.response.StorePreferenceResponse
 import app.threedollars.data.response.AppStatusResponse
@@ -386,6 +387,9 @@ internal class RemoteDataSourceImpl @Inject constructor(private val networkServi
         networkService.deleteStorePost(storeId = storeId, postId = postId)
     }
 
+    override suspend fun getAddressByLocation(latitude: Double, longitude: Double): Resource<Address> = safeApiCall {
+        networkService.getAddressByLocation(latitude = latitude, longitude = longitude)
+    }
 
     override suspend fun getStorePreference(storeId: String): Resource<StorePreferenceResponse> = safeApiCall {
         networkService.getStorePreference(storeId = storeId)
