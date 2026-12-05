@@ -28,6 +28,7 @@ import app.threedollars.common.BaseDialogStyle
 import app.threedollars.common.ui.effect.FlowWithLifecycleEffect
 import app.threedollars.manager.MainActivity
 import app.threedollars.manager.R
+import app.threedollars.manager.deeplink.pushDeepLink
 import app.threedollars.manager.sign.LoginNavItem
 import app.threedollars.manager.sign.viewmodel.AppStatusResult
 import app.threedollars.manager.sign.viewmodel.SplashEffect
@@ -106,8 +107,9 @@ fun SplashScreen(navController: NavController, viewModel: SplashViewModel = hilt
         navItem?.let {
             when (it) {
                 LoginNavItem.Home -> {
-                    context.startActivity(Intent(context, MainActivity::class.java))
-                    context.findActivity().finish()
+                    val activity = context.findActivity()
+                    context.startActivity(MainActivity.newIntent(context, activity.intent.pushDeepLink()))
+                    activity.finish()
                 }
 
                 else -> {
