@@ -33,6 +33,12 @@ internal fun edgeOverscroll(start: Float, end: Float, viewportStart: Int, viewpo
     else -> 0f
 }
 
+private const val EDGE_SCROLL_RATIO = 0.25f
+private const val EDGE_SCROLL_MAX_STEP = 40f
+
+internal fun edgeScrollStep(overscroll: Float): Float =
+    (overscroll * EDGE_SCROLL_RATIO).coerceIn(-EDGE_SCROLL_MAX_STEP, EDGE_SCROLL_MAX_STEP)
+
 internal fun <T> List<T>.moved(fromIndex: Int, toIndex: Int): List<T> {
     if (fromIndex !in indices || toIndex !in indices || fromIndex == toIndex) return this
     return toMutableList().apply { add(toIndex, removeAt(fromIndex)) }

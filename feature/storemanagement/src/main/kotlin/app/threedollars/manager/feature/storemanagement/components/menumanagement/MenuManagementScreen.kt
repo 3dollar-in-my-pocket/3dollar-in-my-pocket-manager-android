@@ -33,7 +33,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,11 +49,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -73,7 +74,6 @@ import app.threedollars.manager.feature.storemanagement.ContentUriToRequestBody
 import app.threedollars.manager.feature.storemanagement.DialogType
 import app.threedollars.manager.feature.storemanagement.R
 import app.threedollars.manager.feature.storemanagement.ScreenType
-import app.threedollars.manager.feature.storemanagement.components.reorder.moved
 import app.threedollars.manager.feature.storemanagement.components.reorder.rememberLazyListReorderState
 import app.threedollars.manager.feature.storemanagement.components.reorder.reorderDragHandle
 import app.threedollars.manager.feature.storemanagement.model.BossStorePatchModel
@@ -88,19 +88,13 @@ import okhttp3.RequestBody
 internal fun MenuManagementScreen(
     bossStoreRetrieve: BossStoreRetrieveVo,
     dialogType: DialogType,
-    errorMessage: String?,
     onMenuPatch: (BossStorePatchModel) -> Unit,
     onScreenTypeUpdate: (ScreenType) -> Unit,
 ) {
     var menuList by remember { mutableStateOf(bossStoreRetrieve.menus.map { it.toModel() }) }
     var isDeleteMode by remember { mutableStateOf(false) }
     var isAllDeleteClicked by remember { mutableStateOf(false) }
-
-    LaunchedEffect(errorMessage) {
-        if (errorMessage != null) {
-            menuList = menuList.map { it.copy(isEmpty = it.isIncomplete) }
-        }
-    }
+    var showIncomplete by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -123,7 +117,11 @@ internal fun MenuManagementScreen(
             MenuEditList(
                 menuList = menuList,
                 isDeleteMode = isDeleteMode,
-                onMenuListChange = { menuList = it },
+                showIncomplete = showIncomplete,
+                onMenuChange = { changed -> menuList = menuList.replaced(changed) },
+                onMenuDelete = { id -> menuList = menuList.filterNot { it.id == id } },
+                onMenuMove = { fromKey, toKey -> menuList = menuList.movedById(fromKey, toKey) },
+                onMenuAdd = { menuList = menuList + MenuModel() },
             )
             if (dialogType == DialogType.LOADING_DIALOG) {
                 CircleProgressBar(modifier = Modifier.align(Alignment.Center))
@@ -154,10 +152,10 @@ internal fun MenuManagementScreen(
                 contentColor = Color.White
             ),
             onClick = {
-                if (isDeleteMode) {
-                    isDeleteMode = false
-                } else {
-                    onMenuPatch(BossStorePatchModel(bossStoreId = bossStoreRetrieve.bossStoreId, menus = menuList))
+                when {
+                    isDeleteMode -> isDeleteMode = false
+                    menuList.any { it.isIncomplete } -> showIncomplete = true
+                    else -> onMenuPatch(BossStorePatchModel(bossStoreId = bossStoreRetrieve.bossStoreId, menus = menuList))
                 }
             },
         ) {
@@ -209,15 +207,17 @@ private fun MenuCountHeader(
 private fun MenuEditList(
     menuList: List<MenuModel>,
     isDeleteMode: Boolean,
-    onMenuListChange: (List<MenuModel>) -> Unit,
+    showIncomplete: Boolean,
+    onMenuChange: (MenuModel) -> Unit,
+    onMenuDelete: (Long) -> Unit,
+    onMenuMove: (fromKey: Any, toKey: Any) -> Unit,
+    onMenuAdd: () -> Unit,
 ) {
     val listState = rememberLazyListState()
     val reorderState = rememberLazyListReorderState(
         listState = listState,
         isMovable = { key -> key is Long },
-        onMove = { fromKey, toKey ->
-            onMenuListChange(menuList.moved(menuList.indexOfFirst { it.id == fromKey }, menuList.indexOfFirst { it.id == toKey }))
-        },
+        onMove = onMenuMove,
     )
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -240,14 +240,15 @@ private fun MenuEditList(
                 menu = menu,
                 isDeleteMode = isDeleteMode,
                 isDragging = isDragging,
+                isIncompleteShown = showIncomplete && menu.isIncomplete,
                 dragHandleModifier = Modifier.reorderDragHandle(reorderState, menu.id),
-                onMenuChange = { changed -> onMenuListChange(menuList.map { if (it.id == changed.id) changed else it }) },
-                onDelete = { onMenuListChange(menuList.filterNot { it.id == menu.id }) },
+                onMenuChange = onMenuChange,
+                onDelete = { onMenuDelete(menu.id) },
             )
         }
         if (menuList.size < MENU_MAX_COUNT) {
             item(key = ADD_MENU_ITEM_KEY) {
-                AddMenuButton(onClick = { onMenuListChange(menuList + MenuModel()) })
+                AddMenuButton(onClick = onMenuAdd)
             }
         }
     }
@@ -259,6 +260,7 @@ private fun MenuEditRow(
     menu: MenuModel,
     isDeleteMode: Boolean,
     isDragging: Boolean,
+    isIncompleteShown: Boolean,
     dragHandleModifier: Modifier,
     onMenuChange: (MenuModel) -> Unit,
     onDelete: () -> Unit,
@@ -275,7 +277,7 @@ private fun MenuEditRow(
                 .weight(1f)
                 .shadow(elevation = if (isDragging) 8.dp else 0.dp, shape = RoundedCornerShape(16.dp))
                 .background(color = Color.White, shape = RoundedCornerShape(16.dp))
-                .border(width = 1.dp, color = if (menu.isEmpty) Red else Color.White, shape = RoundedCornerShape(16.dp))
+                .border(width = 1.dp, color = if (isIncompleteShown) Red else Color.White, shape = RoundedCornerShape(16.dp))
                 .padding(12.dp),
         ) {
             Row {
@@ -296,10 +298,10 @@ private fun MenuEditRow(
                     onMenuChange = onMenuChange,
                 )
             }
-            if (menu.isEmpty) {
+            if (isIncompleteShown) {
                 Text(
                     modifier = Modifier.padding(top = 16.dp),
-                    text = "* 메뉴명, 가격, 사진을 모두 등록해주세요.",
+                    text = stringResource(id = R.string.menu_incomplete_message),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.W400,
                     color = Red,
@@ -333,40 +335,45 @@ private fun MenuInputFields(
     menu: MenuModel,
     onMenuChange: (MenuModel) -> Unit,
 ) {
+    var nameSelection by remember { mutableStateOf(TextRange(menu.name.orEmpty().length)) }
     Column(modifier = modifier) {
         MenuTextField(
-            value = menu.name.orEmpty(),
+            value = TextFieldValue(text = menu.name.orEmpty(), selection = nameSelection),
             placeholder = "메뉴를 입력해 주세요",
             keyboardType = KeyboardType.Text,
-            onValueChange = { newText ->
-                if (newText.length <= MENU_NAME_MAX_LENGTH) onMenuChange(menu.copy(name = newText))
+            onValueChange = { newValue ->
+                if (newValue.text.length <= MENU_NAME_MAX_LENGTH) {
+                    nameSelection = newValue.selection
+                    onMenuChange(menu.copy(name = newValue.text))
+                }
             },
         )
         val priceText = formatMenuPrice(menu.price)
         MenuTextField(
             modifier = Modifier.padding(top = 8.dp),
-            value = priceText,
+            value = TextFieldValue(text = priceText, selection = TextRange(menuPriceCursor(priceText))),
             placeholder = "가격을 입력해 주세요",
             keyboardType = KeyboardType.Number,
-            onValueChange = { newText -> onMenuChange(menu.copy(price = parseMenuPriceInput(previousText = priceText, newText = newText))) },
+            onValueChange = { newValue -> onMenuChange(menu.copy(price = parseMenuPriceInput(previousText = priceText, newText = newValue.text))) },
         )
+        val countText = menu.count?.toString().orEmpty()
         MenuTextField(
             modifier = Modifier.padding(top = 8.dp),
-            value = menu.count?.toString().orEmpty(),
+            value = TextFieldValue(text = countText, selection = TextRange(countText.length)),
             placeholder = stringResource(id = R.string.menu_count_placeholder),
             keyboardType = KeyboardType.Number,
             suffix = stringResource(id = R.string.menu_count_unit),
-            onValueChange = { newText -> onMenuChange(menu.copy(count = parseMenuCount(newText))) },
+            onValueChange = { newValue -> onMenuChange(menu.copy(count = parseMenuCount(newValue.text))) },
         )
     }
 }
 
 @Composable
 private fun MenuTextField(
-    value: String,
+    value: TextFieldValue,
     placeholder: String,
     keyboardType: KeyboardType,
-    onValueChange: (String) -> Unit,
+    onValueChange: (TextFieldValue) -> Unit,
     modifier: Modifier = Modifier,
     suffix: String? = null,
 ) {
@@ -378,7 +385,7 @@ private fun MenuTextField(
         placeholder = {
             Text(text = placeholder, fontSize = 14.sp, fontWeight = FontWeight.W400)
         },
-        suffix = suffix?.takeIf { value.isNotEmpty() }?.let { unit -> { Text(text = unit, fontSize = 14.sp) } },
+        suffix = suffix?.takeIf { value.text.isNotEmpty() }?.let { unit -> { Text(text = unit, fontSize = 14.sp) } },
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = ImeAction.Next),
         shape = RoundedCornerShape(8.dp),
         colors = TextFieldDefaults.colors(

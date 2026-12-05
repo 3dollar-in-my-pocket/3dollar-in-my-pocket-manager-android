@@ -2,8 +2,8 @@ package app.threedollars.manager.feature.storemanagement
 
 import android.content.Context
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,8 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -52,8 +52,8 @@ import app.threedollars.manager.feature.storemanagement.components.ScheduleDay
 import app.threedollars.manager.feature.storemanagement.components.SystemAlertDialog
 import app.threedollars.manager.feature.storemanagement.components.account.AccountScreen
 import app.threedollars.manager.feature.storemanagement.components.coupon.CouponTab
-import app.threedollars.manager.feature.storemanagement.components.message.MessageTab
 import app.threedollars.manager.feature.storemanagement.components.menumanagement.MenuManagementScreen
+import app.threedollars.manager.feature.storemanagement.components.message.MessageTab
 import app.threedollars.manager.feature.storemanagement.components.profile.ProfileEditScreen
 import app.threedollars.manager.feature.storemanagement.components.profile.ProfileSaveRequest
 import app.threedollars.manager.feature.storemanagement.components.review.FeedbackScreen
@@ -185,7 +185,6 @@ internal fun StoreManagementScreen(
                     )
                 }
 
-
                 ScreenType.PROFILE_EDIT -> {
                     ProfileEditScreen(
                         bossStoreRetrieve = bossStoreRetrieve,
@@ -210,7 +209,6 @@ internal fun StoreManagementScreen(
                     MenuManagementScreen(
                         bossStoreRetrieve = bossStoreRetrieve,
                         dialogType = dialogType,
-                        errorMessage = errorMessage,
                         onMenuPatch = onMenuPatch,
                         onScreenTypeUpdate = onScreenTypeUpdate
                     )

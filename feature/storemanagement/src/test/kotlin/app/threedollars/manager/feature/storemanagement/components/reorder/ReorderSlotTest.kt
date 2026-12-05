@@ -46,9 +46,16 @@ class ReorderSlotTest {
     }
 
     @Test
-    fun `TH1679_TC36_화면_끝을_넘어_끌면_넘은_만큼_스크롤한다`() {
+    fun `TH1679_TC36_화면_끝을_넘어_끌면_넘은_방향과_양을_계산한다`() {
         assertEquals(-20f, edgeOverscroll(start = -20f, end = 80f, viewportStart = 0, viewportEnd = 500))
         assertEquals(30f, edgeOverscroll(start = 430f, end = 530f, viewportStart = 0, viewportEnd = 500))
         assertEquals(0f, edgeOverscroll(start = 100f, end = 200f, viewportStart = 0, viewportEnd = 500))
+    }
+
+    @Test
+    fun `TH1679_TC36_가장자리_스크롤은_한_프레임에_최대_40px만_움직인다`() {
+        assertEquals(10f, edgeScrollStep(40f))
+        assertEquals(40f, edgeScrollStep(1000f))
+        assertEquals(-40f, edgeScrollStep(-1000f))
     }
 }

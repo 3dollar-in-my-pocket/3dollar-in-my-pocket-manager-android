@@ -10,7 +10,6 @@ internal data class MenuModel(
     val name: String? = null,
     val price: Int? = null,
     val count: Int? = null,
-    val isEmpty: Boolean = false,
 )
 
 private val menuIdSequence = AtomicLong()

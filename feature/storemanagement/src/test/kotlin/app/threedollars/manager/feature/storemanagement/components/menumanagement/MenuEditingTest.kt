@@ -72,14 +72,25 @@ class MenuEditingTest {
     }
 
     @Test
-    fun `TH1679_TC33_메뉴_행은_고유_id를_가져_삭제해도_다른_행의_값이_섞이지_않는다`() {
-        val menus = listOf(MenuModel(name = "A"), MenuModel(name = "B"), MenuModel(name = "C"))
+    fun `TH1679_TC33_순서를_바꾼_뒤_고친_값은_id가_같은_메뉴에만_들어간다`() {
+        val a = MenuModel(name = "A", price = 1)
+        val b = MenuModel(name = "B", price = 2)
+        val c = MenuModel(name = "C", price = 3)
+        val reordered = listOf(a, b, c).movedById(fromId = c.id, toId = a.id)
 
-        val remaining = menus.filterNot { it.id == menus[1].id }
+        val edited = reordered.replaced(b.copy(price = 20))
 
-        assertEquals(3, menus.map { it.id }.toSet().size)
-        assertEquals(listOf("A", "C"), remaining.map { it.name })
-        assertEquals(listOf(menus[0].id, menus[2].id), remaining.map { it.id })
+        assertEquals(listOf("C", "A", "B"), edited.map { it.name })
+        assertEquals(listOf(3, 1, 20), edited.map { it.price })
+    }
+
+    @Test
+    fun `TH1679_TC33_메뉴를_지워도_남은_행은_자기_값을_유지한다`() {
+        val menus = listOf(MenuModel(name = "A", price = 1), MenuModel(name = "B", price = 2), MenuModel(name = "C", price = 3))
+
+        val remaining = menus.filterNot { it.id == menus[0].id }.replaced(menus[2].copy(name = "C2"))
+
+        assertEquals(listOf("B" to 2, "C2" to 3), remaining.map { it.name to it.price })
     }
 
     @Test
@@ -93,10 +104,16 @@ class MenuEditingTest {
     }
 
     @Test
-    fun `TH1679_TC34_이름_가격_사진_중_빠진_것이_있으면_미완성이다`() {
-        assertFalse(MenuModel(name = "A", price = 1, imageUrl = "https://a").isIncomplete)
-        assertFalse(MenuModel(name = "A", price = 1, imageRequestBody = newImage).isIncomplete)
-        assertTrue(MenuModel(name = "A", price = 1).isIncomplete)
-        assertTrue(MenuModel(name = "", price = 1, imageUrl = "https://a").isIncomplete)
+    fun `TH1679_TC34_이름이나_가격이_비면_미완성이고_저장_목록에서_빠진다`() {
+        assertFalse(MenuModel(name = "A", price = 1).isIncomplete)
+        assertTrue(MenuModel(name = "", price = 1).isIncomplete)
+        assertTrue(MenuModel(name = "A", price = null).isIncomplete)
+        assertEquals(listOf("A"), listOf(MenuModel(name = "A", price = 1), MenuModel(name = "B")).toMenusDtos().map { it.name })
+    }
+
+    @Test
+    fun `TH1679_TC34_가격_커서는_원_앞에_둔다`() {
+        assertEquals(5, menuPriceCursor("2,000원"))
+        assertEquals(0, menuPriceCursor(""))
     }
 }

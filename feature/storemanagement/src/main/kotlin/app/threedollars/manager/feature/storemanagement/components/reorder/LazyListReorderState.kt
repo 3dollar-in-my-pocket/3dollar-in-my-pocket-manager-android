@@ -13,10 +13,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 @Stable
@@ -33,60 +36,79 @@ internal class LazyListReorderState(
     var dragOffset by mutableFloatStateOf(0f)
         private set
 
+    private var awaitingLayoutIndex: Int? = null
+    private var edgeScrollJob: Job? = null
+
     fun isDragging(key: Any): Boolean = draggingKey == key
 
     fun onDragStart(key: Any) {
         draggingKey = key
         dragOffset = 0f
+        awaitingLayoutIndex = null
+        edgeScrollJob?.cancel()
+        edgeScrollJob = scope.launch { scrollWhileAtEdge() }
     }
 
     fun onDrag(delta: Offset) {
-        val key = draggingKey ?: return
+        if (draggingKey == null) return
         dragOffset += if (isVertical) delta.y else delta.x
-        val visibleSlots = listState.layoutInfo.visibleItemsInfo.map { it.toSlot() }
-        val dragged = visibleSlots.firstOrNull { it.key == key } ?: return
-        findReorderTarget(dragged, dragOffset, visibleSlots, isMovable)?.let { target ->
-            moveKeepingScroll(dragged, target)
-        }
-        scrollIfAtEdge(dragged)
+        moveIfCrossed()
     }
 
     fun onDragEnd() {
+        edgeScrollJob?.cancel()
+        edgeScrollJob = null
         draggingKey = null
         dragOffset = 0f
+        awaitingLayoutIndex = null
     }
 
-    private fun moveKeepingScroll(dragged: ReorderSlot, target: ReorderSlot) {
+    private fun draggedSlot(slots: List<ReorderSlot>): ReorderSlot? {
+        val key = draggingKey ?: return null
+        val dragged = slots.firstOrNull { it.key == key } ?: return null
+        val expectedIndex = awaitingLayoutIndex
+        if (expectedIndex != null && dragged.index != expectedIndex) return null
+        awaitingLayoutIndex = null
+        return dragged
+    }
+
+    private fun visibleSlots(): List<ReorderSlot> = listState.layoutInfo.visibleItemsInfo.map { it.toSlot() }
+
+    private fun moveIfCrossed() {
+        val slots = visibleSlots()
+        val dragged = draggedSlot(slots) ?: return
+        val target = findReorderTarget(dragged, dragOffset, slots, isMovable) ?: return
         val firstIndex = listState.firstVisibleItemIndex
         val firstOffset = listState.firstVisibleItemScrollOffset
         onMove(dragged.key, target.key)
         dragOffset -= offsetAfterMove(dragged, target) - dragged.offset
+        awaitingLayoutIndex = target.index
         if (dragged.index == firstIndex || target.index == firstIndex) {
-            scope.launch { listState.scrollToItem(firstIndex, firstOffset) }
+            listState.requestScrollToItem(firstIndex, firstOffset)
         }
     }
 
-    private fun scrollIfAtEdge(dragged: ReorderSlot) {
-        val start = dragged.offset + dragOffset
-        val layoutInfo = listState.layoutInfo
-        val overscroll = edgeOverscroll(
-            start = start,
-            end = start + dragged.size,
-            viewportStart = layoutInfo.viewportStartOffset,
-            viewportEnd = layoutInfo.viewportEndOffset,
-        )
-        if (overscroll == 0f) return
-        scope.launch {
-            val consumed = listState.scrollBy(overscroll * EDGE_SCROLL_RATIO)
-            dragOffset += consumed
+    private suspend fun scrollWhileAtEdge() {
+        while (scope.isActive && draggingKey != null) {
+            withFrameNanos { }
+            moveIfCrossed()
+            val key = draggingKey ?: return
+            val dragged = visibleSlots().firstOrNull { it.key == key } ?: continue
+            val layoutInfo = listState.layoutInfo
+            val start = dragged.offset + dragOffset
+            val overscroll = edgeOverscroll(
+                start = start,
+                end = start + dragged.size,
+                viewportStart = layoutInfo.viewportStartOffset,
+                viewportEnd = layoutInfo.viewportEndOffset,
+            )
+            if (overscroll != 0f) {
+                dragOffset += listState.scrollBy(edgeScrollStep(overscroll))
+            }
         }
     }
 
     private fun LazyListItemInfo.toSlot() = ReorderSlot(key = key, index = index, offset = offset, size = size)
-
-    private companion object {
-        const val EDGE_SCROLL_RATIO = 0.3f
-    }
 }
 
 @Composable
