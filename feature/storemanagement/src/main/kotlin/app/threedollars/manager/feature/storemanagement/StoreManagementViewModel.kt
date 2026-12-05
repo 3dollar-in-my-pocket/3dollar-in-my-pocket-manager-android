@@ -6,13 +6,11 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.map
 import app.threedollars.common.ext.toStringDefault
-import app.threedollars.domain.dto.ContentsDto
 import app.threedollars.domain.dto.MenusDto
 import app.threedollars.domain.usecase.BossStoreRetrieveUseCase
 import app.threedollars.domain.usecase.BossStoreUseCase
 import app.threedollars.domain.usecase.CouponGuideUseCase
 import app.threedollars.domain.usecase.EnumMapperUseCase
-import app.threedollars.domain.usecase.FeedbackUseCase
 import app.threedollars.domain.usecase.GetStoreReviewListUseCase
 import app.threedollars.domain.usecase.GetStoreReviewPagingUseCase
 import app.threedollars.domain.usecase.ImageUploadUseCase
@@ -55,7 +53,6 @@ internal class StoreManagementViewModel @Inject constructor(
     private val imageUploadUseCase: ImageUploadUseCase,
     private val platformStoreCategoryUseCase: PlatformStoreCategoryUseCase,
     private val enumMapperUseCase: EnumMapperUseCase,
-    private val feedbackUseCase: FeedbackUseCase,
     private val getStoreReviewListUseCase: GetStoreReviewListUseCase,
     private val getStoreReviewPagingUseCase: GetStoreReviewPagingUseCase,
     private val putStickersReplaceUseCase: PutStickersReplaceUseCase,
@@ -71,21 +68,10 @@ internal class StoreManagementViewModel @Inject constructor(
     private val _toastFlow = MutableSharedFlow<Int>()
     val toastFlow: SharedFlow<Int> = _toastFlow.asSharedFlow()
 
-    private val _feedbackSpecific = MutableStateFlow<Flow<PagingData<ContentsDto>>>(emptyFlow())
-
-    val feedbackSpecific = _feedbackSpecific.flatMapLatest { it }
-        .stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
-
     private val _storeReviewPaging = MutableStateFlow<Flow<PagingData<ReviewVo>>>(emptyFlow())
 
     val storeReviewPaging = _storeReviewPaging.flatMapLatest { it }
         .stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
-
-    fun getFeedbackSpecific() {
-        _feedbackSpecific.value = feedbackUseCase.getFeedbackSpecific(
-            targetId = _stateFlow.value.bossStoreRetrieve.bossStoreId
-        ).cachedIn(viewModelScope)
-    }
 
     private fun getReviewPaging() {
         _storeReviewPaging.value = getStoreReviewPagingUseCase(
@@ -538,42 +524,6 @@ internal class StoreManagementViewModel @Inject constructor(
                 scheduleDays = scheduleDays,
                 appearanceDays = appearanceDays
             )
-        }
-    }
-
-    fun getFeedbackFull() {
-        viewModelScope.launch {
-            feedbackUseCase.getFeedbackFull(
-                targetType = "BOSS_STORE",
-                targetId = _stateFlow.value.bossStoreRetrieve.bossStoreId
-            ).collect { feedbackFullDto ->
-                val feedbackFulls = feedbackFullDto.data?.map { dto -> dto.dtoToVo() }
-                if (feedbackFulls != null) {
-                    _stateFlow.update { state ->
-                        state.copy(
-                            feedbackFulls = feedbackFulls
-                        )
-                    }
-                }
-            }
-        }
-    }
-
-    fun getFeedbackType() {
-        viewModelScope.launch {
-            feedbackUseCase.getFeedbackTypes(
-                targetType = "BOSS_STORE"
-            ).collect {
-                val feedbackTypes = it.data?.map { dto -> dto.dtoToVo() }
-
-                if (feedbackTypes != null) {
-                    _stateFlow.update { state ->
-                        state.copy(
-                            feedbackTypes = feedbackTypes
-                        )
-                    }
-                }
-            }
         }
     }
 

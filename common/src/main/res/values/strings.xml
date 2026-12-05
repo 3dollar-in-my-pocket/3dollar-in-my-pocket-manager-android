@@ -39,7 +39,6 @@
     <string name="units">%d개</string>
     <string name="day_units">%s일</string>
     <string name="year_month">%s.%s</string>
-    <string name="empty_specific_feedback">\uD83E\uDD72 아직 정보가 없어요</string>
     <string name="all">전체</string>
     <string name="total">총</string>
     <string name="of">의</string>
