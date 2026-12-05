@@ -6,7 +6,6 @@ import app.threedollars.manager.feature.home.model.BossStoreRetrieveVo
 import com.naver.maps.geometry.LatLng
 import com.naver.maps.map.NaverMap.DEFAULT_CAMERA_POSITION
 
-
 internal data class HomeState(
     val openLocation: LatLng = DEFAULT_CAMERA_POSITION.target,
     val location: LatLng = DEFAULT_CAMERA_POSITION.target,
@@ -15,16 +14,36 @@ internal data class HomeState(
     val bossStoreRetrieveMe: BossStoreRetrieveVo = BossStoreRetrieveVo(),
     val bossStoreRetrieveArounds: List<BossStoreRetrieveAroundVo> = listOf(),
     val autoOpenClose: AutoOpenCloseState = AutoOpenCloseState(),
-)
+    val hasCurrentLocation: Boolean = false,
+    val showOtherStores: Boolean = false,
+    val selectedAroundStoreId: String? = null,
+) {
+    val isOpen: Boolean
+        get() = bossStoreRetrieveMe.openStatus.status == StoreStateType.OPEN
+
+    val selectedAroundStore: BossStoreRetrieveAroundVo?
+        get() = if (showOtherStores) bossStoreRetrieveArounds.firstOrNull { it.bossStoreId == selectedAroundStoreId } else null
+
+    fun toggleOtherStores() = copy(showOtherStores = !showOtherStores, selectedAroundStoreId = null)
+
+    fun selectAroundStore(bossStoreId: String) = copy(selectedAroundStoreId = bossStoreId)
+
+    fun clearAroundStoreSelection() = copy(selectedAroundStoreId = null)
+}
 
 internal data class AutoOpenCloseState(
     val autoOpenCloseControl: Boolean = false,
     val showAlert: Boolean = false,
+    val isPreferenceLoaded: Boolean = false,
 ) {
+    val showSettingGuide: Boolean
+        get() = isPreferenceLoaded && !autoOpenCloseControl
+
     val shutterAction: ShutterAction
         get() = if (autoOpenCloseControl) ShutterAction.SHOW_AUTO_OPEN_CLOSE_ALERT else ShutterAction.CLOSE_STORE
 
-    fun withPreference(preference: StorePreferenceDto) = copy(autoOpenCloseControl = preference.autoOpenCloseControl)
+    fun withPreference(preference: StorePreferenceDto) =
+        copy(autoOpenCloseControl = preference.autoOpenCloseControl, isPreferenceLoaded = true)
 
     fun onShutterClick() = when (shutterAction) {
         ShutterAction.SHOW_AUTO_OPEN_CLOSE_ALERT -> copy(showAlert = true)

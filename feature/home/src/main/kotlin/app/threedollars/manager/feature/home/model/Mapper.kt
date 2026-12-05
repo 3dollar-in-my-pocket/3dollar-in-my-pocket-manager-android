@@ -15,6 +15,13 @@ import app.threedollars.domain.dto.OpeningHoursDto
 import app.threedollars.manager.feature.home.StoreStateType
 
 internal fun BossStoreRetrieveAroundDto.dtoToVo() = BossStoreRetrieveAroundVo(
+    bossStoreId = bossStoreId.toStringDefault(),
+    name = name.toStringDefault(),
+    isOpen = openStatus.status == "OPEN",
+    categoryNames = categories.mapNotNull { it.name },
+    rating = rating ?: 0.0,
+    distanceMeters = distance ?: BossStoreRetrieveAroundVo.UNKNOWN_DISTANCE,
+    address = address?.fullAddress.toStringDefault(),
     location = location?.dtoToVo() ?: LocationVo(),
 )
 

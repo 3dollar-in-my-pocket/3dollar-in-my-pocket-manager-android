@@ -7,10 +7,13 @@ import app.threedollars.common.Resource
 import app.threedollars.common.ext.toStringDefault
 import app.threedollars.domain.usecase.BossStoreOpenUseCase
 import app.threedollars.domain.usecase.BossStoreRetrieveUseCase
+import app.threedollars.domain.usecase.GetAddressByLocationUseCase
 import app.threedollars.domain.usecase.GetStorePreferenceUseCase
 import app.threedollars.manager.feature.home.model.dtoToVo
 import com.naver.maps.geometry.LatLng
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,7 +29,11 @@ internal class HomeViewModel @Inject constructor(
     private val bossStoreRetrieveUseCase: BossStoreRetrieveUseCase,
     private val bossStoreOpenUseCase: BossStoreOpenUseCase,
     private val getStorePreferenceUseCase: GetStorePreferenceUseCase,
+    private val getAddressByLocationUseCase: GetAddressByLocationUseCase,
 ) : BaseViewModel() {
+
+    private var addressLookupJob: Job? = null
+    private var lastAddressLookup: GeoPoint? = null
 
     private val _stateFlow: MutableStateFlow<HomeState> = MutableStateFlow(HomeState())
 
@@ -87,7 +94,9 @@ internal class HomeViewModel @Inject constructor(
         viewModelScope.launch(exceptionHandler) {
             bossStoreRetrieveUseCase.getBossStoreRetrieveAround(
                 mapLatitude = latLng.latitude,
-                mapLongitude = latLng.longitude
+                mapLongitude = latLng.longitude,
+                deviceLatitude = latLng.latitude,
+                deviceLongitude = latLng.longitude,
             ).collect {
                 if (it.code.toString() == "200") {
                     it.data?.let { data ->
@@ -96,6 +105,7 @@ internal class HomeViewModel @Inject constructor(
                                 location = latLng,
                                 openLocation = latLng,
                                 currentLocation = latLng,
+                                hasCurrentLocation = true,
                                 bossStoreRetrieveArounds = data.map { bossStoreRetrieveAroundDto -> bossStoreRetrieveAroundDto.dtoToVo() }
                             )
                         }
@@ -151,6 +161,36 @@ internal class HomeViewModel @Inject constructor(
         }
     }
 
+    fun onCameraTargetChanged(cameraTarget: LatLng) {
+        val state = _stateFlow.value
+        if (!state.hasCurrentLocation) return
+        val target = if (state.isOpen) state.openLocation.toGeoPoint() else cameraTarget.toGeoPoint()
+        addressLookupJob?.cancel()
+        if (!AddressLookupPolicy.shouldLookup(lastAddressLookup, target)) return
+        val debounceMillis = if (state.isOpen) 0L else AddressLookupPolicy.IDLE_DEBOUNCE_MILLIS
+        addressLookupJob = viewModelScope.launch(exceptionHandler) {
+            delay(debounceMillis)
+            val result = getAddressByLocationUseCase(latitude = target.latitude, longitude = target.longitude)
+            val fullAddress = result.data?.fullAddress
+            if (result is Resource.Success && !fullAddress.isNullOrBlank()) {
+                lastAddressLookup = target
+                updateAddress(fullAddress)
+            }
+        }
+    }
+
+    fun toggleOtherStores() {
+        _stateFlow.update { it.toggleOtherStores() }
+    }
+
+    fun selectAroundStore(bossStoreId: String) {
+        _stateFlow.update { it.selectAroundStore(bossStoreId) }
+    }
+
+    fun clearAroundStoreSelection() {
+        _stateFlow.update { it.clearAroundStoreSelection() }
+    }
+
     fun updateAddress(address: String) {
         _stateFlow.update { state ->
             state.copy(
@@ -164,5 +204,4 @@ internal class HomeViewModel @Inject constructor(
         formatter.format(Date())
         return formatter.format(Date())
     }
-
 }
