@@ -52,9 +52,6 @@ import app.threedollars.common.ui.Green
 import app.threedollars.common.ui.White
 import kotlinx.coroutines.launch
 
-/**
- * 사진 전체 화면 뷰어. 이미지 로딩은 호출하는 feature 가 [imageContent] 로 그린다.
- */
 @Composable
 fun PhotoViewerDialog(
     imageUrls: List<String>,

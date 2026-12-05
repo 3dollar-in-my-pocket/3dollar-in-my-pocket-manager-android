@@ -54,21 +54,18 @@ internal interface RemoteDataSource {
 
     fun signOut(): Flow<Resource<String>>
 
-    // boss-account-controller
     fun getBossAccount(): Flow<Resource<BossAccountInfoResponse>>
 
     fun putBossAccount(bossAccountInfoRequest: BossAccountInfoRequest): Flow<Resource<String>>
 
     suspend fun patchAccountSettings(request: BossAccountSettingsRequest): Resource<String>
 
-    // boss-device-controller
     fun putBossDevice(bossDeviceRequest: BossDeviceRequest): Flow<Resource<String>>
 
     fun deleteBossDevice(): Flow<Resource<String>>
 
     fun putBossDeviceToken(bossDeviceRequest: BossDeviceRequest): Flow<Resource<String>>
 
-    // boss-store-controller
     fun putBossStore(
         bossStoreId: String,
         bossStoreRequest: BossStoreRequest,
@@ -79,7 +76,6 @@ internal interface RemoteDataSource {
         bossStoreRequest: BossStoreRequest,
     ): Flow<Resource<String>>
 
-    // boss-store-open-controller
     fun deleteBossStoreOpen(bossStoreId: String): Flow<Resource<String>>
 
     fun postBossStoreOpen(
@@ -88,7 +84,6 @@ internal interface RemoteDataSource {
         mapLongitude: Double,
     ): Flow<Resource<String>>
 
-    // boss-store-retrieve-controller
     fun getBossStoreRetrieveSpecific(
         bossStoreId: String,
         latitude: Double,
@@ -108,15 +103,12 @@ internal interface RemoteDataSource {
 
     fun getStoreRecommendation(storeId: String, date: String): Flow<Resource<StoreRecommendationResponse>>
 
-    // enum-mapper-controller
     fun getBossEnums(): Flow<Resource<BossEnumsResponse>>
 
-    // faq-controller
     fun getFaqCategories(): Flow<Resource<List<FaqCategoriesResponse>>>
 
     fun getFaqs(category: String = ""): Flow<Resource<List<FaqResponse>>>
 
-    // feedback-controller
     fun getFeedbackFull(
         targetType: String,
         targetId: String,
@@ -124,7 +116,6 @@ internal interface RemoteDataSource {
 
     fun getFeedbackTypes(targetType: String): Flow<Resource<List<FeedbackTypesResponse>>>
 
-    // image-upload-controller
     fun postImageUpload(
         fileType: String,
         requestBody: RequestBody,
@@ -135,7 +126,6 @@ internal interface RemoteDataSource {
         requestBodyList: List<RequestBody>,
     ): Flow<Resource<List<ImageUploadResponse>>>
 
-    // platform-store-category-controller
     fun getStoreCategories(storeType: String): Flow<Resource<List<StoreCategoriesResponse>>>
 
     fun getStoreReviews(

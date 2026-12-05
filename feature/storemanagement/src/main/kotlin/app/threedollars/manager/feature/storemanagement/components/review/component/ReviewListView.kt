@@ -51,9 +51,7 @@ internal fun ReviewListView(
                 reviewTotalCount = reviewTotalCount,
                 rating = rating
             )
-            if (reviews.isEmpty()) {
-            // TODO: 리스트뷰가 빈값일 때 처리
-            } else {
+            if (reviews.isNotEmpty()) {
                 reviews.forEach { reviewVo ->
                     Spacer(modifier = Modifier.height(20.dp))
 

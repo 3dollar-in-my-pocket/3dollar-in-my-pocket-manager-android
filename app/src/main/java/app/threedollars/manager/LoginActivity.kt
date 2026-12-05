@@ -98,11 +98,9 @@ fun LoginNavigationGraph(viewModel: LoginViewModel, loginKakao: () -> Unit) {
         }
     }
 
-    // 503 에러 시 점검 다이얼로그 표시
     if (showMaintenanceDialog) {
         MaintenanceDialog(
             onDismiss = {
-                // 재시도: 앱 종료 후 재시작 유도
                 MaintenanceStateManager.reset()
                 context.findActivity().finish()
                 exitProcess(0)

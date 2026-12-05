@@ -355,10 +355,10 @@ internal class StoreManagementViewModel @Inject constructor(
         val storeCategories =
             _stateFlow.value.storeCategories.mapIndexed { mapIndex, storeCategory ->
                 when {
-                    mapIndex != index -> storeCategory // 인덱스가 다르면 그대로 반환
-                    storeCategory.isSelected -> storeCategory.copy(isSelected = false) // 이미 선택된 경우 선택 해제
-                    selectedStoreCategories.size < 3 -> storeCategory.copy(isSelected = true) // 선택 제한 이내면 선택
-                    else -> storeCategory // 선택 제한 초과 시 그대로 반환
+                    mapIndex != index -> storeCategory
+                    storeCategory.isSelected -> storeCategory.copy(isSelected = false)
+                    selectedStoreCategories.size < MAX_SELECTED_CATEGORY_COUNT -> storeCategory.copy(isSelected = true)
+                    else -> storeCategory
                 }
             }
 
@@ -668,3 +668,5 @@ internal class StoreManagementViewModel @Inject constructor(
         }
     }
 }
+
+private const val MAX_SELECTED_CATEGORY_COUNT = 3

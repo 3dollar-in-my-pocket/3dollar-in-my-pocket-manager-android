@@ -102,11 +102,9 @@ fun MainScreenView(screenType: String? = "") {
         }
     }
 
-    // 503 에러 시 점검 다이얼로그 표시
     if (showMaintenanceDialog) {
         MaintenanceDialog(
             onDismiss = {
-                // 재시도: 앱 재시작을 위해 LoginActivity로 이동
                 MaintenanceStateManager.reset()
                 context.startActivity(Intent(context, LoginActivity::class.java).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK

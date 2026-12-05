@@ -70,6 +70,11 @@
 - feature는 `:domain`·`:common`만 쓴다. feature 간 직접 의존은 금지이고, 화면 간 이동은 `:navigation`·`:app`이 조립한다.
 - 공통 UI·`BaseViewModel`·`EventFlow`·`Resource`는 `:common`에 있다. 새 추상화보다 기존 유틸리티와 패턴을 우선한다.
 
+## Coding Style
+
+- 주석을 쓰지 않는다(KDoc, `//`, `/* */`, 테스트의 Given/When/Then 표시 포함). 설명이 필요하면 이름·함수 분리·타입으로 코드가 스스로 설명되게 고친다.
+- 예외는 도구 지시뿐이다: ktlint·detekt 억제 지시(길이 규칙 `@Suppress` 사유 포함), 자동 생성 파일, 라이선스 헤더.
+
 ## UI
 
 - **신규 UI는 Jetpack Compose로만 작성한다.** CI(`lint.yml`)가 강제한다: XML 레이아웃·ViewBinding은 `scripts/check-compose-only.sh`, View·Fragment 상속과 새 Activity는 detekt(`NoNewAndroidView`·`NoNewActivity`).

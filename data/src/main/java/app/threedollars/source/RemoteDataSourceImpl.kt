@@ -432,9 +432,6 @@ suspend fun <T> safeApiCall(call: suspend () -> Response<BaseResponse<T>>): Reso
             )
         }
     } catch (e: CancellationException) {
-        /**
-         * 코루틴 취소를 위해 필요합니다.
-         */
         throw e
     } catch (e: HttpException) {
         Resource.Error(errorMessage = e.message ?: "Something went wrong", code = null)

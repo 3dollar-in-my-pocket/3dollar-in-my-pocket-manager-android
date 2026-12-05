@@ -60,11 +60,9 @@ import retrofit2.http.Query
 
 internal interface NetworkService {
 
-    // app-controller
     @GET("v1/app/status")
     suspend fun getAppStatus(): Response<BaseResponse<AppStatusResponse>>
 
-    // auth-controller
     @POST("v1/auth/login")
     suspend fun login(@Body loginRequest: LoginRequest): Response<BaseResponse<LoginResponse>>
 
@@ -80,7 +78,6 @@ internal interface NetworkService {
     @DELETE("v1/auth/signout")
     suspend fun signOut(): Response<BaseResponse<String>>
 
-    // boss-account-controller
     @GET("v1/boss/account/me")
     suspend fun getBossAccount(): Response<BaseResponse<BossAccountInfoResponse>>
 
@@ -90,7 +87,6 @@ internal interface NetworkService {
     @PATCH("v1/my/account-settings")
     suspend fun patchAccountSettings(@Body bossAccountSettingsRequest: BossAccountSettingsRequest): Response<BaseResponse<String>>
 
-    // boss-device-controller
     @PUT("v1/device")
     suspend fun putBossDevice(@Body bossDeviceRequest: BossDeviceRequest): Response<BaseResponse<String>>
 
@@ -100,7 +96,6 @@ internal interface NetworkService {
     @PUT("v1/device/token")
     suspend fun putBossDeviceToken(@Body bossDeviceRequest: BossDeviceRequest): Response<BaseResponse<String>>
 
-    // boss-store-controller
     @PUT("v1/boss/store/{bossStoreId}")
     suspend fun putBossStore(
         @Path("bossStoreId") bossStoreId: String,
@@ -113,7 +108,6 @@ internal interface NetworkService {
         @Body bossStoreRequest: BossStoreRequest,
     ): Response<BaseResponse<String>>
 
-    // boss-store-open-controller
     @DELETE("v1/boss/store/{bossStoreId}/close")
     suspend fun deleteBossStoreOpen(@Path("bossStoreId") bossStoreId: String): Response<BaseResponse<String>>
 
@@ -124,7 +118,6 @@ internal interface NetworkService {
         @Query("mapLongitude") mapLongitude: Double,
     ): Response<BaseResponse<String>>
 
-    // boss-store-retrieve-controller
     @GET("v1/boss/store/{bossStoreId}")
     suspend fun getBossStoreRetrieveSpecific(
         @Path("bossStoreId") bossStoreId: String,
@@ -151,18 +144,15 @@ internal interface NetworkService {
         @Query("date") date: String
     ): Response<BaseResponse<StoreRecommendationResponse>>
 
-    // enum-mapper-controller
     @GET("v1/enums")
     suspend fun getBossEnums(): Response<BaseResponse<BossEnumsResponse>>
 
-    // faq-controller
     @GET("v1/faq/categories")
     suspend fun getFaqCategories(): Response<BaseResponse<List<FaqCategoriesResponse>>>
 
     @GET("v1/faqs")
     suspend fun getFaqs(@Query("category") category: String = ""): Response<BaseResponse<List<FaqResponse>>>
 
-    // feedback-controller
     @GET("v1/feedback/{targetType}/target/{targetId}/full")
     suspend fun getFeedbackFull(
         @Path("targetType") targetType: String,
@@ -180,7 +170,6 @@ internal interface NetworkService {
     @GET("v1/feedback/{targetType}/types")
     suspend fun getFeedbackTypes(@Path("targetType") targetType: String): Response<BaseResponse<List<FeedbackTypesResponse>>>
 
-    // image-upload-controller
     @Multipart
     @POST("v1/upload/{fileType}")
     suspend fun postImageUpload(
@@ -195,7 +184,6 @@ internal interface NetworkService {
         @Part files: List<MultipartBody.Part>,
     ): Response<BaseResponse<List<ImageUploadResponse>>>
 
-    // platform-store-category-controller
     @GET("v1/store/{storeType}/categories")
     suspend fun getStoreCategories(@Path("storeType") storeType: String): Response<BaseResponse<List<StoreCategoriesResponse>>>
 
@@ -272,7 +260,6 @@ internal interface NetworkService {
         @Path("storeId") storeId: String,
     ): Response<BaseResponse<CommentPresetResponse>>
 
-    // store-post-controller
     @GET("v1/store/{storeId}/news-posts")
     suspend fun getStorePosts(
         @Path("storeId") storeId: String,
@@ -299,7 +286,6 @@ internal interface NetworkService {
         @Path("postId") postId: String,
     ): Response<BaseResponse<String>>
 
-    // store-preference-controller
     @GET("v1/store/{storeId}/preference")
     suspend fun getStorePreference(
         @Path("storeId") storeId: String,
@@ -311,7 +297,6 @@ internal interface NetworkService {
         @Body storePreferenceRequest: StorePreferenceRequest,
     ): Response<BaseResponse<String>>
 
-    // coupon-controller
     @GET("v1/store/{storeId}/coupons")
     suspend fun getCoupons(
         @Path("storeId") storeId: String,
@@ -333,7 +318,6 @@ internal interface NetworkService {
         @Path("couponId") couponId: String,
     ): Response<BaseResponse<String>>
 
-    // store-message-controller
     @GET("v1/store/{storeId}/messages")
     suspend fun getStoreMessages(
         @Path("storeId") storeId: String,
