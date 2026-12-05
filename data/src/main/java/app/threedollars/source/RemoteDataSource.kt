@@ -24,8 +24,6 @@ import app.threedollars.data.response.CouponListResponse
 import app.threedollars.data.response.CouponResponse
 import app.threedollars.data.response.FaqCategoriesResponse
 import app.threedollars.data.response.FaqResponse
-import app.threedollars.data.response.FeedbackFullResponse
-import app.threedollars.data.response.FeedbackTypesResponse
 import app.threedollars.data.response.ImageUploadResponse
 import app.threedollars.data.response.LoginResponse
 import app.threedollars.data.response.NonceResponse
@@ -108,13 +106,6 @@ internal interface RemoteDataSource {
     fun getFaqCategories(): Flow<Resource<List<FaqCategoriesResponse>>>
 
     fun getFaqs(category: String = ""): Flow<Resource<List<FaqResponse>>>
-
-    fun getFeedbackFull(
-        targetType: String,
-        targetId: String,
-    ): Flow<Resource<List<FeedbackFullResponse>>>
-
-    fun getFeedbackTypes(targetType: String): Flow<Resource<List<FeedbackTypesResponse>>>
 
     fun postImageUpload(
         fileType: String,

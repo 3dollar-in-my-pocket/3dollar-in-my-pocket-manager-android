@@ -2,7 +2,6 @@ package app.threedollars.domain.usecase
 
 import androidx.paging.PagingData
 import app.threedollars.common.Resource
-import app.threedollars.domain.dto.ContentsDto
 import app.threedollars.domain.dto.StoreReviewDto
 import app.threedollars.domain.repository.ReviewRepository
 import kotlinx.coroutines.flow.Flow

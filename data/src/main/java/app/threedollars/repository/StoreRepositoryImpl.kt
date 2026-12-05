@@ -1,9 +1,5 @@
 package app.threedollars.repository
 
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
-import androidx.paging.PagingData
-import androidx.paging.map
 import app.threedollars.common.Resource
 import app.threedollars.data.model.AppearanceDaysRequestModel
 import app.threedollars.data.model.MenusModel
@@ -18,18 +14,13 @@ import app.threedollars.domain.dto.AppearanceDaysRequestDto
 import app.threedollars.domain.dto.BossEnumsDto
 import app.threedollars.domain.dto.BossStoreRetrieveAroundDto
 import app.threedollars.domain.dto.BossStoreRetrieveDto
-import app.threedollars.domain.dto.ContentsDto
 import app.threedollars.domain.dto.FaqCategoriesDto
 import app.threedollars.domain.dto.FaqDto
-import app.threedollars.domain.dto.FeedbackFullDto
-import app.threedollars.domain.dto.FeedbackTypesDto
 import app.threedollars.domain.dto.ImageUploadDto
 import app.threedollars.domain.dto.MenusDto
 import app.threedollars.domain.dto.StoreCategoriesDto
 import app.threedollars.domain.dto.StoreRecommendationDto
 import app.threedollars.domain.repository.StoreRepository
-import app.threedollars.network.NetworkService
-import app.threedollars.source.FeedbackSpecificDataSource
 import app.threedollars.source.RemoteDataSource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -38,7 +29,6 @@ import javax.inject.Inject
 
 internal class StoreRepositoryImpl @Inject constructor(
     private val remoteDataSource: RemoteDataSource,
-    private val networkService: NetworkService,
 ) : StoreRepository {
     override fun putBossStore(
         bossStoreId: String,
@@ -183,32 +173,6 @@ internal class StoreRepositoryImpl @Inject constructor(
 
     override fun getFaqs(category: String): Flow<Resource<List<FaqDto>>> =
         remoteDataSource.getFaqs(category).map {
-            if (it.data != null) {
-                Resource.Success(data = it.data!!.toDto(), code = it.code)
-            } else {
-                Resource.Error(errorMessage = it.errorMessage, code = it.code)
-            }
-        }
-
-    override fun getFeedbackFull(targetType: String, targetId: String): Flow<Resource<List<FeedbackFullDto>>> =
-        remoteDataSource.getFeedbackFull(targetType, targetId).map {
-            if (it.data != null) {
-                Resource.Success(data = it.data!!.toDto(), code = it.code)
-            } else {
-                Resource.Error(errorMessage = it.errorMessage, code = it.code)
-            }
-        }
-
-    override fun getFeedbackSpecific(targetId: String): Flow<PagingData<ContentsDto>> = Pager(PagingConfig(pageSize = 10)) {
-        FeedbackSpecificDataSource(networkService, targetId)
-    }.flow.map {
-        it.map { contentsModel ->
-            contentsModel.toDto()
-        }
-    }
-
-    override fun getFeedbackTypes(targetType: String): Flow<Resource<List<FeedbackTypesDto>>> =
-        remoteDataSource.getFeedbackTypes(targetType).map {
             if (it.data != null) {
                 Resource.Success(data = it.data!!.toDto(), code = it.code)
             } else {
