@@ -24,6 +24,8 @@ internal sealed interface HomeAddress {
     data object Unknown : HomeAddress
     data class Found(val fullAddress: String) : HomeAddress
 
+    fun whenLocationUnavailable(): HomeAddress = if (this == None) Unknown else this
+
     companion object {
         fun from(result: Resource<AddressDto>): HomeAddress {
             val fullAddress = result.data?.fullAddress?.trim().orEmpty()

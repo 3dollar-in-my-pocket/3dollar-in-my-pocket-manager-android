@@ -42,4 +42,27 @@ class HomeAddressTest {
 
         assertEquals(HomeAddress.Unknown, address)
     }
+
+    @Test
+    fun `TH1688_TC3_기기_위치를_못_받았고_보여준_주소가_없으면_알_수_없는_위치로_보여준다`() {
+        val address = HomeAddress.None.whenLocationUnavailable()
+
+        assertEquals(HomeAddress.Unknown, address)
+    }
+
+    @Test
+    fun `TH1688_TC3_기기_위치를_못_받아도_이미_보여준_주소는_유지한다`() {
+        val found = HomeAddress.Found("서울특별시 강남구 역삼동 804")
+
+        val address = found.whenLocationUnavailable()
+
+        assertEquals(found, address)
+    }
+
+    @Test
+    fun `TH1688_TC4_위치_권한_안내_중에는_위치를_못_받아도_안내_문구를_유지한다`() {
+        val address = HomeAddress.LocationPermissionRequired.whenLocationUnavailable()
+
+        assertEquals(HomeAddress.LocationPermissionRequired, address)
+    }
 }

@@ -46,7 +46,8 @@ fun HomeRoute(
             currentLocationState(
                 context = context,
                 fusedLocationClient = fusedLocationClient,
-                onCurrentLocation = viewModel::onCurrentLocationFound
+                onCurrentLocation = viewModel::onCurrentLocationFound,
+                onLocationUnavailable = viewModel::onLocationUnavailable,
             )
         } else {
             locationPermissionsState.launchMultiplePermissionRequest()
@@ -116,7 +117,8 @@ fun HomeRoute(
                     cameraPositionState.position =
                         CameraPosition(latLng, cameraPositionState.position.zoom)
                     viewModel.onCurrentLocationFound(latLng)
-                }
+                },
+                onLocationUnavailable = viewModel::onLocationUnavailable,
             )
         },
         onPreferenceClick = navigatePreference

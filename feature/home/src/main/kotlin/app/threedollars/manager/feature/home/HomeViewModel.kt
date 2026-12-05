@@ -98,6 +98,10 @@ internal class HomeViewModel @Inject constructor(
         _stateFlow.update { state -> state.copy(address = HomeAddress.LocationPermissionRequired) }
     }
 
+    fun onLocationUnavailable() {
+        _stateFlow.update { state -> state.copy(address = state.address.whenLocationUnavailable()) }
+    }
+
     private fun loadAddress(latLng: LatLng) {
         addressJob?.cancel()
         addressJob = viewModelScope.launch(exceptionHandler) {
