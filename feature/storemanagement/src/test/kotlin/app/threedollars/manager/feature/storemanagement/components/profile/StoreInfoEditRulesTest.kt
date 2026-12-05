@@ -1,17 +1,27 @@
 package app.threedollars.manager.feature.storemanagement.components.profile
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StoreInfoEditRulesTest {
 
     @Test
-    fun `TH1679_TC38_스킴이_없는_SNS_주소는_https를_붙이고_http는_그대로_둔다`() {
+    fun `TH1679_TC38_스킴이_없는_SNS_주소는_https를_붙이고_http는_그대로_두고_스킴은_소문자로_바꾼다`() {
         assertEquals("https://instagram.com/abc", normalizeSnsUrl(" instagram.com/abc "))
         assertEquals("http://blog.naver.com/abc", normalizeSnsUrl("http://blog.naver.com/abc"))
-        assertEquals("HTTPS://instagram.com/abc", normalizeSnsUrl("HTTPS://instagram.com/abc"))
+        assertEquals("https://instagram.com/abc", normalizeSnsUrl("HTTPS://instagram.com/abc"))
         assertEquals("", normalizeSnsUrl("   "))
+    }
+
+    @Test
+    fun `TH1679_TC37_저장된_연락처를_건드리지_않으면_형식이_달라도_저장할_수_있다`() {
+        assertTrue(isContactNumberSavable(current = "0505-123-4567", original = "0505-123-4567"))
+        assertTrue(isContactNumberSavable(current = "", original = "010-1234-5678"))
+        assertTrue(isContactNumberSavable(current = "02-123-4567", original = ""))
+        assertFalse(isContactNumberSavable(current = "010-1234", original = "010-1234-5678"))
     }
 
     @Test

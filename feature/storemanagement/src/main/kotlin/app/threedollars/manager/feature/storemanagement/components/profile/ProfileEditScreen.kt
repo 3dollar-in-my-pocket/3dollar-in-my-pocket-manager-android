@@ -83,7 +83,7 @@ internal fun ProfileEditScreen(
     }
     val originalContactNumber = bossStoreRetrieve.contactNumbers.firstOrNull()?.number.toStringDefault()
     val isContactNumberChanged = contactNumberValue.text != originalContactNumber
-    val isContactNumberValid = contactNumberValue.text.isEmpty() || PhoneNumberUtils.isCompletePhoneNumber(contactNumberValue.text)
+    val isContactNumberValid = isContactNumberSavable(current = contactNumberValue.text, original = originalContactNumber)
     val contactNumberToSave = when {
         !isContactNumberChanged -> originalContactNumber
         PhoneNumberUtils.isCompletePhoneNumber(contactNumberValue.text) -> PhoneNumberUtils.toApiFormat(contactNumberValue.text)
@@ -359,6 +359,7 @@ fun PhoneNumberTextField(
             value = phoneNumberValue,
             hint = "고객들에게 알리고 싶은 연락처를 적어주세요!",
             maxLength = CONTACT_NUMBER_MAX_LENGTH,
+            keyboardType = KeyboardType.Phone,
             onValueChange = { newValue ->
                 if (PhoneNumberUtils.isValidPhoneNumberInput(newValue.text)) {
                     val formattedText = PhoneNumberUtils.formatPhoneNumber(newValue.text)

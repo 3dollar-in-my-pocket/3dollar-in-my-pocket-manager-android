@@ -58,7 +58,7 @@ internal data class RepresentativePhotoState(
     }
 
     companion object {
-        fun from(imageUrls: List<String>) = RepresentativePhotoState(imageUrls.map { RepresentativePhoto.Uploaded(it) })
+        fun from(imageUrls: List<String>) = RepresentativePhotoState(imageUrls.distinct().map { RepresentativePhoto.Uploaded(it) })
     }
 }
 

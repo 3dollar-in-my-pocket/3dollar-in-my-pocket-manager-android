@@ -46,5 +46,8 @@ class PhoneNumberUtilsTest {
         assertFalse(PhoneNumberUtils.isValidPhoneNumberInput("19"))
         assertFalse(PhoneNumberUtils.isValidPhoneNumberInput("010123456789"))
         assertFalse(PhoneNumberUtils.isValidPhoneNumberInput("158812345"))
+        assertFalse(PhoneNumberUtils.isValidPhoneNumberInput("00"))
+        assertFalse(PhoneNumberUtils.isValidPhoneNumberInput("09"))
+        assertTrue(PhoneNumberUtils.isValidPhoneNumberInput("0701234"))
     }
 }

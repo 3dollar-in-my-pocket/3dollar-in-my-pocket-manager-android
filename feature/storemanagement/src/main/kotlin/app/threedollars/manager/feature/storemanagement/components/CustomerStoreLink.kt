@@ -5,7 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import app.threedollars.common.analytics.AnalyticsLogger
+import app.threedollars.common.ext.toast
 import app.threedollars.manager.feature.storemanagement.BuildConfig
+import app.threedollars.manager.feature.storemanagement.R
 import app.threedollars.manager.feature.storemanagement.StoreManagementLog
 
 internal data class CustomerStoreLink(
@@ -42,6 +44,14 @@ internal fun openCustomerStoreView(context: Context, storeId: String) {
     try {
         context.startActivity(appIntent)
     } catch (_: ActivityNotFoundException) {
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link.webUrl)))
+        openWebFallback(context, link.webUrl)
+    }
+}
+
+private fun openWebFallback(context: Context, webUrl: String) {
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(webUrl)))
+    } catch (_: ActivityNotFoundException) {
+        context.toast(R.string.my_store_customer_view_unavailable)
     }
 }

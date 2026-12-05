@@ -24,7 +24,7 @@ object PhoneNumberUtils {
         digits.startsWith("02") -> ContactNumberType.SEOUL
         digits.startsWith("050") -> ContactNumberType.SAFE
         digits.startsWith("01") -> ContactNumberType.MOBILE
-        digits.length >= 2 && digits.startsWith("0") -> ContactNumberType.AREA
+        digits.length >= 2 && digits[0] == '0' && digits[1] in AREA_SECOND_DIGITS -> ContactNumberType.AREA
         digits.length >= 2 && digits[0] == '1' && digits[1] in REPRESENTATIVE_SECOND_DIGITS -> ContactNumberType.REPRESENTATIVE
         else -> null
     }
@@ -72,4 +72,5 @@ object PhoneNumberUtils {
     }
 
     private val REPRESENTATIVE_SECOND_DIGITS = setOf('5', '6', '8')
+    private val AREA_SECOND_DIGITS = '3'..'8'
 }
