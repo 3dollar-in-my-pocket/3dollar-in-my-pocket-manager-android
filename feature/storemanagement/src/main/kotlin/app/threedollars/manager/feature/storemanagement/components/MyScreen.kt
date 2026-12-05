@@ -55,16 +55,16 @@ import app.threedollars.common.ui.Red
 import app.threedollars.common.ui.White
 import app.threedollars.manager.feature.storemanagement.R
 import app.threedollars.manager.feature.storemanagement.ScreenType
+import app.threedollars.manager.feature.storemanagement.components.menumanagement.menuPriceLabel
+import app.threedollars.manager.feature.storemanagement.components.profile.RepresentativePhotoCarousel
 import app.threedollars.manager.feature.storemanagement.model.AccountNumbersVo
-import app.threedollars.manager.feature.storemanagement.model.hasRegisteredAccount
 import app.threedollars.manager.feature.storemanagement.model.BossStoreRetrieveVo
 import app.threedollars.manager.feature.storemanagement.model.BusinessScheduleModel
 import app.threedollars.manager.feature.storemanagement.model.MenuModel
 import app.threedollars.manager.feature.storemanagement.model.ProfileModel
 import app.threedollars.manager.feature.storemanagement.model.TitleModel
-import app.threedollars.manager.feature.storemanagement.components.profile.RepresentativePhotoCarousel
+import app.threedollars.manager.feature.storemanagement.model.hasRegisteredAccount
 import app.threedollars.manager.feature.storemanagement.model.toBusinessSchedule
-import app.threedollars.manager.feature.storemanagement.toWon
 import coil.compose.AsyncImage
 
 @Composable
@@ -79,103 +79,104 @@ internal fun MyScreen(
             .fillMaxSize(1f)
             .verticalScroll(scrollState),
     ) {
-            val introduction = bossStoreRetrieve.introduction.ifEmpty { "손님들에게 감동을 드릴 한마디를 적어주세요!ex) 오전에 오시면 서비스가 있습니다!" }
-            DisplayProfileInfo(
-                profile = ProfileModel(
-                    images = bossStoreRetrieve.representativeImageUrls,
-                    name = bossStoreRetrieve.name,
-                    category = bossStoreRetrieve.categories.map { it.name.toStringDefault() },
-                    snsLink = bossStoreRetrieve.snsUrl,
-                    contactNumber = bossStoreRetrieve.contactNumbers.firstOrNull()?.number ?: "없음"
+        val introduction = bossStoreRetrieve.introduction.ifEmpty { "손님들에게 감동을 드릴 한마디를 적어주세요!ex) 오전에 오시면 서비스가 있습니다!" }
+        DisplayProfileInfo(
+            profile = ProfileModel(
+                images = bossStoreRetrieve.representativeImageUrls,
+                name = bossStoreRetrieve.name,
+                category = bossStoreRetrieve.categories.map { it.name.toStringDefault() },
+                snsLink = bossStoreRetrieve.snsUrl,
+                contactNumber = bossStoreRetrieve.contactNumbers.firstOrNull()?.number ?: "없음"
+            ),
+            editClick = {
+                onScreenTypeUpdate(ScreenType.PROFILE_EDIT)
+            }
+        )
+        Spacer(modifier = Modifier.height(44.dp))
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp),
+        ) {
+            TitleContents(
+                bottomPadding = 12.dp,
+                TitleModel(
+                    title = "사장님 한마디",
+                    buttonName = "정보수정",
+                    buttonClick = {
+                        onScreenTypeUpdate(ScreenType.BOSS_COMMENT)
+                    }
                 ),
-                editClick = {
-                    onScreenTypeUpdate(ScreenType.PROFILE_EDIT)
-                }
             )
-            Spacer(modifier = Modifier.height(44.dp))
-            Column(
+            Text(
+                text = introduction,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp),
-            ) {
-                TitleContents(
-                    bottomPadding = 12.dp,
-                    TitleModel(
-                        title = "사장님 한마디",
-                        buttonName = "정보수정",
-                        buttonClick = {
-                            onScreenTypeUpdate(ScreenType.BOSS_COMMENT)
-                        }
-                    ),
-                )
-                Text(
-                    text = introduction,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(White, shape = RoundedCornerShape(12.dp))
-                        .padding(16.dp),
-                    fontSize = 14.sp,
-                    color = if (bossStoreRetrieve.introduction.isEmpty()) Gray40 else Gray95,
-                )
-                Spacer(modifier = Modifier.height(37.dp))
-                TitleContents(
-                    bottomPadding = 16.dp,
-                    title = TitleModel(
-                        title = "메뉴 정보",
-                        buttonName = "메뉴 관리",
-                        buttonClick = {
-                            onScreenTypeUpdate(ScreenType.MENU_MANAGEMENT)
-                        }
-                    ),
-                )
-                MenuContents(
-                    bossStoreRetrieve.menus.map { menu ->
-                        MenuModel(
-                            name = menu.name.toStringDefault(),
-                            imageUrl = menu.imageUrl.toStringDefault(),
-                            price = menu.price.toIntDefault(),
-                        )
-                    },
-                )
-                Spacer(modifier = Modifier.height(40.dp))
-                TitleContents(
-                    bottomPadding = 12.dp,
-                    title = TitleModel(
-                        title = "계좌정보",
-                        buttonName = "정보 수정",
-                        buttonClick = {
-                            onScreenTypeUpdate(ScreenType.ACCOUNT)
-                        }
-                    ),
-                )
-                if (bossStoreRetrieve.accountNumbers.hasRegisteredAccount()) {
-                    AccountContents(
-                        accountNumber = bossStoreRetrieve.accountNumbers.firstOrNull() ?: AccountNumbersVo()
+                    .background(White, shape = RoundedCornerShape(12.dp))
+                    .padding(16.dp),
+                fontSize = 14.sp,
+                color = if (bossStoreRetrieve.introduction.isEmpty()) Gray40 else Gray95,
+            )
+            Spacer(modifier = Modifier.height(37.dp))
+            TitleContents(
+                bottomPadding = 16.dp,
+                title = TitleModel(
+                    title = "메뉴 정보",
+                    buttonName = "메뉴 관리",
+                    buttonClick = {
+                        onScreenTypeUpdate(ScreenType.MENU_MANAGEMENT)
+                    }
+                ),
+            )
+            MenuContents(
+                bossStoreRetrieve.menus.map { menu ->
+                    MenuModel(
+                        name = menu.name.toStringDefault(),
+                        imageUrl = menu.imageUrl.toStringDefault(),
+                        price = menu.price.toIntDefault(),
+                        count = menu.count,
                     )
-                } else {
-                    AccountEmptyContents()
-                }
-                Spacer(modifier = Modifier.height(36.dp))
-                TitleContents(
-                    bottomPadding = 16.dp,
-                    title = TitleModel(
-                        title = "영업 일정",
-                        buttonName = "일정 관리",
-                        buttonClick = {
-                            onScreenTypeUpdate(ScreenType.BUSINESS_SCHEDULE_EDIT)
-                        }
-                    ),
+                },
+            )
+            Spacer(modifier = Modifier.height(40.dp))
+            TitleContents(
+                bottomPadding = 12.dp,
+                title = TitleModel(
+                    title = "계좌정보",
+                    buttonName = "정보 수정",
+                    buttonClick = {
+                        onScreenTypeUpdate(ScreenType.ACCOUNT)
+                    }
+                ),
+            )
+            if (bossStoreRetrieve.accountNumbers.hasRegisteredAccount()) {
+                AccountContents(
+                    accountNumber = bossStoreRetrieve.accountNumbers.firstOrNull() ?: AccountNumbersVo()
                 )
-                val businessSchedules = emptyBusinessSchedules.toMutableList()
-                bossStoreRetrieve.appearanceDays.map { dto ->
-                    dto.toBusinessSchedule()
-                }.forEach { businessScheduleModel ->
-                    val index = businessSchedules.indexOfFirst { it.dayOfTheWeek == businessScheduleModel.dayOfTheWeek }
-                    businessSchedules[index] = businessScheduleModel
-                }
-                BusinessScheduleContents(businessSchedules)
-                Spacer(modifier = Modifier.height(64.dp))
+            } else {
+                AccountEmptyContents()
             }
+            Spacer(modifier = Modifier.height(36.dp))
+            TitleContents(
+                bottomPadding = 16.dp,
+                title = TitleModel(
+                    title = "영업 일정",
+                    buttonName = "일정 관리",
+                    buttonClick = {
+                        onScreenTypeUpdate(ScreenType.BUSINESS_SCHEDULE_EDIT)
+                    }
+                ),
+            )
+            val businessSchedules = emptyBusinessSchedules.toMutableList()
+            bossStoreRetrieve.appearanceDays.map { dto ->
+                dto.toBusinessSchedule()
+            }.forEach { businessScheduleModel ->
+                val index = businessSchedules.indexOfFirst { it.dayOfTheWeek == businessScheduleModel.dayOfTheWeek }
+                businessSchedules[index] = businessScheduleModel
+            }
+            BusinessScheduleContents(businessSchedules)
+            Spacer(modifier = Modifier.height(64.dp))
+        }
     }
 }
 
@@ -400,7 +401,7 @@ internal fun MenuItem(
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = menu.price.toIntDefault().toWon(),
+                text = menuPriceLabel(count = menu.count, price = menu.price.toIntDefault()),
                 fontSize = 14.sp,
                 color = Gray95
             )

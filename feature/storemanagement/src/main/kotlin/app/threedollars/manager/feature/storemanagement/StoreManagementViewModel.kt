@@ -20,6 +20,8 @@ import app.threedollars.domain.usecase.MessageGuideUseCase
 import app.threedollars.domain.usecase.PlatformStoreCategoryUseCase
 import app.threedollars.domain.usecase.PutStickersReplaceUseCase
 import app.threedollars.manager.feature.storemanagement.components.ScheduleDay
+import app.threedollars.manager.feature.storemanagement.components.menumanagement.toMenusDtos
+import app.threedollars.manager.feature.storemanagement.components.menumanagement.withUploadedImageUrls
 import app.threedollars.manager.feature.storemanagement.components.profile.ProfileSaveRequest
 import app.threedollars.manager.feature.storemanagement.model.AppearanceDaysVo
 import app.threedollars.manager.feature.storemanagement.model.BossStorePatchModel
@@ -377,10 +379,9 @@ internal class StoreManagementViewModel @Inject constructor(
     fun patchMenu(
         bossStorePatchModel: BossStorePatchModel,
     ) {
-        val imageRequestBodyList =
-            bossStorePatchModel.menus?.filter { it.imageRequestBody != null }?.map {
-                it.imageRequestBody as RequestBody
-            }
+        if (_stateFlow.value.dialogType == DialogType.LOADING_DIALOG) return
+        val menus = bossStorePatchModel.menus.orEmpty()
+        val newImages = menus.mapNotNull { it.imageRequestBody }
         _stateFlow.update {
             it.copy(
                 dialogType = DialogType.LOADING_DIALOG,
@@ -388,89 +389,30 @@ internal class StoreManagementViewModel @Inject constructor(
             )
         }
         viewModelScope.launch {
-            if (bossStorePatchModel.menus.isNullOrEmpty()) {
-                bossStoreUseCase.patchBossStore(
-                    bossStoreId = bossStorePatchModel.bossStoreId,
-                    menus = listOf()
-                ).collect {
-                    _stateFlow.update {
-                        it.copy(
-                            screenType = ScreenType.STORE_INFO,
-                            dialogType = DialogType.NONE
-                        )
-                    }
-                }
-            } else {
-                if (imageRequestBodyList.isNullOrEmpty()) {
-                    val menus = bossStorePatchModel.menus.filter {
-                        !it.name.isNullOrEmpty() &&
-                                it.price != null &&
-                                it.price!! > 0
-                    }.map {
-                        MenusDto(
-                            name = it.name,
-                            price = it.price,
-                        )
-                    }
-                    bossStoreUseCase.patchBossStore(
-                        bossStoreId = bossStorePatchModel.bossStoreId,
-                        menus = menus
-                    ).collect {
-                        _stateFlow.update {
-                            it.copy(
-                                screenType = ScreenType.STORE_INFO,
-                                dialogType = DialogType.NONE
-                            )
-                        }
-                    }
+            val uploadedUrls = if (newImages.isEmpty()) emptyList() else uploadMenuImages(newImages) ?: return@launch
+            val result = bossStoreUseCase.patchBossStore(
+                bossStoreId = bossStorePatchModel.bossStoreId,
+                menus = menus.withUploadedImageUrls(uploadedUrls).toMenusDtos(),
+            ).first()
+            _stateFlow.update { state ->
+                if (result.code == SUCCESS_CODE) {
+                    state.copy(screenType = ScreenType.STORE_INFO, dialogType = DialogType.NONE)
                 } else {
-                    imageUploadUseCase.postImageUploadBulk(
-                        fileType = "BOSS_STORE_MENU_IMAGE",
-                        requestBodyList = imageRequestBodyList
-                    ).collect { resource ->
-                        if (resource.code == "200") {
-                            resource.data?.let { dtoList ->
-                                var index = 0
-                                bossStorePatchModel.menus.map { model ->
-                                    if (model.imageRequestBody != null && index < dtoList.size) {
-                                        model.copy(
-                                            imageUrl = dtoList[index++].imageUrl
-                                        )
-                                    } else {
-                                        model
-                                    }
-                                }.run {
-                                    val menus = this.map { menuModel ->
-                                        MenusDto(
-                                            imageUrl = menuModel.imageUrl,
-                                            name = menuModel.name,
-                                            price = menuModel.price,
-                                        )
-                                    }
-                                    bossStoreUseCase.patchBossStore(
-                                        bossStoreId = bossStorePatchModel.bossStoreId,
-                                        menus = menus
-                                    ).collect {
-                                        _stateFlow.update { state ->
-                                            if (it.data == "OK") {
-                                                state.copy(
-                                                    screenType = ScreenType.STORE_INFO,
-                                                    dialogType = DialogType.NONE
-                                                )
-                                            } else {
-                                                state.copy(
-                                                    errorMessage = it.errorMessage,
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    state.copy(dialogType = DialogType.ERROR_DIALOG, errorMessage = result.errorMessage.orEmpty())
                 }
             }
         }
+    }
+
+    private suspend fun uploadMenuImages(images: List<RequestBody>): List<String>? {
+        val resource = imageUploadUseCase.postImageUploadBulk(
+            fileType = MENU_IMAGE_FILE_TYPE,
+            requestBodyList = images,
+        ).first()
+        val urls = resource.data?.mapNotNull { it.imageUrl }
+        if (resource.code == SUCCESS_CODE && urls != null && urls.size == images.size) return urls
+        _stateFlow.update { it.copy(dialogType = DialogType.ERROR_DIALOG, errorMessage = resource.errorMessage.orEmpty()) }
+        return null
     }
 
     fun updateDaysStartTime(day: String, time: String) {
@@ -655,7 +597,6 @@ internal class StoreManagementViewModel @Inject constructor(
 
     fun putStickersReplace(reviewId: String, stickers: String) {
         viewModelScope.launch {
-
             val code = putStickersReplaceUseCase(
                 storeId = _stateFlow.value.bossStoreRetrieve.bossStoreId,
                 reviewId = reviewId,
@@ -670,3 +611,5 @@ internal class StoreManagementViewModel @Inject constructor(
 }
 
 private const val MAX_SELECTED_CATEGORY_COUNT = 3
+private const val SUCCESS_CODE = "200"
+private const val MENU_IMAGE_FILE_TYPE = "BOSS_STORE_MENU_IMAGE"
