@@ -197,7 +197,7 @@
         <error line="7" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/kotlin/app/threedollars/manager/feature/storemanagement/model/Mapper.kt">
-        <error line="191" column="1" source="standard:final-newline" />
+        <error line="190" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/kotlin/app/threedollars/manager/feature/storemanagement/model/MenuModel.kt">
         <error line="11" column="1" source="standard:final-newline" />

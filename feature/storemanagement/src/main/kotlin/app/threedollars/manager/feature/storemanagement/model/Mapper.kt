@@ -43,7 +43,6 @@ internal fun BossStoreRetrieveDto?.dtoToVo() = BossStoreRetrieveVo(
     updatedAt = this?.updatedAt.toStringDefault(),
     accountNumbers = this?.accountNumbersDto?.map { it.dtoToVo() } ?: listOf(),
     contactNumbers = this?.contactNumbersDto?.map { it.dtoToVo() } ?: listOf(),
-    subscriberCount = this?.favoriteDto?.subscriberCount ?: 0,
     rating = this?.rating.toDoubleDefault(),
     reviewTotalCount = this?.reviewTotalCount.toIntDefault()
 )

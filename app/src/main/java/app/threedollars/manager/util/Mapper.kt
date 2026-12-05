@@ -35,11 +35,6 @@ fun CategoryInfoDto.dtoToVo() = CategoryInfoVo(
     displayOrder = displayOrder,
 )
 
-fun CursorDto.dtoToVo() = CursorVo(
-    hasMore = hasMore,
-    nextCursor = nextCursor,
-)
-
 fun EnumsDto.dtoToVo() = EnumsVo(
     key = key,
     description = description,
