@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -277,6 +278,9 @@ private fun BusinessScheduleDayDetail(
     val startTime = scheduleDay.startTime.ifEmpty { "시작시간" }
     val endTime = scheduleDay.endTime.ifEmpty { "종료시간" }
     var locationDescription by remember(scheduleDay.dayOfTheWeek) { mutableStateOf(scheduleDay.locationDescription) }
+    LaunchedEffect(scheduleDay.locationDescription) {
+        locationDescription = scheduleDay.locationDescription
+    }
     val startTimeDialogState = rememberMaterialDialogState()
     MaterialDialog(
         dialogState = startTimeDialogState,
