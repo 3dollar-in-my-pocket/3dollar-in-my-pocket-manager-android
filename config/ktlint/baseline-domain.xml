@@ -4,7 +4,7 @@
         <error line="13" column="1" source="standard:final-newline" />
     </file>
     <file name="src/androidTest/java/app/threedollars/domain/ExampleInstrumentedTest.kt">
-        <error line="22" column="1" source="standard:final-newline" />
+        <error line="16" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/app/threedollars/domain/dto/AppearanceDaysDto.kt">
         <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
@@ -101,11 +101,11 @@
     </file>
     <file name="src/main/java/app/threedollars/domain/repository/StoreRepository.kt">
         <error line="5" column="1" source="standard:no-wildcard-imports" />
-        <error line="84" column="1" source="standard:final-newline" />
+        <error line="76" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/app/threedollars/domain/repository/UserRepository.kt">
-        <error line="49" column="1" source="standard:no-blank-line-before-rbrace" />
-        <error line="50" column="1" source="standard:final-newline" />
+        <error line="47" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="48" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/app/threedollars/domain/usecase/AppConfigUseCase.kt">
         <error line="11" column="1" source="standard:final-newline" />
