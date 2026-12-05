@@ -19,7 +19,6 @@ import com.google.android.gms.location.LocationServices
 import com.naver.maps.map.CameraPosition
 import com.naver.maps.map.compose.rememberCameraPositionState
 
-
 @OptIn(ExperimentalPermissionsApi::class)
 @Composable
 fun HomeRoute(
@@ -47,19 +46,17 @@ fun HomeRoute(
             currentLocationState(
                 context = context,
                 fusedLocationClient = fusedLocationClient,
-                onCurrentLocation = viewModel::getBossStoreAround
+                onCurrentLocation = viewModel::onCurrentLocationFound
             )
-
         } else {
             locationPermissionsState.launchMultiplePermissionRequest()
-            viewModel.updateAddress("위치권한을 허락해주세요.")
+            viewModel.onLocationPermissionDenied()
         }
     }
 
     LaunchedEffect(uiState.currentLocation) {
         cameraPositionState.position =
             CameraPosition(uiState.currentLocation, cameraPositionState.position.zoom)
-        viewModel.updateAddress(context.getCurrentLocationName(uiState.currentLocation))
     }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
@@ -115,11 +112,10 @@ fun HomeRoute(
             currentLocationState(
                 context = context,
                 fusedLocationClient = fusedLocationClient,
-                onCurrentLocation = {
+                onCurrentLocation = { latLng ->
                     cameraPositionState.position =
-                        CameraPosition(uiState.currentLocation, cameraPositionState.position.zoom)
-                    viewModel.updateAddress(context.getCurrentLocationName(uiState.currentLocation))
-                    viewModel.getBossStoreAround(it)
+                        CameraPosition(latLng, cameraPositionState.position.zoom)
+                    viewModel.onCurrentLocationFound(latLng)
                 }
             )
         },

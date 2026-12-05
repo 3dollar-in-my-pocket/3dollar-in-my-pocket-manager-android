@@ -1,21 +1,36 @@
 package app.threedollars.manager.feature.home
 
+import app.threedollars.common.Resource
+import app.threedollars.domain.dto.AddressDto
 import app.threedollars.domain.dto.StorePreferenceDto
 import app.threedollars.manager.feature.home.model.BossStoreRetrieveAroundVo
 import app.threedollars.manager.feature.home.model.BossStoreRetrieveVo
 import com.naver.maps.geometry.LatLng
 import com.naver.maps.map.NaverMap.DEFAULT_CAMERA_POSITION
 
-
 internal data class HomeState(
     val openLocation: LatLng = DEFAULT_CAMERA_POSITION.target,
     val location: LatLng = DEFAULT_CAMERA_POSITION.target,
     val currentLocation: LatLng = DEFAULT_CAMERA_POSITION.target,
-    val address: String = "",
+    val address: HomeAddress = HomeAddress.None,
     val bossStoreRetrieveMe: BossStoreRetrieveVo = BossStoreRetrieveVo(),
     val bossStoreRetrieveArounds: List<BossStoreRetrieveAroundVo> = listOf(),
     val autoOpenClose: AutoOpenCloseState = AutoOpenCloseState(),
 )
+
+internal sealed interface HomeAddress {
+    data object None : HomeAddress
+    data object LocationPermissionRequired : HomeAddress
+    data object Unknown : HomeAddress
+    data class Found(val fullAddress: String) : HomeAddress
+
+    companion object {
+        fun from(result: Resource<AddressDto>): HomeAddress {
+            val fullAddress = result.data?.fullAddress?.trim().orEmpty()
+            return if (result is Resource.Success && fullAddress.isNotEmpty()) Found(fullAddress) else Unknown
+        }
+    }
+}
 
 internal data class AutoOpenCloseState(
     val autoOpenCloseControl: Boolean = false,

@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -41,13 +42,14 @@ import app.threedollars.manager.feature.home.model.BossStoreRetrieveAroundVo
 import app.threedollars.manager.feature.home.model.BossStoreRetrieveVo
 import com.naver.maps.geometry.LatLng
 import com.naver.maps.map.compose.CameraPositionState
+import app.threedollars.common.R as CommonR
 
 @Composable
 internal fun HomeScreen(
     location: LatLng,
     openLocation: LatLng,
     currentLocation: LatLng,
-    address: String,
+    address: HomeAddress,
     bossStoreRetrieveMe: BossStoreRetrieveVo,
     cameraPositionState: CameraPositionState,
     bossStoreRetrieveArounds: List<BossStoreRetrieveAroundVo>,
@@ -55,7 +57,6 @@ internal fun HomeScreen(
     onCurrentLocationClick: () -> Unit,
     onPreferenceClick: () -> Unit,
 ) {
-
     var isFoodTruckCheck by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -80,7 +81,7 @@ internal fun HomeScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = address,
+                    text = address.displayText(),
                     style = TextStyle(
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp,
@@ -128,7 +129,6 @@ internal fun HomeScreen(
                         contentDescription = "내 위치 아이콘"
                     )
                 }
-
             }
         }
         if (bossStoreRetrieveMe.openStatus.status == StoreStateType.OPEN) {
@@ -146,4 +146,12 @@ internal fun HomeScreen(
             }
         }
     }
+}
+
+@Composable
+private fun HomeAddress.displayText(): String = when (this) {
+    HomeAddress.None -> ""
+    HomeAddress.LocationPermissionRequired -> stringResource(R.string.home_address_location_permission_required)
+    HomeAddress.Unknown -> stringResource(CommonR.string.location_no_address)
+    is HomeAddress.Found -> fullAddress
 }

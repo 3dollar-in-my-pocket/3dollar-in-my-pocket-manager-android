@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_address_location_permission_required">위치권한을 허락해주세요.</string>
+</resources>

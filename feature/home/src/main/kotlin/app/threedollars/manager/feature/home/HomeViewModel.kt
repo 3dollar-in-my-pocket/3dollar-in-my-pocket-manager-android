@@ -7,10 +7,12 @@ import app.threedollars.common.Resource
 import app.threedollars.common.ext.toStringDefault
 import app.threedollars.domain.usecase.BossStoreOpenUseCase
 import app.threedollars.domain.usecase.BossStoreRetrieveUseCase
+import app.threedollars.domain.usecase.GetAddressByLocationUseCase
 import app.threedollars.domain.usecase.GetStorePreferenceUseCase
 import app.threedollars.manager.feature.home.model.dtoToVo
 import com.naver.maps.geometry.LatLng
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,11 +28,14 @@ internal class HomeViewModel @Inject constructor(
     private val bossStoreRetrieveUseCase: BossStoreRetrieveUseCase,
     private val bossStoreOpenUseCase: BossStoreOpenUseCase,
     private val getStorePreferenceUseCase: GetStorePreferenceUseCase,
+    private val getAddressByLocationUseCase: GetAddressByLocationUseCase,
 ) : BaseViewModel() {
 
     private val _stateFlow: MutableStateFlow<HomeState> = MutableStateFlow(HomeState())
 
     val stateFlow: StateFlow<HomeState> = _stateFlow.asStateFlow()
+
+    private var addressJob: Job? = null
 
     init {
         getBossStoreRetrieveMe()
@@ -83,7 +88,25 @@ internal class HomeViewModel @Inject constructor(
         }
     }
 
-    fun getBossStoreAround(latLng: LatLng) {
+    fun onCurrentLocationFound(latLng: LatLng) {
+        loadAddress(latLng)
+        loadBossStoreAround(latLng)
+    }
+
+    fun onLocationPermissionDenied() {
+        addressJob?.cancel()
+        _stateFlow.update { state -> state.copy(address = HomeAddress.LocationPermissionRequired) }
+    }
+
+    private fun loadAddress(latLng: LatLng) {
+        addressJob?.cancel()
+        addressJob = viewModelScope.launch(exceptionHandler) {
+            val result = getAddressByLocationUseCase(latitude = latLng.latitude, longitude = latLng.longitude)
+            _stateFlow.update { state -> state.copy(address = HomeAddress.from(result)) }
+        }
+    }
+
+    private fun loadBossStoreAround(latLng: LatLng) {
         viewModelScope.launch(exceptionHandler) {
             bossStoreRetrieveUseCase.getBossStoreRetrieveAround(
                 mapLatitude = latLng.latitude,
@@ -151,18 +174,9 @@ internal class HomeViewModel @Inject constructor(
         }
     }
 
-    fun updateAddress(address: String) {
-        _stateFlow.update { state ->
-            state.copy(
-                address = address
-            )
-        }
-    }
-
     private fun getCurrentTime(): String {
         val formatter = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
         formatter.format(Date())
         return formatter.format(Date())
     }
-
 }

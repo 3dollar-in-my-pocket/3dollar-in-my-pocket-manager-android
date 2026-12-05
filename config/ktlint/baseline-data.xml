@@ -202,8 +202,6 @@
     </file>
     <file name="src/main/java/app/threedollars/source/RemoteDataSourceImpl.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="389" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="446" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/app/threedollars/source/ReviewDataSource.kt">
         <error line="40" column="1" source="standard:final-newline" />
