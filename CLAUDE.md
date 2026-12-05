@@ -29,7 +29,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 scripts/check-module-deps.sh     # 모듈 의존 방향 검사 (CI 기준, lint.yml)
 scripts/check-compose-only.sh    # XML 레이아웃·ViewBinding 금지 검사 (CI 기준, lint.yml)
-./gradlew detekt ktlintCheck     # 아키텍처 규칙(R4~R9)·코드 스멜·포맷 (CI 기준, lint.yml). 포맷 자동 수정: ktlintFormat
+./gradlew detekt ktlintCheck     # 아키텍처 규칙(R4~R9)·주석 금지(R11)·코드 스멜·포맷 (CI 기준, lint.yml). 포맷 자동 수정: ktlintFormat
 scripts/test-summary.sh          # 테스트 결과를 PR 코멘트 형식으로 요약
 ```
 
@@ -113,8 +113,7 @@ UI (Compose) → ViewModel → UseCase → Repository → DataSource → API/Dat
 
 ## Coding Style
 
-- 주석을 쓰지 않는다(KDoc, `//`, `/* */`, 테스트의 Given/When/Then 표시 포함). 설명이 필요하면 이름·함수 분리·타입으로 코드가 스스로 설명되게 고친다.
-- 예외는 도구 지시뿐이다: ktlint·detekt 억제 지시(길이 규칙 `@Suppress` 사유 포함), 자동 생성 파일, 라이선스 헤더.
+- 주석 금지는 detekt `NoComment`(R11)가 CI에서 막는다. 걸리면 주석 대신 이름·함수 분리·타입으로 코드가 스스로 설명되게 고친다.
 
 ## Module Dependencies
 

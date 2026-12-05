@@ -74,7 +74,7 @@ PR 본문 첫 줄 `위험도:`에 적는다. `/3dollars:pr-body`가 아래 기�
 
 | 항목 | 유저앱 iOS | 유저앱 AOS | 사장님앱 AOS (이 레포) |
 |---|---|---|---|
-| 스타일 린트 | SwiftLint + 베이스라인 | detekt + ktlint + 베이스라인 | detekt(아키텍처 규칙 R4~R9 커스텀 rule + 코드 스멜) + ktlint(포맷), 각각 baseline. iOS custom_rules 대응표는 `detekt-rules/README.md` |
+| 스타일 린트 | SwiftLint + 베이스라인 | detekt + ktlint + 베이스라인 | detekt(아키텍처 규칙 R4~R9·주석 금지 R11 커스텀 rule + 코드 스멜) + ktlint(포맷), 각각 baseline. iOS custom_rules 대응표는 `detekt-rules/README.md` |
 | UI 기술 | UIKit(코드 UI) | Compose + XML View 혼재 | **Compose 전용** (`scripts/check-compose-only.sh`) |
 | 모듈 경계 검사 | Tuist `Project.swift` | `build.gradle.kts`의 `project(":…")` | `build.gradle.kts`의 `projects.…` + `project(":…")` |
 | 모듈 구성 | Tuist 모듈 | `:app` 중심 + `:core:*` | **feature별 Gradle 모듈**(`:feature:*`) + `:navigation` |

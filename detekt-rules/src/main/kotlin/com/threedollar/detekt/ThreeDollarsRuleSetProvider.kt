@@ -3,6 +3,7 @@ package com.threedollar.detekt
 import com.threedollar.detekt.rules.ApiCallOutsideRepository
 import com.threedollar.detekt.rules.FileLength
 import com.threedollar.detekt.rules.HardcodedColor
+import com.threedollar.detekt.rules.NoComment
 import com.threedollar.detekt.rules.NoNewActivity
 import com.threedollar.detekt.rules.NoNewAndroidView
 import com.threedollar.detekt.rules.NoPrint
@@ -28,6 +29,7 @@ class ThreeDollarsRuleSetProvider : RuleSetProvider {
             FileLength(config),
             SuppressWithoutReason(config),
             NoPrint(config),
+            NoComment(config),
         ),
     )
 
