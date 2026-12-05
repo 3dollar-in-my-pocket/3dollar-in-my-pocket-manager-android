@@ -6,14 +6,14 @@ import androidx.paging.PagingData
 import androidx.paging.map
 import app.threedollars.common.Resource
 import app.threedollars.data.model.AppearanceDaysRequestModel
-import app.threedollars.data.model.MenusModel
 import app.threedollars.data.model.toDto
+import app.threedollars.data.model.toModel
 import app.threedollars.data.request.BossStoreRequest
 import app.threedollars.data.request.accountNumbersRequestOf
 import app.threedollars.data.request.contactNumbersRequestOf
 import app.threedollars.data.request.deleteAccountNumbersRequest
-import app.threedollars.data.response.toDto
 import app.threedollars.data.request.withRepresentativeImages
+import app.threedollars.data.response.toDto
 import app.threedollars.domain.dto.AppearanceDaysRequestDto
 import app.threedollars.domain.dto.BossEnumsDto
 import app.threedollars.domain.dto.BossStoreRetrieveAroundDto
@@ -54,7 +54,7 @@ internal class StoreRepositoryImpl @Inject constructor(
             AppearanceDaysRequestModel(it.dayOfTheWeek, it.startTime, it.endTime, it.locationDescription)
         }
         val menusModel = menus.map {
-            MenusModel(it.imageUrl, it.name, it.price)
+            it.toModel()
         }
         val bossStoreRequest = BossStoreRequest(
             appearanceDaysModel,
@@ -87,7 +87,7 @@ internal class StoreRepositoryImpl @Inject constructor(
             AppearanceDaysRequestModel(it.dayOfTheWeek, it.startTime, it.endTime, it.locationDescription)
         }
         val menusModel = menus?.map {
-            MenusModel(it.imageUrl, it.name, it.price)
+            it.toModel()
         }
 
         val bossStoreRequest = BossStoreRequest(
