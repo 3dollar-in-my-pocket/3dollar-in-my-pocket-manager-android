@@ -232,9 +232,9 @@ internal class RemoteDataSourceImpl @Inject constructor(private val networkServi
             emit(safeApiCall { networkService.postImageUploadBulk(fileType, multipartBodyList) })
         }
 
-    override fun getStoreCategories(storeType: String): Flow<Resource<List<StoreCategoriesResponse>>> =
+    override fun getStoreCategories(): Flow<Resource<List<StoreCategoriesResponse>>> =
         flow {
-            emit(safeApiCall { networkService.getStoreCategories(storeType) })
+            emit(safeApiCall { networkService.getStoreCategories() })
         }
 
     override fun getStoreReviews(

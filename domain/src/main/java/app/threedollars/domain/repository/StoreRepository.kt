@@ -72,5 +72,5 @@ interface StoreRepository {
 
     fun postImageUploadBulk(fileType: String, requestBodyList: List<RequestBody>): Flow<Resource<List<ImageUploadDto>>>
 
-    fun getStoreCategories(storeType: String): Flow<Resource<List<StoreCategoriesDto>>>
+    fun getStoreCategories(): Flow<Resource<List<StoreCategoriesDto>>>
 }

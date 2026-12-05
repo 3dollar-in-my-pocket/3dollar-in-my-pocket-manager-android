@@ -184,8 +184,8 @@ internal interface NetworkService {
         @Part files: List<MultipartBody.Part>,
     ): Response<BaseResponse<List<ImageUploadResponse>>>
 
-    @GET("v1/store/{storeType}/categories")
-    suspend fun getStoreCategories(@Path("storeType") storeType: String): Response<BaseResponse<List<StoreCategoriesResponse>>>
+    @GET("v2/store-categories")
+    suspend fun getStoreCategories(): Response<BaseResponse<List<StoreCategoriesResponse>>>
 
     @GET("v1/store/{storeId}/reviews")
     suspend fun getStoreReviews(

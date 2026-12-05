@@ -323,7 +323,7 @@ internal class StoreManagementViewModel @Inject constructor(
         viewModelScope.launch {
             val selectedStoreCategories = _stateFlow.value.selectedStoreCategories
 
-            platformStoreCategoryUseCase.getStoreCategories("BOSS_STORE").collect {
+            platformStoreCategoryUseCase.getStoreCategories().collect {
                 if (it.code.toString() == "200") {
                     it.data?.let { categoriesDtoList ->
                         val categoriesVo = categoriesDtoList.map { storeCategoriesDto ->

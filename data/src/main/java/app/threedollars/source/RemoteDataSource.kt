@@ -126,7 +126,7 @@ internal interface RemoteDataSource {
         requestBodyList: List<RequestBody>,
     ): Flow<Resource<List<ImageUploadResponse>>>
 
-    fun getStoreCategories(storeType: String): Flow<Resource<List<StoreCategoriesResponse>>>
+    fun getStoreCategories(): Flow<Resource<List<StoreCategoriesResponse>>>
 
     fun getStoreReviews(
         storeId: String,
