@@ -22,7 +22,7 @@ class AddressTest {
 
         val dto = response.toDto()
 
-        assertEquals(AddressDto(fullAddress = "서울특별시 강남구 역삼동 858"), dto)
+        assertEquals(AddressDto(fullAddress = "서울특별시 강남구 역삼동 804"), dto)
     }
 
     @Test
