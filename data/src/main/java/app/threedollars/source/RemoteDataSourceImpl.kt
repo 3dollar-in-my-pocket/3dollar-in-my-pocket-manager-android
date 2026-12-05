@@ -98,15 +98,6 @@ internal class RemoteDataSourceImpl @Inject constructor(private val networkServi
             emit(safeApiCall { networkService.putBossDevice(bossDeviceRequest) })
         }
 
-    override fun deleteBossDevice(): Flow<Resource<String>> = flow {
-        emit(safeApiCall { networkService.deleteBossDevice() })
-    }
-
-    override fun putBossDeviceToken(bossDeviceRequest: BossDeviceRequest): Flow<Resource<String>> =
-        flow {
-            emit(safeApiCall { networkService.putBossDeviceToken(bossDeviceRequest) })
-        }
-
     override fun putBossStore(
         bossStoreId: String,
         bossStoreRequest: BossStoreRequest,
@@ -385,7 +376,6 @@ internal class RemoteDataSourceImpl @Inject constructor(private val networkServi
     override suspend fun deleteStorePost(storeId: String, postId: String): Resource<String> = safeApiCall {
         networkService.deleteStorePost(storeId = storeId, postId = postId)
     }
-
 
     override suspend fun getStorePreference(storeId: String): Resource<StorePreferenceResponse> = safeApiCall {
         networkService.getStorePreference(storeId = storeId)

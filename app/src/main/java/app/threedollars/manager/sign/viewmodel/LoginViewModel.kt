@@ -65,7 +65,7 @@ class LoginViewModel @Inject constructor(
             bossAccountUseCase.getBossAccount().collect {
                 if (it.code.toString() == "200") {
                     val firebaseToken = async { FirebaseMessaging.getInstance().token.await() }
-                    bossDeviceUseCase.putBossDeviceToken("FCM", firebaseToken.await()).collect {
+                    bossDeviceUseCase.putBossDevice("FCM", firebaseToken.await()).collect {
                         _loginNavItem.emit(LoginNavItem.Home)
                     }
                 } else if (it.code.toString() == "403") {

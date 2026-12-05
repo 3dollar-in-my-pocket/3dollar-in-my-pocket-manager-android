@@ -87,14 +87,8 @@ internal interface NetworkService {
     @PATCH("v1/my/account-settings")
     suspend fun patchAccountSettings(@Body bossAccountSettingsRequest: BossAccountSettingsRequest): Response<BaseResponse<String>>
 
-    @PUT("v1/device")
+    @PUT("v2/device")
     suspend fun putBossDevice(@Body bossDeviceRequest: BossDeviceRequest): Response<BaseResponse<String>>
-
-    @DELETE("v1/device")
-    suspend fun deleteBossDevice(): Response<BaseResponse<String>>
-
-    @PUT("v1/device/token")
-    suspend fun putBossDeviceToken(@Body bossDeviceRequest: BossDeviceRequest): Response<BaseResponse<String>>
 
     @PUT("v1/boss/store/{bossStoreId}")
     suspend fun putBossStore(
