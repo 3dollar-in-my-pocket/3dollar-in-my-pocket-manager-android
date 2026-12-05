@@ -4,7 +4,15 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,12 +40,28 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat.startActivity
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavHostController
+import app.threedollars.common.BaseDialog
 import app.threedollars.common.ext.getInstalledInfo
-import app.threedollars.common.ui.*
+import app.threedollars.common.ui.Black
+import app.threedollars.common.ui.Gray30
+import app.threedollars.common.ui.Gray40
+import app.threedollars.common.ui.Gray50
+import app.threedollars.common.ui.Gray80
+import app.threedollars.common.ui.Gray95
+import app.threedollars.common.ui.Green
+import app.threedollars.common.ui.White
+import app.threedollars.manager.MainActivity
 import app.threedollars.manager.R
+import app.threedollars.manager.sign.LoginNavItem
+import app.threedollars.manager.sign.viewmodel.RegistrationStatus
 import app.threedollars.manager.sign.viewmodel.WaitingViewModel
+import app.threedollars.manager.util.findActivity
+import kotlinx.coroutines.delay
 
 @Composable
 fun WaitingScreen(
@@ -47,6 +71,8 @@ fun WaitingScreen(
     val scrollState = rememberScrollState()
     val navItem by viewModel.loginNavItem.collectAsStateWithLifecycle(null)
     val context = LocalContext.current
+
+    RegistrationStatusWatcher(viewModel = viewModel)
     val selectorIntent = Intent(Intent.ACTION_SENDTO).apply {
         data = Uri.parse("mailto:")
     }
@@ -101,7 +127,7 @@ fun WaitingScreen(
             Button(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 20.dp, bottom = 44.dp),
+                    .padding(top = 20.dp),
                 shape = RoundedCornerShape(8.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Gray95),
                 onClick = {
@@ -116,17 +142,84 @@ fun WaitingScreen(
                     textAlign = TextAlign.Center
                 )
             }
-
+            Text(
+                modifier = Modifier.padding(top = 8.dp, bottom = 36.dp),
+                text = stringResource(id = R.string.waiting_logout_notice),
+                fontSize = 12.sp,
+                color = Gray50,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 
     LaunchedEffect(navItem) {
         navItem?.let {
-            navController.popBackStack()
-            navController.navigate(it.screenRoute)
+            if (it == LoginNavItem.Home) {
+                context.startActivity(Intent(context, MainActivity::class.java))
+                context.findActivity().finish()
+            } else {
+                navController.popBackStack()
+                navController.navigate(it.screenRoute)
+            }
         }
     }
 }
+
+@Composable
+private fun RegistrationStatusWatcher(viewModel: WaitingViewModel) {
+    val registrationResult by viewModel.registrationResult.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                viewModel.checkRegistrationStatus()
+                delay(RegistrationStatus.POLLING_INTERVAL_MILLIS)
+            }
+        }
+    }
+
+    RegistrationResultDialog(
+        registrationResult = registrationResult,
+        onApprovalConfirm = viewModel::onApprovalConfirmed,
+        onRejectionConfirm = viewModel::onRejectionConfirmed,
+        onContactClick = {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(KAKAO_CHANNEL_CHAT_URL)))
+            viewModel.onRejectionConfirmed()
+        },
+    )
+}
+
+@Composable
+private fun RegistrationResultDialog(
+    registrationResult: RegistrationStatus?,
+    onApprovalConfirm: () -> Unit,
+    onRejectionConfirm: () -> Unit,
+    onContactClick: () -> Unit,
+) {
+    when (registrationResult) {
+        RegistrationStatus.APPROVED -> BaseDialog(
+            title = stringResource(id = R.string.waiting_approved_title),
+            message = stringResource(id = R.string.waiting_approved_message),
+            confirmText = stringResource(id = R.string.waiting_dialog_confirm),
+            onConfirm = onApprovalConfirm,
+        )
+
+        RegistrationStatus.REJECTED -> BaseDialog(
+            title = stringResource(id = R.string.waiting_rejected_title),
+            message = stringResource(id = R.string.waiting_rejected_message),
+            confirmText = stringResource(id = R.string.waiting_dialog_contact),
+            dismissText = stringResource(id = R.string.waiting_dialog_confirm),
+            onConfirm = onContactClick,
+            onDismiss = onRejectionConfirm,
+        )
+
+        RegistrationStatus.WAITING, RegistrationStatus.UNKNOWN, null -> Unit
+    }
+}
+
+private const val KAKAO_CHANNEL_CHAT_URL = "http://pf.kakao.com/_RxghUb/chat"
 
 @Composable
 private fun WaitingBottom() {
@@ -176,7 +269,7 @@ private fun WaitingBottom() {
             stringRes = R.string.waiting_text_3,
             painterRes = R.drawable.ic_waiting_explanation_2
         )
-        Spacer(modifier = Modifier.height(160.dp))
+        Spacer(modifier = Modifier.height(184.dp))
     }
 }
 
