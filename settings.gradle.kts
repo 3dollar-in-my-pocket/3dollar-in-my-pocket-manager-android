@@ -33,5 +33,6 @@ include(
     ":feature:storemanagement",
     ":feature:review",
     ":feature:ai",
-    ":navigation"
+    ":navigation",
+    ":detekt-rules",
 )

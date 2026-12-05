@@ -22,7 +22,9 @@ activity-compose = "1.9.1"
 androidxComposeBom = "2025.06.00"
 kotest = "5.6.2"
 # https://github.com/detekt/detekt
-detekt = "1.23.1"
+detekt = "1.23.8"
+ktlint-gradle = "14.2.0"
+ktlint-cli = "1.8.0"
 
 material = "1.12.0"
 hilt = "2.49"
@@ -67,6 +69,8 @@ playServicesMeasurementApi = "22.1.2"
 compose-markdown = "0.5.7"
 
 [libraries]
+detekt-api = { module = "io.gitlab.arturbosch.detekt:detekt-api", version.ref = "detekt" }
+detekt-test = { module = "io.gitlab.arturbosch.detekt:detekt-test", version.ref = "detekt" }
 kotlinx-collections-immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version.ref = "kotlinxCollectionsImmutable" }
 # Android and Jetpack
 gradle = { module = "com.android.tools.build:gradle", version.ref = "agp" }
@@ -176,3 +180,5 @@ kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref =
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "firebase-crashlytics-plugin" }
+detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint-gradle" }

@@ -1,0 +1,21 @@
+threedollars:
+  active: true
+  ApiCallOutsideRepository:
+    active: true
+  ViewModelUiDependency:
+    active: true
+  ViewModelInheritsBase:
+    active: true
+  HardcodedColor:
+    active: true
+  NoNewAndroidView:
+    active: true
+  NoNewActivity:
+    active: true
+  FileLength:
+    active: true
+    threshold: 800
+  SuppressWithoutReason:
+    active: true
+  NoPrint:
+    active: true
