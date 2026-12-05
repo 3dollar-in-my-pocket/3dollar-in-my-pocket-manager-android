@@ -27,10 +27,12 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import app.threedollars.common.ui.Gray100
 import app.threedollars.common.ui.Gray40
 import app.threedollars.common.ui.Gray5
+import app.threedollars.common.ui.ReviewEmptyView
 import app.threedollars.manager.feature.review.R
 import app.threedollars.manager.feature.review.ReviewFilterType
 import app.threedollars.manager.feature.review.model.ReviewVo
@@ -115,6 +117,8 @@ internal fun AllReviewContent(
                         }
                     }
                 }
+            } else if (isReviewListEmpty(storeReviewPaging.itemCount, storeReviewPaging.loadState.refresh)) {
+                ReviewEmptyView()
             }
         }
     }
