@@ -105,9 +105,6 @@
         <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
         <error line="63" column="1" source="standard:final-newline" />
     </file>
-    <file name="src/main/java/app/threedollars/data/response/BossStoreRetrieveAroundResponse.kt">
-        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
-    </file>
     <file name="src/main/java/app/threedollars/data/response/BossStoreRetrieveResponse.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
@@ -167,14 +164,8 @@
         <error line="57" column="63" source="standard:string-template" />
         <error line="106" column="1" source="standard:final-newline" />
     </file>
-    <file name="src/main/java/app/threedollars/di/RepositoryModule.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-    </file>
     <file name="src/main/java/app/threedollars/network/MaintenanceInterceptor.kt">
         <error line="50" column="1" source="standard:final-newline" />
-    </file>
-    <file name="src/main/java/app/threedollars/network/NetworkService.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="src/main/java/app/threedollars/repository/ReviewRepositoryImpl.kt">
         <error line="114" column="26" source="standard:parameter-list-wrapping" />
@@ -189,14 +180,6 @@
     <file name="src/main/java/app/threedollars/source/LocalDataSourceImpl.kt">
         <error line="32" column="1" source="standard:no-consecutive-blank-lines" />
         <error line="71" column="1" source="standard:final-newline" />
-    </file>
-    <file name="src/main/java/app/threedollars/source/RemoteDataSource.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-    </file>
-    <file name="src/main/java/app/threedollars/source/RemoteDataSourceImpl.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="389" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="446" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/app/threedollars/source/ReviewDataSource.kt">
         <error line="40" column="1" source="standard:final-newline" />

@@ -59,7 +59,6 @@ import app.threedollars.manager.feature.storemanagement.components.profile.Profi
 import app.threedollars.manager.feature.storemanagement.components.review.FeedbackScreen
 import app.threedollars.manager.feature.storemanagement.components.review.ReviewContent
 import app.threedollars.manager.feature.storemanagement.components.storepost.StorePostTab
-import app.threedollars.manager.feature.storemanagement.model.AppearanceDaysVo
 import app.threedollars.manager.feature.storemanagement.model.BankTypeVo
 import app.threedollars.manager.feature.storemanagement.model.BossStorePatchModel
 import app.threedollars.manager.feature.storemanagement.model.BossStoreRetrieveVo
@@ -78,7 +77,6 @@ internal fun StoreManagementScreen(
     bankTypes: List<BankTypeVo>,
     errorMessage: String?,
     scheduleDays: List<ScheduleDay>,
-    appearanceDays: HashMap<String, AppearanceDaysVo>,
     reviews: List<ReviewVo>,
     feedbackFulls: List<FeedbackFullVo>,
     feedbackTypes: List<FeedbackTypesVo>,
@@ -98,7 +96,7 @@ internal fun StoreManagementScreen(
     onStartTimeUpdate: (String, String) -> Unit,
     onEndTimeUpdate: (String, String) -> Unit,
     onLocationDescriptionUpdate: (String, String) -> Unit,
-    onScheduleDayUpdate: (ScheduleDay) -> Unit,
+    onScheduleDayToggle: (String) -> Unit,
     onAllReviewNavigate: (String?) -> Unit,
     onUploadPostNavigate: () -> Unit,
     onRegisterCouponNavigate: () -> Unit,
@@ -228,13 +226,12 @@ internal fun StoreManagementScreen(
                     BusinessScheduleEditScreen(
                         bossStoreRetrieve = bossStoreRetrieve,
                         scheduleDays = scheduleDays,
-                        appearanceDays = appearanceDays,
                         onScreenTypeUpdate = onScreenTypeUpdate,
                         onBossStorePatch = onBossStorePatch,
                         onStartTimeUpdate = onStartTimeUpdate,
                         onEndTimeUpdate = onEndTimeUpdate,
                         onLocationDescriptionUpdate = onLocationDescriptionUpdate,
-                        onScheduleDayUpdate = onScheduleDayUpdate,
+                        onScheduleDayToggle = onScheduleDayToggle,
                     )
                 }
             }

@@ -1,6 +1,7 @@
 package app.threedollars.network
 
 import app.threedollars.data.BaseResponse
+import app.threedollars.data.model.Address
 import app.threedollars.data.request.BossAccountInfoRequest
 import app.threedollars.data.request.BossAccountSettingsRequest
 import app.threedollars.data.request.BossDeviceRequest
@@ -16,7 +17,6 @@ import app.threedollars.data.request.SignUpRequest
 import app.threedollars.data.request.StoreMessageCreateRequest
 import app.threedollars.data.request.StorePostRequest
 import app.threedollars.data.request.StorePreferenceRequest
-import app.threedollars.data.response.StorePreferenceResponse
 import app.threedollars.data.response.AppStatusResponse
 import app.threedollars.data.response.BossAccountInfoResponse
 import app.threedollars.data.response.BossEnumsResponse
@@ -38,10 +38,11 @@ import app.threedollars.data.response.StickersReplaceRequest
 import app.threedollars.data.response.StoreCategoriesResponse
 import app.threedollars.data.response.StoreMessageCreateResponse
 import app.threedollars.data.response.StoreMessageListResponse
-import app.threedollars.data.response.StoreRecommendationResponse
 import app.threedollars.data.response.StorePostCreateResponse
 import app.threedollars.data.response.StorePostListResponse
 import app.threedollars.data.response.StorePostResponse
+import app.threedollars.data.response.StorePreferenceResponse
+import app.threedollars.data.response.StoreRecommendationResponse
 import app.threedollars.data.response.StoreReviewResponse
 import app.threedollars.data.response.StoreReviewResponse.StoreReview
 import okhttp3.MultipartBody
@@ -136,6 +137,8 @@ internal interface NetworkService {
         @Query("mapLongitude") mapLongitude: Double,
         @Query("orderType") orderType: String = "DISTANCE_ASC",
         @Query("size") size: Int = 30,
+        @Header("X-Device-Latitude") deviceLatitude: Double? = null,
+        @Header("X-Device-Longitude") deviceLongitude: Double? = null,
     ): Response<BaseResponse<List<BossStoreRetrieveAroundResponse>>>
 
     @GET("v1/store/{storeId}/recommendation")
@@ -280,11 +283,24 @@ internal interface NetworkService {
         @Body storePostRequest: StorePostRequest,
     ): Response<BaseResponse<StorePostResponse>>
 
+    @PUT("v1/store/{storeId}/news-post/{postId}/stickers")
+    suspend fun putStorePostStickers(
+        @Path("storeId") storeId: String,
+        @Path("postId") postId: String,
+        @Body stickersReplaceRequest: StickersReplaceRequest,
+    ): Response<BaseResponse<String>>
+
     @DELETE("v1/store/{storeId}/news-post/{postId}")
     suspend fun deleteStorePost(
         @Path("storeId") storeId: String,
         @Path("postId") postId: String,
     ): Response<BaseResponse<String>>
+
+    @GET("v1/addresses/by-location")
+    suspend fun getAddressByLocation(
+        @Query("latitude") latitude: Double,
+        @Query("longitude") longitude: Double,
+    ): Response<BaseResponse<Address>>
 
     @GET("v1/store/{storeId}/preference")
     suspend fun getStorePreference(

@@ -137,14 +137,12 @@ internal class StoreRepositoryImpl @Inject constructor(
         }
 
     override fun getBossStoreRetrieveAround(
-        categoryId: String,
-        distanceKm: Int,
         mapLatitude: Double,
         mapLongitude: Double,
-        orderType: String,
-        size: Int,
+        deviceLatitude: Double?,
+        deviceLongitude: Double?,
     ): Flow<Resource<List<BossStoreRetrieveAroundDto>>> {
-        return remoteDataSource.getBossStoreRetrieveAround(categoryId, distanceKm, mapLatitude, mapLongitude, orderType, size)
+        return remoteDataSource.getBossStoreRetrieveAround(mapLatitude, mapLongitude, deviceLatitude, deviceLongitude)
             .map {
                 if (it.data != null) {
                     Resource.Success(data = it.data!!.toDto(), code = it.code)

@@ -15,12 +15,10 @@ class BossStoreRetrieveUseCase @Inject constructor(private val storeRepository: 
     fun getBossStoreRetrieveMe(): Flow<Resource<BossStoreRetrieveDto>> = storeRepository.getBossStoreRetrieveMe()
 
     fun getBossStoreRetrieveAround(
-        categoryId: String = "",
-        distanceKm: Int = 1,
         mapLatitude: Double,
         mapLongitude: Double,
-        orderType: String = "DISTANCE_ASC",
-        size: Int = 30,
+        deviceLatitude: Double? = null,
+        deviceLongitude: Double? = null,
     ): Flow<Resource<List<BossStoreRetrieveAroundDto>>> =
-        storeRepository.getBossStoreRetrieveAround(categoryId, distanceKm, mapLatitude, mapLongitude, orderType, size)
+        storeRepository.getBossStoreRetrieveAround(mapLatitude, mapLongitude, deviceLatitude, deviceLongitude)
 }

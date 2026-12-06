@@ -12,10 +12,6 @@
     <file name="src/main/java/app/threedollars/manager/feature/setting/SettingRoute.kt">
         <error line="54" column="1" source="standard:final-newline" />
     </file>
-    <file name="src/main/java/app/threedollars/manager/feature/setting/SettingScreen.kt">
-        <error line="161" column="1" source="standard:no-blank-line-before-rbrace" />
-        <error line="191" column="1" source="standard:final-newline" />
-    </file>
     <file name="src/main/java/app/threedollars/manager/feature/setting/SettingViewModel.kt">
         <error line="88" column="1" source="standard:no-empty-first-line-in-method-block" />
     </file>

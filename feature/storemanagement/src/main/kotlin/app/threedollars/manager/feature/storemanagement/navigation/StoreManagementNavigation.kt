@@ -6,6 +6,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavOptions
 import androidx.navigation.compose.composable
+import app.threedollars.common.StoreManagementTab
 import app.threedollars.common.TabRoute
 import app.threedollars.manager.feature.storemanagement.StoreManagementRoute
 import app.threedollars.manager.feature.storemanagement.components.coupon.CouponViewModel
@@ -32,14 +33,16 @@ fun NavController.navigateStoreManagement(
 fun NavGraphBuilder.storeManagementNavGraph(
     navController: NavController,
     onAllReviewNavigate: (String?) -> Unit,
-    screenType: String?
+    requestedTab: () -> StoreManagementTab?,
+    onRequestedTabHandled: () -> Unit,
 ) {
     composable<TabRoute.StoreManagement> {
         StoreManagementRoute(
             onAllReviewNavigate = onAllReviewNavigate,
             onUploadPostNavigate = { navController.navigate(UploadStorePostRoute) },
             onRegisterCouponNavigate = { navController.navigate(RegisterCouponRoute) },
-            screenType = screenType
+            requestedTab = requestedTab(),
+            onRequestedTabHandled = onRequestedTabHandled,
         )
     }
     composable<UploadStorePostRoute> { entry ->

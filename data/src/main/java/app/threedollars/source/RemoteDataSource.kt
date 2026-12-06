@@ -1,6 +1,7 @@
 package app.threedollars.source
 
 import app.threedollars.common.Resource
+import app.threedollars.data.model.Address
 import app.threedollars.data.request.BossAccountInfoRequest
 import app.threedollars.data.request.BossAccountSettingsRequest
 import app.threedollars.data.request.BossDeviceRequest
@@ -12,7 +13,6 @@ import app.threedollars.data.request.SignUpRequest
 import app.threedollars.data.request.StoreMessageCreateRequest
 import app.threedollars.data.request.StorePostRequest
 import app.threedollars.data.request.StorePreferenceRequest
-import app.threedollars.data.response.StorePreferenceResponse
 import app.threedollars.data.response.AppStatusResponse
 import app.threedollars.data.response.BossAccountInfoResponse
 import app.threedollars.data.response.BossEnumsResponse
@@ -29,13 +29,15 @@ import app.threedollars.data.response.FeedbackTypesResponse
 import app.threedollars.data.response.ImageUploadResponse
 import app.threedollars.data.response.LoginResponse
 import app.threedollars.data.response.NonceResponse
+import app.threedollars.data.response.StickersReplaceRequest
 import app.threedollars.data.response.StoreCategoriesResponse
 import app.threedollars.data.response.StoreMessageCreateResponse
 import app.threedollars.data.response.StoreMessageListResponse
-import app.threedollars.data.response.StoreRecommendationResponse
 import app.threedollars.data.response.StorePostCreateResponse
 import app.threedollars.data.response.StorePostListResponse
 import app.threedollars.data.response.StorePostResponse
+import app.threedollars.data.response.StorePreferenceResponse
+import app.threedollars.data.response.StoreRecommendationResponse
 import app.threedollars.data.response.StoreReviewResponse
 import app.threedollars.data.response.StoreReviewResponse.StoreReview
 import kotlinx.coroutines.flow.Flow
@@ -93,12 +95,10 @@ internal interface RemoteDataSource {
     fun getBossStoreRetrieveMe(): Flow<Resource<BossStoreRetrieveResponse>>
 
     fun getBossStoreRetrieveAround(
-        categoryId: String,
-        distanceKm: Int,
         mapLatitude: Double,
         mapLongitude: Double,
-        orderType: String,
-        size: Int,
+        deviceLatitude: Double?,
+        deviceLongitude: Double?,
     ): Flow<Resource<List<BossStoreRetrieveAroundResponse>>>
 
     fun getStoreRecommendation(storeId: String, date: String): Flow<Resource<StoreRecommendationResponse>>
@@ -193,6 +193,10 @@ internal interface RemoteDataSource {
     suspend fun patchStorePost(storeId: String, postId: String, request: StorePostRequest): Resource<StorePostResponse>
 
     suspend fun deleteStorePost(storeId: String, postId: String): Resource<String>
+
+    suspend fun getAddressByLocation(latitude: Double, longitude: Double): Resource<Address>
+
+    suspend fun putStorePostStickers(storeId: String, postId: String, request: StickersReplaceRequest): Resource<String>
 
     suspend fun getStorePreference(storeId: String): Resource<StorePreferenceResponse>
 
