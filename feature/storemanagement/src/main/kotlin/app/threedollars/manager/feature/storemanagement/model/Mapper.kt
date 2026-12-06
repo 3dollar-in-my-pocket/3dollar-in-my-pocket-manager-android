@@ -20,7 +20,6 @@ import app.threedollars.domain.dto.OpeningHoursDto
 import app.threedollars.domain.dto.StoreCategoriesDto
 import app.threedollars.domain.dto.StoreReviewDto
 import app.threedollars.manager.feature.storemanagement.components.emptyBusinessSchedules
-import app.threedollars.manager.feature.storemanagement.convertImageUrlToRequestBody
 
 internal fun AppearanceDaysDto.dtoToVo() = AppearanceDaysVo(
     dayOfTheWeek = dayOfTheWeek.toStringDefault(),
@@ -68,6 +67,7 @@ internal fun MenusDto.dtoToVo() = MenusVo(
     imageUrl = imageUrl,
     name = name,
     price = price,
+    count = count,
 )
 
 internal fun OpeningHoursDto?.dtoToVo() = OpeningHoursVo(
@@ -128,18 +128,16 @@ internal fun MenuModel.toDto(): MenusDto =
     MenusDto(
         imageUrl = this.imageUrl,
         name = this.name,
-        price = this.price
+        price = this.price,
+        count = this.count,
     )
 
-internal fun MenusVo.toModel(): MenuModel {
-    val requestBody = convertImageUrlToRequestBody(imageUrl.toString())
-    return MenuModel(
-        imageUrl = imageUrl,
-        name = name,
-        price = price,
-        imageRequestBody = requestBody,
-    )
-}
+internal fun MenusVo.toModel() = MenuModel(
+    imageUrl = imageUrl,
+    name = name,
+    price = price,
+    count = count,
+)
 
 internal fun BossEnumsDto.dtoToVo() = bankType.map { it.dtoToVo() }
 

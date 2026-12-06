@@ -73,10 +73,6 @@
         <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
         <error line="7" column="1" source="standard:final-newline" />
     </file>
-    <file name="src/main/java/app/threedollars/domain/dto/MenusDto.kt">
-        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="8" column="1" source="standard:final-newline" />
-    </file>
     <file name="src/main/java/app/threedollars/domain/dto/OpenStatusDto.kt">
         <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
         <error line="7" column="1" source="standard:final-newline" />
