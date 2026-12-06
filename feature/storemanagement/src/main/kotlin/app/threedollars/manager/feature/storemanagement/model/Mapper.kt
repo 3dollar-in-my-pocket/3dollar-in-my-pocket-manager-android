@@ -167,7 +167,7 @@ internal fun StoreReviewDto.StoreReview.dtoToVo() = ReviewVo(
     images = images.map { it.dtoToVo() },
     writer = writer.dtoToVo(),
     createdAt = createdAt.toStringDefault(),
-    sticker = stickers.first().dtoToVo(),
+    sticker = stickers.firstOrNull()?.dtoToVo() ?: ReviewVo.Sticker(),
     comment = comments.firstOrNull { comment -> comment.status == "ACTIVE" }?.dtoToVo(),
     status = status
 )

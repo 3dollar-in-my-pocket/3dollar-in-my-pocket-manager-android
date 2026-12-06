@@ -29,6 +29,7 @@ import app.threedollars.data.response.FeedbackTypesResponse
 import app.threedollars.data.response.ImageUploadResponse
 import app.threedollars.data.response.LoginResponse
 import app.threedollars.data.response.NonceResponse
+import app.threedollars.data.response.StickersReplaceRequest
 import app.threedollars.data.response.StoreCategoriesResponse
 import app.threedollars.data.response.StoreMessageCreateResponse
 import app.threedollars.data.response.StoreMessageListResponse
@@ -194,6 +195,8 @@ internal interface RemoteDataSource {
     suspend fun deleteStorePost(storeId: String, postId: String): Resource<String>
 
     suspend fun getAddressByLocation(latitude: Double, longitude: Double): Resource<Address>
+
+    suspend fun putStorePostStickers(storeId: String, postId: String, request: StickersReplaceRequest): Resource<String>
 
     suspend fun getStorePreference(storeId: String): Resource<StorePreferenceResponse>
 
