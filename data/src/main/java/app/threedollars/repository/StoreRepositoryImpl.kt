@@ -197,8 +197,8 @@ internal class StoreRepositoryImpl @Inject constructor(
             }
         }
 
-    override fun getStoreCategories(storeType: String): Flow<Resource<List<StoreCategoriesDto>>> =
-        remoteDataSource.getStoreCategories(storeType).map {
+    override fun getStoreCategories(): Flow<Resource<List<StoreCategoriesDto>>> =
+        remoteDataSource.getStoreCategories().map {
             if (it.data != null) {
                 Resource.Success(data = it.data!!.toDto(), code = it.code)
             } else {
