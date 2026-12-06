@@ -3,6 +3,7 @@ package app.threedollars.source
 import app.threedollars.common.Resource
 import app.threedollars.common.toDisplayErrorMessage
 import app.threedollars.data.BaseResponse
+import app.threedollars.data.model.Address
 import app.threedollars.data.request.BossAccountInfoRequest
 import app.threedollars.data.request.BossAccountSettingsRequest
 import app.threedollars.data.request.BossDeviceRequest
@@ -17,7 +18,6 @@ import app.threedollars.data.request.SignUpRequest
 import app.threedollars.data.request.StoreMessageCreateRequest
 import app.threedollars.data.request.StorePostRequest
 import app.threedollars.data.request.StorePreferenceRequest
-import app.threedollars.data.response.StorePreferenceResponse
 import app.threedollars.data.response.AppStatusResponse
 import app.threedollars.data.response.BossAccountInfoResponse
 import app.threedollars.data.response.BossEnumsResponse
@@ -29,8 +29,6 @@ import app.threedollars.data.response.CouponListResponse
 import app.threedollars.data.response.CouponResponse
 import app.threedollars.data.response.FaqCategoriesResponse
 import app.threedollars.data.response.FaqResponse
-import app.threedollars.data.response.FeedbackFullResponse
-import app.threedollars.data.response.FeedbackTypesResponse
 import app.threedollars.data.response.ImageUploadResponse
 import app.threedollars.data.response.LoginResponse
 import app.threedollars.data.response.NonceResponse
@@ -38,10 +36,11 @@ import app.threedollars.data.response.StickersReplaceRequest
 import app.threedollars.data.response.StoreCategoriesResponse
 import app.threedollars.data.response.StoreMessageCreateResponse
 import app.threedollars.data.response.StoreMessageListResponse
-import app.threedollars.data.response.StoreRecommendationResponse
 import app.threedollars.data.response.StorePostCreateResponse
 import app.threedollars.data.response.StorePostListResponse
 import app.threedollars.data.response.StorePostResponse
+import app.threedollars.data.response.StorePreferenceResponse
+import app.threedollars.data.response.StoreRecommendationResponse
 import app.threedollars.data.response.StoreReviewResponse
 import app.threedollars.network.NetworkService
 import kotlinx.coroutines.CancellationException
@@ -145,22 +144,18 @@ internal class RemoteDataSourceImpl @Inject constructor(private val networkServi
     }
 
     override fun getBossStoreRetrieveAround(
-        categoryId: String,
-        distanceKm: Int,
         mapLatitude: Double,
         mapLongitude: Double,
-        orderType: String,
-        size: Int,
+        deviceLatitude: Double?,
+        deviceLongitude: Double?,
     ): Flow<Resource<List<BossStoreRetrieveAroundResponse>>> = flow {
         emit(
             safeApiCall {
                 networkService.getBossStoreRetrieveAround(
-                    categoryId,
-                    distanceKm,
-                    mapLatitude,
-                    mapLongitude,
-                    orderType,
-                    size
+                    mapLatitude = mapLatitude,
+                    mapLongitude = mapLongitude,
+                    deviceLatitude = deviceLatitude,
+                    deviceLongitude = deviceLongitude,
                 )
             }
         )
@@ -181,18 +176,6 @@ internal class RemoteDataSourceImpl @Inject constructor(private val networkServi
     override fun getFaqs(category: String): Flow<Resource<List<FaqResponse>>> = flow {
         emit(safeApiCall { networkService.getFaqs(category) })
     }
-
-    override fun getFeedbackFull(
-        targetType: String,
-        targetId: String,
-    ): Flow<Resource<List<FeedbackFullResponse>>> = flow {
-        emit(safeApiCall { networkService.getFeedbackFull(targetType, targetId) })
-    }
-
-    override fun getFeedbackTypes(targetType: String): Flow<Resource<List<FeedbackTypesResponse>>> =
-        flow {
-            emit(safeApiCall { networkService.getFeedbackTypes(targetType) })
-        }
 
     override fun postImageUpload(
         fileType: String,
@@ -223,9 +206,9 @@ internal class RemoteDataSourceImpl @Inject constructor(private val networkServi
             emit(safeApiCall { networkService.postImageUploadBulk(fileType, multipartBodyList) })
         }
 
-    override fun getStoreCategories(storeType: String): Flow<Resource<List<StoreCategoriesResponse>>> =
+    override fun getStoreCategories(): Flow<Resource<List<StoreCategoriesResponse>>> =
         flow {
-            emit(safeApiCall { networkService.getStoreCategories(storeType) })
+            emit(safeApiCall { networkService.getStoreCategories() })
         }
 
     override fun getStoreReviews(
@@ -375,6 +358,14 @@ internal class RemoteDataSourceImpl @Inject constructor(private val networkServi
 
     override suspend fun deleteStorePost(storeId: String, postId: String): Resource<String> = safeApiCall {
         networkService.deleteStorePost(storeId = storeId, postId = postId)
+    }
+
+    override suspend fun getAddressByLocation(latitude: Double, longitude: Double): Resource<Address> = safeApiCall {
+        networkService.getAddressByLocation(latitude = latitude, longitude = longitude)
+    }
+
+    override suspend fun putStorePostStickers(storeId: String, postId: String, request: StickersReplaceRequest): Resource<String> = safeApiCall {
+        networkService.putStorePostStickers(storeId = storeId, postId = postId, stickersReplaceRequest = request)
     }
 
     override suspend fun getStorePreference(storeId: String): Resource<StorePreferenceResponse> = safeApiCall {

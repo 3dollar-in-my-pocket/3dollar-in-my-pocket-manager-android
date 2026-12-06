@@ -2,7 +2,6 @@ package app.threedollars.source
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
-import app.threedollars.data.model.ContentsModel
 import app.threedollars.data.response.StoreReviewResponse
 import app.threedollars.network.NetworkService
 import java.text.SimpleDateFormat

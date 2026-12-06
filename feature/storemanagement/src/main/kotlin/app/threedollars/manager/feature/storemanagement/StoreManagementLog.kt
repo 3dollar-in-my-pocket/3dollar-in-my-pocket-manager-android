@@ -9,6 +9,7 @@ internal object StoreManagementLog {
 
     const val EVENT_TAP_MY_TOP_TAB = "tapMyTopTab"
     const val EVENT_CLICK_UPLOAD_POST = "clickUploadPost"
+    const val EVENT_CLICK_CUSTOMER_STORE_VIEW = "clickCustomerStoreView"
 
     const val PARAM_SCREEN = "screen"
     const val PARAM_TAB = "tab"

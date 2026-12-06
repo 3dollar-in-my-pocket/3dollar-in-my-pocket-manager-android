@@ -30,9 +30,6 @@
     <file name="src/main/java/app/threedollars/data/model/ContactNumbers.kt">
         <error line="18" column="1" source="standard:final-newline" />
     </file>
-    <file name="src/main/java/app/threedollars/data/model/ContentsModel.kt">
-        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
-    </file>
     <file name="src/main/java/app/threedollars/data/model/CursorModel.kt">
         <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
         <error line="22" column="1" source="standard:final-newline" />
@@ -46,16 +43,10 @@
         <error line="16" column="1" source="standard:no-blank-line-before-rbrace" />
         <error line="17" column="1" source="standard:final-newline" />
     </file>
-    <file name="src/main/java/app/threedollars/data/model/FeedbacksModel.kt">
-        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
-    </file>
     <file name="src/main/java/app/threedollars/data/model/LocationModel.kt">
         <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
         <error line="16" column="1" source="standard:no-blank-line-before-rbrace" />
         <error line="17" column="1" source="standard:final-newline" />
-    </file>
-    <file name="src/main/java/app/threedollars/data/model/MenusModel.kt">
-        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="src/main/java/app/threedollars/data/model/OpenStatusModel.kt">
         <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
@@ -108,9 +99,6 @@
         <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
         <error line="63" column="1" source="standard:final-newline" />
     </file>
-    <file name="src/main/java/app/threedollars/data/response/BossStoreRetrieveAroundResponse.kt">
-        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
-    </file>
     <file name="src/main/java/app/threedollars/data/response/BossStoreRetrieveResponse.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
@@ -119,17 +107,6 @@
     </file>
     <file name="src/main/java/app/threedollars/data/response/FaqResponse.kt">
         <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
-    </file>
-    <file name="src/main/java/app/threedollars/data/response/FeedbackFullResponse.kt">
-        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="28" column="1" source="standard:no-consecutive-blank-lines" />
-    </file>
-    <file name="src/main/java/app/threedollars/data/response/FeedbackSpecificResponse.kt">
-        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
-    </file>
-    <file name="src/main/java/app/threedollars/data/response/FeedbackTypesResponse.kt">
-        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="23" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="src/main/java/app/threedollars/data/response/ImageUploadResponse.kt">
         <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
@@ -170,14 +147,8 @@
         <error line="57" column="63" source="standard:string-template" />
         <error line="106" column="1" source="standard:final-newline" />
     </file>
-    <file name="src/main/java/app/threedollars/di/RepositoryModule.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-    </file>
     <file name="src/main/java/app/threedollars/network/MaintenanceInterceptor.kt">
         <error line="50" column="1" source="standard:final-newline" />
-    </file>
-    <file name="src/main/java/app/threedollars/network/NetworkService.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="src/main/java/app/threedollars/repository/ReviewRepositoryImpl.kt">
         <error line="114" column="26" source="standard:parameter-list-wrapping" />
@@ -185,13 +156,10 @@
     </file>
     <file name="src/main/java/app/threedollars/repository/StoreRepositoryImpl.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="246" column="1" source="standard:final-newline" />
+        <error line="210" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/app/threedollars/repository/UserRepositoryImpl.kt">
         <error line="138" column="1" source="standard:final-newline" />
-    </file>
-    <file name="src/main/java/app/threedollars/source/FeedbackSpecificDataSource.kt">
-        <error line="34" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/app/threedollars/source/LocalDataSourceImpl.kt">
         <error line="32" column="1" source="standard:no-consecutive-blank-lines" />
@@ -202,11 +170,11 @@
     </file>
     <file name="src/main/java/app/threedollars/source/RemoteDataSourceImpl.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="389" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="446" column="1" source="standard:final-newline" />
+        <error line="375" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="432" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/app/threedollars/source/ReviewDataSource.kt">
-        <error line="40" column="1" source="standard:final-newline" />
+        <error line="39" column="1" source="standard:final-newline" />
     </file>
     <file name="src/test/java/app/threedollars/data/response/AppStatusResponseTest.kt">
         <error line="10" column="31" source="standard:statement-wrapping" />

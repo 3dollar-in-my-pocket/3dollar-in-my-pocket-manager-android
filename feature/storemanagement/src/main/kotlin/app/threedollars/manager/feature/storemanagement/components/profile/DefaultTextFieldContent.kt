@@ -33,7 +33,7 @@ internal fun DefaultTextFieldContent(
     TextField(
         value = default,
         onValueChange = { newText ->
-            if (newText.length <= maxLength) {
+            if (acceptsTextInput(newText = newText, currentText = default, maxLength = maxLength)) {
                 onChangeText(newText)
             }
         },
@@ -69,7 +69,7 @@ internal fun DefaultTextFieldContent(
     TextField(
         value = value,
         onValueChange = { newValue ->
-            if (newValue.text.length <= maxLength) {
+            if (acceptsTextInput(newText = newValue.text, currentText = value.text, maxLength = maxLength)) {
                 onValueChange(newValue)
             }
         },

@@ -1,8 +1,16 @@
 package app.threedollars.domain.repository
 
-import androidx.paging.PagingData
 import app.threedollars.common.Resource
-import app.threedollars.domain.dto.*
+import app.threedollars.domain.dto.AppearanceDaysRequestDto
+import app.threedollars.domain.dto.BossEnumsDto
+import app.threedollars.domain.dto.BossStoreRetrieveAroundDto
+import app.threedollars.domain.dto.BossStoreRetrieveDto
+import app.threedollars.domain.dto.FaqCategoriesDto
+import app.threedollars.domain.dto.FaqDto
+import app.threedollars.domain.dto.ImageUploadDto
+import app.threedollars.domain.dto.MenusDto
+import app.threedollars.domain.dto.StoreCategoriesDto
+import app.threedollars.domain.dto.StoreRecommendationDto
 import kotlinx.coroutines.flow.Flow
 import okhttp3.RequestBody
 
@@ -46,12 +54,10 @@ interface StoreRepository {
     fun getBossStoreRetrieveMe(): Flow<Resource<BossStoreRetrieveDto>>
 
     fun getBossStoreRetrieveAround(
-        categoryId: String,
-        distanceKm: Int,
         mapLatitude: Double,
         mapLongitude: Double,
-        orderType: String,
-        size: Int
+        deviceLatitude: Double?,
+        deviceLongitude: Double?,
     ): Flow<Resource<List<BossStoreRetrieveAroundDto>>>
 
     fun getStoreRecommendation(storeId: String, date: String): Flow<Resource<StoreRecommendationDto>>
@@ -62,15 +68,9 @@ interface StoreRepository {
 
     fun getFaqs(category: String = ""): Flow<Resource<List<FaqDto>>>
 
-    fun getFeedbackFull(targetType: String, targetId: String): Flow<Resource<List<FeedbackFullDto>>>
-
-    fun getFeedbackSpecific(targetId: String): Flow<PagingData<ContentsDto>>
-
-    fun getFeedbackTypes(targetType: String): Flow<Resource<List<FeedbackTypesDto>>>
-
     fun postImageUpload(fileType: String, requestBody: RequestBody): Flow<Resource<ImageUploadDto>>
 
     fun postImageUploadBulk(fileType: String, requestBodyList: List<RequestBody>): Flow<Resource<List<ImageUploadDto>>>
 
-    fun getStoreCategories(storeType: String): Flow<Resource<List<StoreCategoriesDto>>>
+    fun getStoreCategories(): Flow<Resource<List<StoreCategoriesDto>>>
 }
