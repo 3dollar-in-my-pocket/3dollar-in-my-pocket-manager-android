@@ -1,6 +1,5 @@
 package app.threedollars.domain.repository
 
-import androidx.paging.PagingData
 import app.threedollars.common.Resource
 import app.threedollars.domain.dto.AppearanceDaysRequestDto
 import app.threedollars.domain.dto.BossEnumsDto
@@ -71,12 +70,6 @@ interface StoreRepository {
     fun getFaqCategories(): Flow<Resource<List<FaqCategoriesDto>>>
 
     fun getFaqs(category: String = ""): Flow<Resource<List<FaqDto>>>
-
-    fun getFeedbackFull(targetType: String, targetId: String): Flow<Resource<List<FeedbackFullDto>>>
-
-    fun getFeedbackSpecific(targetId: String): Flow<PagingData<ContentsDto>>
-
-    fun getFeedbackTypes(targetType: String): Flow<Resource<List<FeedbackTypesDto>>>
 
     fun postImageUpload(fileType: String, requestBody: RequestBody): Flow<Resource<ImageUploadDto>>
 

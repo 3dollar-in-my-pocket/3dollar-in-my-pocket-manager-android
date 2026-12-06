@@ -7,7 +7,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.paging.compose.collectAsLazyPagingItems
 import app.threedollars.common.StoreManagementTab
 import app.threedollars.common.ext.toast
 import app.threedollars.common.ui.DoubleBackExitHandler
@@ -24,8 +23,6 @@ fun StoreManagementRoute(
     val viewModel: StoreManagementViewModel = hiltViewModel()
 
     val uiState by viewModel.stateFlow.collectAsStateWithLifecycle()
-
-    val feedbackSpecific = viewModel.feedbackSpecific.collectAsLazyPagingItems()
 
     val currentScreenType = uiState.screenType
 
@@ -50,8 +47,6 @@ fun StoreManagementRoute(
 
         when (currentScreenType) {
             ScreenType.REVIEW_INFO -> {
-                viewModel.getFeedbackType()
-                viewModel.getFeedbackFull()
                 viewModel.getStoreReviews()
             }
 
@@ -61,10 +56,6 @@ fun StoreManagementRoute(
 
             ScreenType.ACCOUNT -> {
                 viewModel.getBankEnum()
-            }
-
-            ScreenType.FEEDBACK -> {
-                viewModel.getFeedbackSpecific()
             }
 
             else -> {}
@@ -85,7 +76,6 @@ fun StoreManagementRoute(
                 ScreenType.BOSS_COMMENT,
                 ScreenType.ACCOUNT,
                     -> viewModel.updateScreenType(ScreenType.STORE_INFO)
-                ScreenType.FEEDBACK -> viewModel.updateScreenType(ScreenType.REVIEW_INFO)
                 else -> {}
             }
         }
@@ -100,9 +90,6 @@ fun StoreManagementRoute(
         errorMessage = uiState.errorMessage,
         scheduleDays = uiState.scheduleDays,
         reviews = uiState.reviews,
-        feedbackFulls = uiState.feedbackFulls,
-        feedbackTypes = uiState.feedbackTypes,
-        feedbackSpecific = feedbackSpecific,
         showCouponNewBadge = uiState.showCouponNewBadge,
         showCouponTooltip = uiState.showCouponTooltip,
         showMessageTooltip = uiState.showMessageTooltip,
