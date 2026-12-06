@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.threedollars.common.ui.Green
+import app.threedollars.common.ui.ReviewEmptyView
 import app.threedollars.common.ui.White
 import app.threedollars.manager.feature.storemanagement.model.ReviewVo
 
@@ -88,8 +89,9 @@ internal fun ReviewListView(
                         fontWeight = FontWeight.SemiBold
                     )
                 }
+            } else if (reviewTotalCount == 0) {
+                ReviewEmptyView()
             }
         }
     }
 }
-

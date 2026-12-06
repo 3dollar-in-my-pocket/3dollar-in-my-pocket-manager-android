@@ -387,6 +387,10 @@ internal class RemoteDataSourceImpl @Inject constructor(private val networkServi
         networkService.getAddressByLocation(latitude = latitude, longitude = longitude)
     }
 
+    override suspend fun putStorePostStickers(storeId: String, postId: String, request: StickersReplaceRequest): Resource<String> = safeApiCall {
+        networkService.putStorePostStickers(storeId = storeId, postId = postId, stickersReplaceRequest = request)
+    }
+
     override suspend fun getStorePreference(storeId: String): Resource<StorePreferenceResponse> = safeApiCall {
         networkService.getStorePreference(storeId = storeId)
     }
