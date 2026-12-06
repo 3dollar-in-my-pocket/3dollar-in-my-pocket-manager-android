@@ -40,9 +40,4 @@ interface UserRepository {
     suspend fun patchAccountSettings(enableActivitiesPush: Boolean, pushQuietHours: BossAccountInfoDto.PushQuietHours?): Resource<String>
 
     fun putBossDevice(pushPlatformType: String, pushToken: String): Flow<Resource<String>>
-
-    fun deleteBossDevice(): Flow<Resource<String>>
-
-    fun putBossDeviceToken(pushPlatformType: String, pushToken: String): Flow<Resource<String>>
-
 }

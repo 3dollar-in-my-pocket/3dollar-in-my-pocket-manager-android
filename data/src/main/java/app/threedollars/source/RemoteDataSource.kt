@@ -62,10 +62,6 @@ internal interface RemoteDataSource {
 
     fun putBossDevice(bossDeviceRequest: BossDeviceRequest): Flow<Resource<String>>
 
-    fun deleteBossDevice(): Flow<Resource<String>>
-
-    fun putBossDeviceToken(bossDeviceRequest: BossDeviceRequest): Flow<Resource<String>>
-
     fun putBossStore(
         bossStoreId: String,
         bossStoreRequest: BossStoreRequest,
