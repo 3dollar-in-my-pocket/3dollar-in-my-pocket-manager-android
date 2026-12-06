@@ -19,16 +19,18 @@ fun NavController.navigateHome(navOptions: NavOptions) {
     )
 }
 
+fun NavController.navigateStorePreference(storeId: String = "") {
+    navigate(StorePreferenceRoute(storeId = storeId)) {
+        launchSingleTop = true
+    }
+}
+
 fun NavGraphBuilder.homeNavGraph(
     navController: NavController,
 ) {
     composable<TabRoute.Home> {
         HomeRoute(
-            onPreferenceNavigate = { storeId ->
-                navController.navigate(StorePreferenceRoute(storeId = storeId)) {
-                    launchSingleTop = true
-                }
-            }
+            onPreferenceNavigate = { storeId -> navController.navigateStorePreference(storeId) }
         )
     }
     composable<StorePreferenceRoute> {
