@@ -20,9 +20,6 @@
     <file name="src/main/kotlin/app/threedollars/manager/feature/review/SystemUtils.kt">
         <error line="29" column="1" source="standard:final-newline" />
     </file>
-    <file name="src/main/kotlin/app/threedollars/manager/feature/review/components/AllReviewContent.kt">
-        <error line="197" column="1" source="standard:final-newline" />
-    </file>
     <file name="src/main/kotlin/app/threedollars/manager/feature/review/components/BlindReviewCardView.kt">
         <error line="82" column="1" source="standard:final-newline" />
     </file>
@@ -50,9 +47,6 @@
     </file>
     <file name="src/main/kotlin/app/threedollars/manager/feature/review/components/TotalReviewCountView.kt">
         <error line="84" column="1" source="standard:final-newline" />
-    </file>
-    <file name="src/main/kotlin/app/threedollars/manager/feature/review/model/Mapper.kt">
-        <error line="67" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/kotlin/app/threedollars/manager/feature/review/model/ReviewVo.kt">
         <error line="3" column="1" source="standard:no-consecutive-blank-lines" />

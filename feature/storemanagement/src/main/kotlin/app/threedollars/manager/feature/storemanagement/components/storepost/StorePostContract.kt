@@ -6,6 +6,26 @@ import app.threedollars.domain.dto.StorePostSectionType
 internal const val STORE_POST_PAGE_SIZE = 20
 internal const val UPLOAD_POST_MAX_PHOTO = 10
 internal const val UPLOAD_POST_MAX_BODY_LENGTH = 500
+internal const val LIKE_STICKER_ID = "LIKE"
+
+private val StorePostDto.likeSticker: StorePostDto.Sticker?
+    get() = stickers.firstOrNull { it.stickerId == LIKE_STICKER_ID } ?: stickers.firstOrNull()
+
+internal val StorePostDto.isLikedByMe: Boolean
+    get() = likeSticker?.reactedByMe == true
+
+internal val StorePostDto.likeCount: Int
+    get() = likeSticker?.count ?: 0
+
+internal fun likeRequestStickerIds(liked: Boolean): List<String> =
+    if (liked) listOf(LIKE_STICKER_ID) else emptyList()
+
+internal fun StorePostDto.withLiked(liked: Boolean): StorePostDto {
+    if (isLikedByMe == liked) return this
+    val count = (likeCount + if (liked) 1 else -1).coerceAtLeast(0)
+    val updated = (likeSticker ?: StorePostDto.Sticker(stickerId = LIKE_STICKER_ID)).copy(count = count, reactedByMe = liked)
+    return copy(stickers = listOf(updated) + stickers.filterNot { it.stickerId == updated.stickerId })
+}
 
 internal data class StorePostState(
     val storeId: String = "",
@@ -47,6 +67,10 @@ internal data class StorePostState(
 
     fun withPostReplaced(post: StorePostDto) = copy(
         posts = posts.map { if (it.postId == post.postId) post else it },
+    )
+
+    fun withLiked(postId: String, liked: Boolean) = copy(
+        posts = posts.map { if (it.postId == postId) it.withLiked(liked) else it },
     )
 }
 

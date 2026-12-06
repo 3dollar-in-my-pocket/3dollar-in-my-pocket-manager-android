@@ -1,0 +1,65 @@
+{
+  "ok": true,
+  "data": [
+    {
+      "storeId": "100167",
+      "bossStoreId": "100167",
+      "isOwner": false,
+      "name": "ddd",
+      "rating": 4.7,
+      "location": {
+        "latitude": 37.36924052827786,
+        "longitude": 126.9325522641671
+      },
+      "address": {
+        "fullAddress": "경기도 군포시 산본동 1167"
+      },
+      "menus": [
+        {
+          "name": "111",
+          "price": 111,
+          "imageUrl": "https://storage.dev.threedollars.co.kr/boss/store-menu/v1/v1-da7ce765-8c01-4798-ade7-615cb60b172a.jpeg"
+        }
+      ],
+      "categories": [
+        {
+          "category": "CAFE",
+          "categoryId": "CAFE",
+          "name": "카페/디저트",
+          "imageUrl": "https://storage.threedollars.co.kr/menu/icon_menu_3x_cake.png?version=1",
+          "disableImageUrl": "https://storage.threedollars.co.kr/menu/v4/disable_cake_3x.png?version=1",
+          "description": "현대인의 필수 영양소 카페인",
+          "classification": {
+            "type": "SNACKS",
+            "description": "간식",
+            "priority": 2
+          },
+          "isNew": false
+        },
+        {
+          "category": "ETC",
+          "categoryId": "ETC",
+          "name": "기타",
+          "imageUrl": "https://storage.threedollars.co.kr/menu/v1-etc.png",
+          "disableImageUrl": "https://storage.threedollars.co.kr/menu/etc%403x.png?version=1",
+          "description": "식사는 없어 배고파도 음료도 없어 목말라도",
+          "classification": {
+            "type": "SNACKS",
+            "description": "간식",
+            "priority": 2
+          },
+          "isNew": false
+        }
+      ],
+      "openStatus": {
+        "status": "OPEN",
+        "openStartDateTime": "2025-12-13T15:50:53",
+        "isOpening": true
+      },
+      "distance": -1,
+      "activitiesStatus": "NO_RECENT_ACTIVITY",
+      "createdAt": "2023-07-16T04:07:08",
+      "updatedAt": "2025-12-27T18:04:43"
+    }
+  ]
+}

@@ -35,16 +35,6 @@ fun CategoryInfoDto.dtoToVo() = CategoryInfoVo(
     displayOrder = displayOrder,
 )
 
-fun ContentsDto.dtoToVo() = ContentsVo(
-    date = date,
-    feedbacks = feedbacks.map { it.dtoToVo() },
-)
-
-fun CursorDto.dtoToVo() = CursorVo(
-    hasMore = hasMore,
-    nextCursor = nextCursor,
-)
-
 fun EnumsDto.dtoToVo() = EnumsVo(
     key = key,
     description = description,
@@ -60,16 +50,6 @@ fun FaqDto.dtoToVo() = FaqVo(
     answer = answer,
     categoryInfo = categoryInfo.dtoToVo(),
     question = question,
-)
-
-fun FeedbackSpecificDto.dtoToVo() = FeedbackSpecificVo(
-    contents = contents.map { it.dtoToVo() },
-    cursor = cursor.dtoToVo(),
-)
-
-fun FeedbacksDto.dtoToVo() = FeedbacksVo(
-    count = count,
-    feedbackType = feedbackType,
 )
 
 fun ImageUploadDto.dtoToVo() = ImageUploadVo(

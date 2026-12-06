@@ -1,6 +1,7 @@
 package app.threedollars.network
 
 import app.threedollars.data.BaseResponse
+import app.threedollars.data.model.Address
 import app.threedollars.data.request.BossAccountInfoRequest
 import app.threedollars.data.request.BossAccountSettingsRequest
 import app.threedollars.data.request.BossDeviceRequest
@@ -16,7 +17,6 @@ import app.threedollars.data.request.SignUpRequest
 import app.threedollars.data.request.StoreMessageCreateRequest
 import app.threedollars.data.request.StorePostRequest
 import app.threedollars.data.request.StorePreferenceRequest
-import app.threedollars.data.response.StorePreferenceResponse
 import app.threedollars.data.response.AppStatusResponse
 import app.threedollars.data.response.BossAccountInfoResponse
 import app.threedollars.data.response.BossEnumsResponse
@@ -28,9 +28,6 @@ import app.threedollars.data.response.CouponListResponse
 import app.threedollars.data.response.CouponResponse
 import app.threedollars.data.response.FaqCategoriesResponse
 import app.threedollars.data.response.FaqResponse
-import app.threedollars.data.response.FeedbackFullResponse
-import app.threedollars.data.response.FeedbackSpecificResponse
-import app.threedollars.data.response.FeedbackTypesResponse
 import app.threedollars.data.response.ImageUploadResponse
 import app.threedollars.data.response.LoginResponse
 import app.threedollars.data.response.NonceResponse
@@ -38,10 +35,11 @@ import app.threedollars.data.response.StickersReplaceRequest
 import app.threedollars.data.response.StoreCategoriesResponse
 import app.threedollars.data.response.StoreMessageCreateResponse
 import app.threedollars.data.response.StoreMessageListResponse
-import app.threedollars.data.response.StoreRecommendationResponse
 import app.threedollars.data.response.StorePostCreateResponse
 import app.threedollars.data.response.StorePostListResponse
 import app.threedollars.data.response.StorePostResponse
+import app.threedollars.data.response.StorePreferenceResponse
+import app.threedollars.data.response.StoreRecommendationResponse
 import app.threedollars.data.response.StoreReviewResponse
 import app.threedollars.data.response.StoreReviewResponse.StoreReview
 import okhttp3.MultipartBody
@@ -136,6 +134,8 @@ internal interface NetworkService {
         @Query("mapLongitude") mapLongitude: Double,
         @Query("orderType") orderType: String = "DISTANCE_ASC",
         @Query("size") size: Int = 30,
+        @Header("X-Device-Latitude") deviceLatitude: Double? = null,
+        @Header("X-Device-Longitude") deviceLongitude: Double? = null,
     ): Response<BaseResponse<List<BossStoreRetrieveAroundResponse>>>
 
     @GET("v1/store/{storeId}/recommendation")
@@ -152,23 +152,6 @@ internal interface NetworkService {
 
     @GET("v1/faqs")
     suspend fun getFaqs(@Query("category") category: String = ""): Response<BaseResponse<List<FaqResponse>>>
-
-    @GET("v1/feedback/{targetType}/target/{targetId}/full")
-    suspend fun getFeedbackFull(
-        @Path("targetType") targetType: String,
-        @Path("targetId") targetId: String,
-    ): Response<BaseResponse<List<FeedbackFullResponse>>>
-
-    @GET("v1/feedback/{targetType}/target/{targetId}/specific")
-    suspend fun getFeedbackSpecific(
-        @Path("targetType") targetType: String,
-        @Path("targetId") targetId: String,
-        @Query("startDate") startDAte: String,
-        @Query("endDate") endDate: String,
-    ): Response<BaseResponse<FeedbackSpecificResponse>>
-
-    @GET("v1/feedback/{targetType}/types")
-    suspend fun getFeedbackTypes(@Path("targetType") targetType: String): Response<BaseResponse<List<FeedbackTypesResponse>>>
 
     @Multipart
     @POST("v1/upload/{fileType}")
@@ -280,11 +263,24 @@ internal interface NetworkService {
         @Body storePostRequest: StorePostRequest,
     ): Response<BaseResponse<StorePostResponse>>
 
+    @PUT("v1/store/{storeId}/news-post/{postId}/stickers")
+    suspend fun putStorePostStickers(
+        @Path("storeId") storeId: String,
+        @Path("postId") postId: String,
+        @Body stickersReplaceRequest: StickersReplaceRequest,
+    ): Response<BaseResponse<String>>
+
     @DELETE("v1/store/{storeId}/news-post/{postId}")
     suspend fun deleteStorePost(
         @Path("storeId") storeId: String,
         @Path("postId") postId: String,
     ): Response<BaseResponse<String>>
+
+    @GET("v1/addresses/by-location")
+    suspend fun getAddressByLocation(
+        @Query("latitude") latitude: Double,
+        @Query("longitude") longitude: Double,
+    ): Response<BaseResponse<Address>>
 
     @GET("v1/store/{storeId}/preference")
     suspend fun getStorePreference(

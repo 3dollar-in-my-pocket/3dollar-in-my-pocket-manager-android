@@ -19,7 +19,7 @@
 | `:app` | `threedollars.android.application` | `MainActivity`, `LoginActivity`(로그인·회원가입 `sign/**`), `AppSchemeActivity`(딥링크), FCM 서비스, Hilt 진입점 |
 | `:navigation` | `threedollars.android.feature` | `MainNavigator`, 하단 탭(`TabType`) |
 | `:feature:home` | `threedollars.android.feature` | 지도 기반 영업 시작/종료, 영업 상태 |
-| `:feature:storemanagement` | `threedollars.android.feature` | 가게 정보·메뉴·영업 일정·계좌·사장님 한마디·피드백 |
+| `:feature:storemanagement` | `threedollars.android.feature` | 가게 정보·메뉴·영업 일정·계좌·사장님 한마디·리뷰통계 |
 | `:feature:review` | `threedollars.android.feature` | 리뷰 목록(페이징)·사장님 댓글 |
 | `:feature:setting` | `threedollars.android.feature` | 설정·FAQ·로그아웃/탈퇴 |
 | `:feature:ai` | `threedollars.android.feature` | AI 추천 |
