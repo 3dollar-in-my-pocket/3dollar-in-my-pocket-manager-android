@@ -74,7 +74,7 @@ class WaitingViewModel @Inject constructor(
 
     private suspend fun registerDeviceToken() {
         val firebaseToken = fetchFirebaseTokenOrNull() ?: return
-        bossDeviceUseCase.putBossDeviceToken(PUSH_PLATFORM_TYPE, firebaseToken).firstOrNull()
+        bossDeviceUseCase.putBossDevice(PUSH_PLATFORM_TYPE, firebaseToken).firstOrNull()
     }
 
     private suspend fun clearTokens() {

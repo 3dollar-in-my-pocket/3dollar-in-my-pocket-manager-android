@@ -5,11 +5,8 @@ import app.threedollars.domain.dto.AppearanceDaysRequestDto
 import app.threedollars.domain.dto.BossEnumsDto
 import app.threedollars.domain.dto.BossStoreRetrieveAroundDto
 import app.threedollars.domain.dto.BossStoreRetrieveDto
-import app.threedollars.domain.dto.ContentsDto
 import app.threedollars.domain.dto.FaqCategoriesDto
 import app.threedollars.domain.dto.FaqDto
-import app.threedollars.domain.dto.FeedbackFullDto
-import app.threedollars.domain.dto.FeedbackTypesDto
 import app.threedollars.domain.dto.ImageUploadDto
 import app.threedollars.domain.dto.MenusDto
 import app.threedollars.domain.dto.StoreCategoriesDto
