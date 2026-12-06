@@ -3,8 +3,6 @@ package app.threedollars.manager.feature.home
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
-import android.location.Address
-import android.location.Geocoder
 import android.util.Log
 import android.widget.Toast
 import androidx.core.app.ActivityCompat
@@ -14,43 +12,16 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-internal fun Context.getCurrentLocationName(location: LatLng?): String {
-    val notFindMsg = "알 수 없는 위치"
-    if (location == null) {
-        return notFindMsg
-    }
-
-    val geoCoder = Geocoder(this, Locale.KOREA)
-    return try {
-        val addresses = geoCoder.getFromLocation(location.latitude, location.longitude, 1)
-        if (addresses.isNullOrEmpty()) {
-            notFindMsg
-        } else {
-            if (addresses[0].getAddressLine(0).isEmpty()) {
-                return notFindMsg
-            }
-            addresses[0].getAddressLine(0).replace("대한민국 ", "")
-        }
-    } catch (e: Exception) {
-        Log.e("getCurrentLocationName", e.message ?: "")
-        notFindMsg
-    }
-}
-
 internal fun currentLocationState(
     context: Context,
     fusedLocationClient: FusedLocationProviderClient,
     onCurrentLocation: (LatLng) -> Unit
 ) {
     val permissionCheck =
-        ActivityCompat.checkSelfPermission(
-            context,
-            Manifest.permission.ACCESS_FINE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
-                && ActivityCompat.checkSelfPermission(
-            context,
-            Manifest.permission.ACCESS_COARSE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
+        ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED &&
+            ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED
     if (permissionCheck) {
         fusedLocationClient.lastLocation.addOnSuccessListener { location ->
             if (location != null) {
@@ -78,14 +49,10 @@ internal fun currentLocation(
     var latLang: LatLng? = null
 
     val permissionCheck =
-        ActivityCompat.checkSelfPermission(
-            context,
-            Manifest.permission.ACCESS_FINE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
-                && ActivityCompat.checkSelfPermission(
-            context,
-            Manifest.permission.ACCESS_COARSE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
+        ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED &&
+            ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED
     if (permissionCheck) {
         fusedLocationClient.lastLocation.addOnSuccessListener { location ->
             if (location != null) {

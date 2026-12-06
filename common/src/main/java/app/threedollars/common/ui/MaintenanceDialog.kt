@@ -27,7 +27,7 @@ fun MaintenanceDialog(
     onDismiss: () -> Unit = {}
 ) {
     AlertDialog(
-        onDismissRequest = { /* 배경 클릭으로 닫기 방지 */ },
+        onDismissRequest = { },
         confirmButton = {
             Button(
                 onClick = onDismiss,

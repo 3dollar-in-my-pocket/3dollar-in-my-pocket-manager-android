@@ -2,87 +2,75 @@ package app.threedollars.common.util
 
 object PhoneNumberUtils {
 
-    /**
-     * 한국 휴대폰번호 정규식 (010-0000-0000 형식)
-     */
-    private val PHONE_NUMBER_PATTERN = Regex("^010-\\d{4}-\\d{4}$")
+    private enum class ContactNumberType(val groupLengths: List<List<Int>>) {
+        MOBILE(listOf(listOf(3, 4, 4))),
+        SEOUL(listOf(listOf(2, 3, 4), listOf(2, 4, 4))),
+        AREA(listOf(listOf(3, 3, 4), listOf(3, 4, 4))),
+        SAFE(listOf(listOf(4, 4, 4))),
+        REPRESENTATIVE(listOf(listOf(4, 4))),
+        ;
 
-    /**
-     * 숫자만 있는 휴대폰번호 정규식 (01000000000 형식)
-     */
-    private val DIGITS_ONLY_PATTERN = Regex("^010\\d{8}$")
+        val maxDigits: Int get() = groupLengths.maxOf { it.sum() }
 
-    /**
-     * 휴대폰번호 유효성 검사
-     * @param phoneNumber 검증할 휴대폰번호
-     * @return 유효하면 true, 그렇지 않으면 false
-     */
-    fun isValidPhoneNumber(phoneNumber: String): Boolean {
-        return PHONE_NUMBER_PATTERN.matches(phoneNumber.trim())
+        fun isComplete(digitCount: Int): Boolean = groupLengths.any { it.sum() == digitCount }
+
+        fun groupsFor(digitCount: Int): List<Int> =
+            groupLengths.firstOrNull { it.sum() >= digitCount } ?: groupLengths.last()
     }
 
-    /**
-     * 휴대폰번호를 010-0000-0000 형식으로 포맷팅
-     * @param input 사용자 입력 문자열
-     * @return 포맷팅된 휴대폰번호 또는 빈 문자열
-     */
-    fun formatPhoneNumber(input: String): String {
-        // 숫자만 추출
-        val digitsOnly = input.replace(Regex("[^0-9]"), "")
+    private fun String.digitsOnly(): String = filter(Char::isDigit)
 
-        return when {
-            digitsOnly.isEmpty() -> ""
-            digitsOnly.length <= 3 -> digitsOnly
-            digitsOnly.length <= 7 -> "${digitsOnly.substring(0, 3)}-${digitsOnly.substring(3)}"
-            digitsOnly.length <= 11 -> "${digitsOnly.substring(0, 3)}-${digitsOnly.substring(3, 7)}-${digitsOnly.substring(7)}"
-            else -> "${digitsOnly.substring(0, 3)}-${digitsOnly.substring(3, 7)}-${digitsOnly.substring(7, 11)}"
-        }
+    private fun typeOf(digits: String): ContactNumberType? = when {
+        digits.startsWith("02") -> ContactNumberType.SEOUL
+        digits.startsWith("050") -> ContactNumberType.SAFE
+        digits.startsWith("01") -> ContactNumberType.MOBILE
+        digits.length >= 2 && digits[0] == '0' && digits[1] in AREA_SECOND_DIGITS -> ContactNumberType.AREA
+        digits.length >= 2 && digits[0] == '1' && digits[1] in REPRESENTATIVE_SECOND_DIGITS -> ContactNumberType.REPRESENTATIVE
+        else -> null
     }
 
-    /**
-     * 입력 문자열이 한국 휴대폰번호로 포맷팅 가능한지 확인
-     * @param input 사용자 입력 문자열
-     * @return 포맷팅 가능하면 true, 그렇지 않으면 false
-     */
+    private fun isValidPrefix(digits: String): Boolean = when (digits.length) {
+        0 -> true
+        1 -> digits[0] == '0' || digits[0] == '1'
+        else -> typeOf(digits) != null
+    }
+
     fun isValidPhoneNumberInput(input: String): Boolean {
-        val digitsOnly = input.replace(Regex("[^0-9]"), "")
-
-        // Allow empty input
-        if (digitsOnly.isEmpty()) return true
-
-        // Don't allow more than 11 digits
-        if (digitsOnly.length > 11) return false
-
-        // For partial input, check progressively
-        // Allow "0", "01", "010", etc.
-        return when (digitsOnly.length) {
-            1 -> digitsOnly.startsWith("0")
-            2 -> digitsOnly.startsWith("01")
-            else -> digitsOnly.startsWith("010")
-        }
+        val digits = input.digitsOnly()
+        val type = typeOf(digits)
+        return isValidPrefix(digits) && (type == null || digits.length <= type.maxDigits)
     }
 
-    /**
-     * 완전한 휴대폰번호 형식인지 확인
-     * @param phoneNumber 확인할 휴대폰번호
-     * @return 완전한 형식이면 true, 그렇지 않으면 false
-     */
+    fun isValidPhoneNumber(phoneNumber: String): Boolean =
+        isCompletePhoneNumber(phoneNumber) && phoneNumber.trim() == formatPhoneNumber(phoneNumber)
+
     fun isCompletePhoneNumber(phoneNumber: String): Boolean {
-        val digitsOnly = phoneNumber.replace(Regex("[^0-9]"), "")
-        return DIGITS_ONLY_PATTERN.matches(digitsOnly)
+        val digits = phoneNumber.digitsOnly()
+        return typeOf(digits)?.isComplete(digits.length) == true
     }
 
-    /**
-     * 휴대폰번호를 API 전송을 위한 형식으로 변환 (하이픈 포함)
-     * @param phoneNumber 휴대폰번호
-     * @return API 전송용 포맷팅된 문자열
-     */
-    fun toApiFormat(phoneNumber: String): String {
-        val digitsOnly = phoneNumber.replace(Regex("[^0-9]"), "")
-        return if (DIGITS_ONLY_PATTERN.matches(digitsOnly)) {
-            "${digitsOnly.substring(0, 3)}-${digitsOnly.substring(3, 7)}-${digitsOnly.substring(7)}"
-        } else {
-            ""
-        }
+    fun formatPhoneNumber(input: String): String {
+        val digits = input.digitsOnly()
+        val type = typeOf(digits) ?: return digits
+        val limited = digits.take(type.maxDigits)
+        return splitByGroups(limited, type.groupsFor(limited.length))
     }
+
+    fun toApiFormat(phoneNumber: String): String =
+        if (isCompletePhoneNumber(phoneNumber)) formatPhoneNumber(phoneNumber) else ""
+
+    private fun splitByGroups(digits: String, groups: List<Int>): String {
+        val parts = mutableListOf<String>()
+        var start = 0
+        groups.forEachIndexed { index, length ->
+            if (start >= digits.length) return@forEachIndexed
+            val end = if (index == groups.lastIndex) digits.length else minOf(start + length, digits.length)
+            parts += digits.substring(start, end)
+            start = end
+        }
+        return parts.joinToString("-")
+    }
+
+    private val REPRESENTATIVE_SECOND_DIGITS = setOf('5', '6', '8')
+    private val AREA_SECOND_DIGITS = '3'..'8'
 }

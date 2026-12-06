@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<baseline version="1.0">
+    <file name="build.gradle.kts">
+        <error line="13" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/androidTest/java/app/threedollars/domain/ExampleInstrumentedTest.kt">
+        <error line="16" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/dto/AppearanceDaysDto.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="8" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/dto/AppearanceDaysRequestDto.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="9" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/dto/BankDto.kt">
+        <error line="6" column="2" source="standard:curly-spacing" />
+        <error line="6" column="2" source="standard:no-empty-class-body" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/dto/CategoriesDto.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="11" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/dto/CategoryInfoDto.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="8" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/dto/ContactNumbersDto.kt">
+        <error line="6" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/dto/CursorDto.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="8" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/dto/FaqCategoriesDto.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="8" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/dto/FaqDto.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="12" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/dto/FavoriteDto.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="6" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/dto/ImageUploadDto.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/dto/LocationDto.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="7" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/dto/LoginDto.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="7" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/dto/OpenStatusDto.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="7" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/dto/OpeningHoursDto.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="7" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/dto/StoreCategoriesDto.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="11" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/dto/StoreReviewDto.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="59" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/repository/ReviewRepository.kt">
+        <error line="66" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/repository/StoreRepository.kt">
+        <error line="4" column="1" source="standard:no-wildcard-imports" />
+        <error line="69" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/repository/UserRepository.kt">
+        <error line="47" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="48" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/usecase/AppConfigUseCase.kt">
+        <error line="11" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/usecase/AuthUseCase.kt">
+        <error line="45" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="46" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/usecase/BossAccountUseCase.kt">
+        <error line="16" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/usecase/BossDeviceUseCase.kt">
+        <error line="16" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/usecase/BossStoreOpenUseCase.kt">
+        <error line="13" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/usecase/DeleteStoreCommentPresetUseCase.kt">
+        <error line="20" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/usecase/DeleteStoreReviewCommentUseCase.kt">
+        <error line="23" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/usecase/EnumMapperUseCase.kt">
+        <error line="9" column="90" source="standard:curly-spacing" />
+        <error line="11" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/usecase/FaqUseCase.kt">
+        <error line="14" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/usecase/GetStoreCommentPresetListUseCase.kt">
+        <error line="18" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/usecase/GetStoreReviewDetailUseCase.kt">
+        <error line="19" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/usecase/GetStoreReviewListUseCase.kt">
+        <error line="21" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/usecase/GetStoreReviewPagingUseCase.kt">
+        <error line="22" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/usecase/ImageUploadUseCase.kt">
+        <error line="10" column="91" source="standard:curly-spacing" />
+        <error line="17" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/usecase/PatchStoreCommentPresetUseCase.kt">
+        <error line="22" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/usecase/PlatformStoreCategoryUseCase.kt">
+        <error line="9" column="101" source="standard:curly-spacing" />
+        <error line="11" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/usecase/PostStoreCommentPresetUseCase.kt">
+        <error line="21" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/usecase/PostStoreReviewCommentUseCase.kt">
+        <error line="23" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/usecase/PostStoreReviewReportUseCase.kt">
+        <error line="22" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/domain/usecase/PutStickersReplaceUseCase.kt">
+        <error line="21" column="1" source="standard:final-newline" />
+    </file>
+</baseline>

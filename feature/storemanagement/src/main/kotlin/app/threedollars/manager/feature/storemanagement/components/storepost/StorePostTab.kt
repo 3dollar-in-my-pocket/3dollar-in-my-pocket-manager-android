@@ -1,5 +1,6 @@
 package app.threedollars.manager.feature.storemanagement.components.storepost
 
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,8 +27,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.SpanStyle
@@ -70,6 +71,10 @@ internal fun StorePostTab(
         }
     }
 
+    LaunchedEffect(viewModel) {
+        viewModel.likeFailedFlow.collect { message -> Toast.makeText(context, message, Toast.LENGTH_SHORT).show() }
+    }
+
     StorePostScreen(
         uiState = uiState,
         onLoadMore = viewModel::loadNextPage,
@@ -87,6 +92,7 @@ internal fun StorePostTab(
             onUploadNavigate()
         },
         onDeleteClick = { post -> viewModel.requestDelete(post.postId) },
+        onLikeClick = { post -> viewModel.toggleLike(post.postId) },
         onDeleteCancel = viewModel::cancelDelete,
         onDeleteConfirm = viewModel::confirmDelete,
         onErrorDismiss = viewModel::clearError,
@@ -101,6 +107,7 @@ internal fun StorePostScreen(
     onUploadClick: () -> Unit,
     onEditClick: (StorePostDto) -> Unit,
     onDeleteClick: (StorePostDto) -> Unit,
+    onLikeClick: (StorePostDto) -> Unit,
     onDeleteCancel: () -> Unit,
     onDeleteConfirm: () -> Unit,
     onErrorDismiss: () -> Unit,
@@ -131,6 +138,7 @@ internal fun StorePostScreen(
                 onLoadMore = onLoadMore,
                 onEditClick = onEditClick,
                 onDeleteClick = onDeleteClick,
+                onLikeClick = onLikeClick,
                 onScrollToTopConsumed = onScrollToTopConsumed,
             )
         }
@@ -152,6 +160,7 @@ private fun StorePostList(
     onLoadMore: () -> Unit,
     onEditClick: (StorePostDto) -> Unit,
     onDeleteClick: (StorePostDto) -> Unit,
+    onLikeClick: (StorePostDto) -> Unit,
     onScrollToTopConsumed: () -> Unit,
 ) {
     val listState = rememberLazyListState()
@@ -177,7 +186,7 @@ private fun StorePostList(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(uiState.posts, key = { it.postId }) { post ->
-            StorePostCard(post = post, onEditClick = onEditClick, onDeleteClick = onDeleteClick)
+            StorePostCard(post = post, onEditClick = onEditClick, onDeleteClick = onDeleteClick, onLikeClick = onLikeClick)
         }
         if (uiState.isLoadingMore) {
             item {

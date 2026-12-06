@@ -13,7 +13,6 @@ object MaintenanceStateManager {
 
     fun setMaintenanceMode(isInMaintenance: Boolean) {
         if (isInMaintenance && !isDialogShowing) {
-            // 다이얼로그가 이미 표시 중이 아닐 때만 새로 표시
             lastMaintenanceTime = System.currentTimeMillis()
             _showMaintenanceDialog.value = true
             isDialogShowing = true

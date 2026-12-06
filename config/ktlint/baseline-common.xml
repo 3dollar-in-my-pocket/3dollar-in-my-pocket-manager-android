@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<baseline version="1.0">
+    <file name="build.gradle.kts">
+        <error line="6" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="15" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/androidTest/java/app/threedollars/common/ExampleInstrumentedTest.kt">
+        <error line="16" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/common/BaseDialog.kt">
+        <error line="40" column="8" source="standard:unnecessary-parentheses-before-trailing-lambda" />
+        <error line="89" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/common/BaseFragment.kt">
+        <error line="40" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/common/BaseViewModel.kt">
+        <error line="36" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/common/ErrorMessage.kt">
+        <error line="8" column="32" source="standard:statement-wrapping" />
+        <error line="8" column="57" source="standard:statement-wrapping" />
+        <error line="8" column="75" source="standard:statement-wrapping" />
+    </file>
+    <file name="src/main/java/app/threedollars/common/EventFlow.kt">
+        <error line="51" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/common/MaintenanceStateManager.kt">
+        <error line="32" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/common/Resource.kt">
+        <error line="8" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="9" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/common/RouteModel.kt">
+        <error line="24" column="36" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/common/ValueWrapper.kt">
+        <error line="3" column="90" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/common/ext/IntExt.kt">
+        <error line="16" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/common/ext/LifecycleExt.kt">
+        <error line="20" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/common/ui/CircleProgressBar.kt">
+        <error line="16" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/common/ui/DoubleBackExitHandler.kt">
+        <error line="11" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="29" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/app/threedollars/common/ui/FlowRow.kt">
+        <error line="55" column="25" source="standard:keyword-spacing" />
+        <error line="76" column="1" source="standard:final-newline" />
+    </file>
+</baseline>

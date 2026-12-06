@@ -23,4 +23,6 @@ interface StorePostRepository {
     ): Resource<StorePostDto>
 
     suspend fun deleteStorePost(storeId: String, postId: String): Resource<String>
+
+    suspend fun putStorePostStickers(storeId: String, postId: String, stickerIds: List<String>): Resource<String>
 }

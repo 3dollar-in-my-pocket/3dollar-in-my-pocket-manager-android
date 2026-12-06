@@ -1,5 +1,6 @@
 package app.threedollars.manager
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -15,6 +16,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
@@ -27,15 +32,16 @@ import androidx.navigation.NavOptions
 import androidx.navigation.compose.NavHost
 import androidx.navigation.navOptions
 import app.threedollars.common.MaintenanceStateManager
-import app.threedollars.common.REVIEW_LIST
-import app.threedollars.common.TabRoute
+import app.threedollars.common.StoreManagementTab
 import app.threedollars.common.ui.MaintenanceDialog
 import app.threedollars.common.ui.Tooltip
 import app.threedollars.common.ui.TooltipTailDirection
 import app.threedollars.common.ui.White
+import app.threedollars.manager.deeplink.ManagerDeepLink
 import app.threedollars.manager.ext.navigateTab
 import app.threedollars.manager.feature.ai.navigation.aiNavGraph
 import app.threedollars.manager.feature.home.navigation.homeNavGraph
+import app.threedollars.manager.feature.home.navigation.navigateStorePreference
 import app.threedollars.manager.feature.review.navigation.navigateReview
 import app.threedollars.manager.feature.review.navigation.reviewNavGraph
 import app.threedollars.manager.feature.setting.navigation.settingNavGraph
@@ -48,26 +54,58 @@ import app.threedollars.manager.util.findActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 
-
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-    companion object {
-        const val SCREEN_TYPE_KEY = "screenType"
-    }
+    private var pendingDeepLink by mutableStateOf<ManagerDeepLink?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val screenType: String? = intent?.getStringExtra(SCREEN_TYPE_KEY)
+        if (savedInstanceState == null) takeDeepLink(intent)
         setContent {
-            MainScreenView(screenType = screenType)
+            MainScreenView(
+                deepLink = pendingDeepLink,
+                onDeepLinkHandled = { pendingDeepLink = null },
+            )
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        takeDeepLink(intent)
+    }
+
+    private fun takeDeepLink(intent: Intent) {
+        pendingDeepLink = ManagerDeepLink.fromExtras(
+            mainTab = intent.getStringExtra(MAIN_TAB_KEY),
+            subScreen = intent.getStringExtra(SUB_SCREEN_KEY),
+        )
+        intent.removeExtra(MAIN_TAB_KEY)
+        intent.removeExtra(SUB_SCREEN_KEY)
+    }
+
+    companion object {
+        private const val MAIN_TAB_KEY = "mainTab"
+        private const val SUB_SCREEN_KEY = "subScreen"
+
+        fun newIntent(
+            context: Context,
+            deepLink: ManagerDeepLink?,
+        ): Intent =
+            Intent(context, MainActivity::class.java).apply {
+                if (deepLink == null) return@apply
+                putExtra(MAIN_TAB_KEY, deepLink.mainTab.name)
+                putExtra(SUB_SCREEN_KEY, deepLink.subScreen)
+            }
+    }
 }
 
 @Preview
 @Composable
-fun MainScreenView(screenType: String? = "") {
+fun MainScreenView(
+    deepLink: ManagerDeepLink? = null,
+    onDeepLinkHandled: () -> Unit = {},
+) {
     val navigator: MainNavigator = rememberMainNavigator()
     val showMaintenanceDialog by MaintenanceStateManager.showMaintenanceDialog.collectAsState()
     val context = LocalContext.current
@@ -75,6 +113,20 @@ fun MainScreenView(screenType: String? = "") {
     val enableSalesAIRecommendation by mainViewModel.enableSalesAIRecommendation.collectAsState()
     val showMessageTooltip by mainViewModel.showMessageTooltip.collectAsState()
     val isBottomBarVisible = navigator.shouldShowBottomBar()
+    val startTab = rememberSaveable { deepLink?.mainTab ?: TabType.HOME }
+    var requestedStoreTab by remember { mutableStateOf<StoreManagementTab?>(null) }
+
+    LaunchedEffect(deepLink) {
+        val link = deepLink ?: return@LaunchedEffect
+        navigator.navController.navigateTab(link.mainTab)
+        navigator.navController.popBackStack(route = link.mainTab.route, inclusive = false)
+        when (link) {
+            ManagerDeepLink.StorePreferences -> navigator.navController.navigateStorePreference()
+            is ManagerDeepLink.StoreManagement -> requestedStoreTab = link.tab
+            ManagerDeepLink.Home, ManagerDeepLink.My -> Unit
+        }
+        onDeepLinkHandled()
+    }
 
     Scaffold(
         containerColor = White,
@@ -91,7 +143,13 @@ fun MainScreenView(screenType: String? = "") {
         }
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            NavigationGraph(navigator = navigator, it.calculateBottomPadding(), screenType)
+            NavigationGraph(
+                navigator = navigator,
+                calculateBottomPadding = it.calculateBottomPadding(),
+                startTab = startTab,
+                requestedStoreTab = { requestedStoreTab },
+                onRequestedStoreTabHandled = { requestedStoreTab = null },
+            )
             if (showMessageTooltip && isBottomBarVisible) {
                 MessageTabTooltip(
                     enableSalesAIRecommendation = enableSalesAIRecommendation,
@@ -102,11 +160,9 @@ fun MainScreenView(screenType: String? = "") {
         }
     }
 
-    // 503 에러 시 점검 다이얼로그 표시
     if (showMaintenanceDialog) {
         MaintenanceDialog(
             onDismiss = {
-                // 재시도: 앱 재시작을 위해 LoginActivity로 이동
                 MaintenanceStateManager.reset()
                 context.startActivity(Intent(context, LoginActivity::class.java).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -155,7 +211,13 @@ private val NAVIGATION_BAR_ITEM_SPACING = 8.dp
 private val MESSAGE_TAB_TOOLTIP_OVERLAP = 4.dp
 
 @Composable
-fun NavigationGraph(navigator: MainNavigator, calculateBottomPadding: Dp, screenType: String? = null) {
+fun NavigationGraph(
+    navigator: MainNavigator,
+    calculateBottomPadding: Dp,
+    startTab: TabType,
+    requestedStoreTab: () -> StoreManagementTab?,
+    onRequestedStoreTabHandled: () -> Unit,
+) {
     val context = LocalContext.current
     val navOptions: NavOptions by lazy {
         navOptions {}
@@ -163,10 +225,7 @@ fun NavigationGraph(navigator: MainNavigator, calculateBottomPadding: Dp, screen
     NavHost(
         modifier = Modifier.padding(bottom = calculateBottomPadding),
         navController = navigator.navController,
-        startDestination = when (screenType) {
-            REVIEW_LIST -> TabRoute.StoreManagement::class
-            else -> navigator.startDestination
-        },
+        startDestination = startTab.route::class,
         enterTransition = { EnterTransition.None },
         exitTransition = { ExitTransition.None },
     ) {
@@ -180,11 +239,10 @@ fun NavigationGraph(navigator: MainNavigator, calculateBottomPadding: Dp, screen
                     reviewId = reviewId
                 )
             },
-            screenType = screenType
+            requestedTab = requestedStoreTab,
+            onRequestedTabHandled = onRequestedStoreTabHandled,
         )
-        aiNavGraph(
-
-        )
+        aiNavGraph()
         settingNavGraph(
             onMoveLoginPage = {
                 context.startActivity(Intent(context, LoginActivity::class.java))
@@ -198,5 +256,4 @@ fun NavigationGraph(navigator: MainNavigator, calculateBottomPadding: Dp, screen
             }
         )
     }
-
 }

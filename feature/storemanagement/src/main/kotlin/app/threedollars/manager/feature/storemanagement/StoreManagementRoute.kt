@@ -7,8 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.paging.compose.collectAsLazyPagingItems
-import app.threedollars.common.REVIEW_LIST
+import app.threedollars.common.StoreManagementTab
 import app.threedollars.common.ext.toast
 import app.threedollars.common.ui.DoubleBackExitHandler
 
@@ -18,26 +17,24 @@ fun StoreManagementRoute(
     onAllReviewNavigate: (String?) -> Unit,
     onUploadPostNavigate: () -> Unit,
     onRegisterCouponNavigate: () -> Unit,
-    screenType: String?
+    requestedTab: StoreManagementTab?,
+    onRequestedTabHandled: () -> Unit,
 ) {
     val viewModel: StoreManagementViewModel = hiltViewModel()
 
     val uiState by viewModel.stateFlow.collectAsStateWithLifecycle()
-
-    val feedbackSpecific = viewModel.feedbackSpecific.collectAsLazyPagingItems()
 
     val currentScreenType = uiState.screenType
 
     LaunchedEffect(Unit) {
         viewModel.loadCouponGuide()
         viewModel.loadMessageGuide()
-        screenType?.let {
-            val defaultScreenType = when(screenType){
-                REVIEW_LIST -> ScreenType.REVIEW_INFO
-                else -> ScreenType.STORE_INFO
-            }
-            viewModel.updateScreenType(defaultScreenType)
-        }
+    }
+
+    LaunchedEffect(requestedTab) {
+        if (requestedTab == null) return@LaunchedEffect
+        viewModel.openTab(requestedTab)
+        onRequestedTabHandled()
     }
 
     val context = LocalContext.current
@@ -50,8 +47,6 @@ fun StoreManagementRoute(
 
         when (currentScreenType) {
             ScreenType.REVIEW_INFO -> {
-                viewModel.getFeedbackType()
-                viewModel.getFeedbackFull()
                 viewModel.getStoreReviews()
             }
 
@@ -61,10 +56,6 @@ fun StoreManagementRoute(
 
             ScreenType.ACCOUNT -> {
                 viewModel.getBankEnum()
-            }
-
-            ScreenType.FEEDBACK -> {
-                viewModel.getFeedbackSpecific()
             }
 
             else -> {}
@@ -85,7 +76,6 @@ fun StoreManagementRoute(
                 ScreenType.BOSS_COMMENT,
                 ScreenType.ACCOUNT,
                     -> viewModel.updateScreenType(ScreenType.STORE_INFO)
-                ScreenType.FEEDBACK -> viewModel.updateScreenType(ScreenType.REVIEW_INFO)
                 else -> {}
             }
         }
@@ -99,11 +89,7 @@ fun StoreManagementRoute(
         bankTypes = uiState.bankTypes,
         errorMessage = uiState.errorMessage,
         scheduleDays = uiState.scheduleDays,
-        appearanceDays = uiState.appearanceDays,
         reviews = uiState.reviews,
-        feedbackFulls = uiState.feedbackFulls,
-        feedbackTypes = uiState.feedbackTypes,
-        feedbackSpecific = feedbackSpecific,
         showCouponNewBadge = uiState.showCouponNewBadge,
         showCouponTooltip = uiState.showCouponTooltip,
         showMessageTooltip = uiState.showMessageTooltip,
@@ -119,7 +105,7 @@ fun StoreManagementRoute(
         onStartTimeUpdate = viewModel::updateDaysStartTime,
         onEndTimeUpdate = viewModel::updateDaysEndTime,
         onLocationDescriptionUpdate = viewModel::updateDaysLocationDescription,
-        onScheduleDayUpdate = viewModel::updateScheduleDay,
+        onScheduleDayToggle = viewModel::toggleScheduleDay,
         onAllReviewNavigate = onAllReviewNavigate,
         onUploadPostNavigate = onUploadPostNavigate,
         onRegisterCouponNavigate = onRegisterCouponNavigate,

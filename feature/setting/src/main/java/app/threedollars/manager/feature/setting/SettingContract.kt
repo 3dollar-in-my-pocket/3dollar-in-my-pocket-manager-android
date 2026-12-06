@@ -4,9 +4,6 @@ import app.threedollars.common.toDisplayErrorMessage
 import app.threedollars.domain.dto.BossAccountInfoDto
 import app.threedollars.domain.dto.FaqDto
 
-/**
- * UI State that represents SettingScreen
- **/
 data class SettingState(
     val bossAccountInfo: BossAccountInfoDto = BossAccountInfoDto(),
     val faqList: List<FaqDto> = listOf(),

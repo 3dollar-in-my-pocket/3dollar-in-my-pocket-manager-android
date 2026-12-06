@@ -1,6 +1,7 @@
 package app.threedollars.network
 
 import app.threedollars.data.BaseResponse
+import app.threedollars.data.model.Address
 import app.threedollars.data.request.BossAccountInfoRequest
 import app.threedollars.data.request.BossAccountSettingsRequest
 import app.threedollars.data.request.BossDeviceRequest
@@ -16,7 +17,6 @@ import app.threedollars.data.request.SignUpRequest
 import app.threedollars.data.request.StoreMessageCreateRequest
 import app.threedollars.data.request.StorePostRequest
 import app.threedollars.data.request.StorePreferenceRequest
-import app.threedollars.data.response.StorePreferenceResponse
 import app.threedollars.data.response.AppStatusResponse
 import app.threedollars.data.response.BossAccountInfoResponse
 import app.threedollars.data.response.BossEnumsResponse
@@ -28,9 +28,6 @@ import app.threedollars.data.response.CouponListResponse
 import app.threedollars.data.response.CouponResponse
 import app.threedollars.data.response.FaqCategoriesResponse
 import app.threedollars.data.response.FaqResponse
-import app.threedollars.data.response.FeedbackFullResponse
-import app.threedollars.data.response.FeedbackSpecificResponse
-import app.threedollars.data.response.FeedbackTypesResponse
 import app.threedollars.data.response.ImageUploadResponse
 import app.threedollars.data.response.LoginResponse
 import app.threedollars.data.response.NonceResponse
@@ -38,10 +35,11 @@ import app.threedollars.data.response.StickersReplaceRequest
 import app.threedollars.data.response.StoreCategoriesResponse
 import app.threedollars.data.response.StoreMessageCreateResponse
 import app.threedollars.data.response.StoreMessageListResponse
-import app.threedollars.data.response.StoreRecommendationResponse
 import app.threedollars.data.response.StorePostCreateResponse
 import app.threedollars.data.response.StorePostListResponse
 import app.threedollars.data.response.StorePostResponse
+import app.threedollars.data.response.StorePreferenceResponse
+import app.threedollars.data.response.StoreRecommendationResponse
 import app.threedollars.data.response.StoreReviewResponse
 import app.threedollars.data.response.StoreReviewResponse.StoreReview
 import okhttp3.MultipartBody
@@ -60,11 +58,9 @@ import retrofit2.http.Query
 
 internal interface NetworkService {
 
-    // app-controller
     @GET("v1/app/status")
     suspend fun getAppStatus(): Response<BaseResponse<AppStatusResponse>>
 
-    // auth-controller
     @POST("v1/auth/login")
     suspend fun login(@Body loginRequest: LoginRequest): Response<BaseResponse<LoginResponse>>
 
@@ -80,7 +76,6 @@ internal interface NetworkService {
     @DELETE("v1/auth/signout")
     suspend fun signOut(): Response<BaseResponse<String>>
 
-    // boss-account-controller
     @GET("v1/boss/account/me")
     suspend fun getBossAccount(): Response<BaseResponse<BossAccountInfoResponse>>
 
@@ -90,17 +85,9 @@ internal interface NetworkService {
     @PATCH("v1/my/account-settings")
     suspend fun patchAccountSettings(@Body bossAccountSettingsRequest: BossAccountSettingsRequest): Response<BaseResponse<String>>
 
-    // boss-device-controller
-    @PUT("v1/device")
+    @PUT("v2/device")
     suspend fun putBossDevice(@Body bossDeviceRequest: BossDeviceRequest): Response<BaseResponse<String>>
 
-    @DELETE("v1/device")
-    suspend fun deleteBossDevice(): Response<BaseResponse<String>>
-
-    @PUT("v1/device/token")
-    suspend fun putBossDeviceToken(@Body bossDeviceRequest: BossDeviceRequest): Response<BaseResponse<String>>
-
-    // boss-store-controller
     @PUT("v1/boss/store/{bossStoreId}")
     suspend fun putBossStore(
         @Path("bossStoreId") bossStoreId: String,
@@ -113,7 +100,6 @@ internal interface NetworkService {
         @Body bossStoreRequest: BossStoreRequest,
     ): Response<BaseResponse<String>>
 
-    // boss-store-open-controller
     @DELETE("v1/boss/store/{bossStoreId}/close")
     suspend fun deleteBossStoreOpen(@Path("bossStoreId") bossStoreId: String): Response<BaseResponse<String>>
 
@@ -124,7 +110,6 @@ internal interface NetworkService {
         @Query("mapLongitude") mapLongitude: Double,
     ): Response<BaseResponse<String>>
 
-    // boss-store-retrieve-controller
     @GET("v1/boss/store/{bossStoreId}")
     suspend fun getBossStoreRetrieveSpecific(
         @Path("bossStoreId") bossStoreId: String,
@@ -143,6 +128,8 @@ internal interface NetworkService {
         @Query("mapLongitude") mapLongitude: Double,
         @Query("orderType") orderType: String = "DISTANCE_ASC",
         @Query("size") size: Int = 30,
+        @Header("X-Device-Latitude") deviceLatitude: Double? = null,
+        @Header("X-Device-Longitude") deviceLongitude: Double? = null,
     ): Response<BaseResponse<List<BossStoreRetrieveAroundResponse>>>
 
     @GET("v1/store/{storeId}/recommendation")
@@ -151,36 +138,15 @@ internal interface NetworkService {
         @Query("date") date: String
     ): Response<BaseResponse<StoreRecommendationResponse>>
 
-    // enum-mapper-controller
     @GET("v1/enums")
     suspend fun getBossEnums(): Response<BaseResponse<BossEnumsResponse>>
 
-    // faq-controller
     @GET("v1/faq/categories")
     suspend fun getFaqCategories(): Response<BaseResponse<List<FaqCategoriesResponse>>>
 
     @GET("v1/faqs")
     suspend fun getFaqs(@Query("category") category: String = ""): Response<BaseResponse<List<FaqResponse>>>
 
-    // feedback-controller
-    @GET("v1/feedback/{targetType}/target/{targetId}/full")
-    suspend fun getFeedbackFull(
-        @Path("targetType") targetType: String,
-        @Path("targetId") targetId: String,
-    ): Response<BaseResponse<List<FeedbackFullResponse>>>
-
-    @GET("v1/feedback/{targetType}/target/{targetId}/specific")
-    suspend fun getFeedbackSpecific(
-        @Path("targetType") targetType: String,
-        @Path("targetId") targetId: String,
-        @Query("startDate") startDAte: String,
-        @Query("endDate") endDate: String,
-    ): Response<BaseResponse<FeedbackSpecificResponse>>
-
-    @GET("v1/feedback/{targetType}/types")
-    suspend fun getFeedbackTypes(@Path("targetType") targetType: String): Response<BaseResponse<List<FeedbackTypesResponse>>>
-
-    // image-upload-controller
     @Multipart
     @POST("v1/upload/{fileType}")
     suspend fun postImageUpload(
@@ -195,9 +161,8 @@ internal interface NetworkService {
         @Part files: List<MultipartBody.Part>,
     ): Response<BaseResponse<List<ImageUploadResponse>>>
 
-    // platform-store-category-controller
-    @GET("v1/store/{storeType}/categories")
-    suspend fun getStoreCategories(@Path("storeType") storeType: String): Response<BaseResponse<List<StoreCategoriesResponse>>>
+    @GET("v2/store-categories")
+    suspend fun getStoreCategories(): Response<BaseResponse<List<StoreCategoriesResponse>>>
 
     @GET("v1/store/{storeId}/reviews")
     suspend fun getStoreReviews(
@@ -272,7 +237,6 @@ internal interface NetworkService {
         @Path("storeId") storeId: String,
     ): Response<BaseResponse<CommentPresetResponse>>
 
-    // store-post-controller
     @GET("v1/store/{storeId}/news-posts")
     suspend fun getStorePosts(
         @Path("storeId") storeId: String,
@@ -293,13 +257,25 @@ internal interface NetworkService {
         @Body storePostRequest: StorePostRequest,
     ): Response<BaseResponse<StorePostResponse>>
 
+    @PUT("v1/store/{storeId}/news-post/{postId}/stickers")
+    suspend fun putStorePostStickers(
+        @Path("storeId") storeId: String,
+        @Path("postId") postId: String,
+        @Body stickersReplaceRequest: StickersReplaceRequest,
+    ): Response<BaseResponse<String>>
+
     @DELETE("v1/store/{storeId}/news-post/{postId}")
     suspend fun deleteStorePost(
         @Path("storeId") storeId: String,
         @Path("postId") postId: String,
     ): Response<BaseResponse<String>>
 
-    // store-preference-controller
+    @GET("v1/addresses/by-location")
+    suspend fun getAddressByLocation(
+        @Query("latitude") latitude: Double,
+        @Query("longitude") longitude: Double,
+    ): Response<BaseResponse<Address>>
+
     @GET("v1/store/{storeId}/preference")
     suspend fun getStorePreference(
         @Path("storeId") storeId: String,
@@ -311,7 +287,6 @@ internal interface NetworkService {
         @Body storePreferenceRequest: StorePreferenceRequest,
     ): Response<BaseResponse<String>>
 
-    // coupon-controller
     @GET("v1/store/{storeId}/coupons")
     suspend fun getCoupons(
         @Path("storeId") storeId: String,
@@ -333,7 +308,6 @@ internal interface NetworkService {
         @Path("couponId") couponId: String,
     ): Response<BaseResponse<String>>
 
-    // store-message-controller
     @GET("v1/store/{storeId}/messages")
     suspend fun getStoreMessages(
         @Path("storeId") storeId: String,

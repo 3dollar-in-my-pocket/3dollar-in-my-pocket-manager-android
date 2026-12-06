@@ -48,7 +48,7 @@ class SignViewModel @Inject constructor(
 
     private fun getCategory() {
         viewModelScope.launch(exceptionHandler) {
-            platformStoreCategoryUseCase.getStoreCategories("BOSS_STORE").collect {
+            platformStoreCategoryUseCase.getStoreCategories().collect {
                 if (it.code.toString() == "200") {
                     it.data?.let { categoriesDtoList ->
                         val categoriesVo = categoriesDtoList.map { storeCategoriesDto ->

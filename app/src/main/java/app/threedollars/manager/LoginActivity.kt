@@ -1,5 +1,8 @@
 package app.threedollars.manager
 
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
@@ -16,7 +19,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import app.threedollars.common.MaintenanceStateManager
+import app.threedollars.common.ext.toast
 import app.threedollars.common.ui.MaintenanceDialog
+import app.threedollars.manager.sign.KakaoLoginResult
 import app.threedollars.manager.sign.LoginNavItem
 import app.threedollars.manager.util.findActivity
 import kotlin.system.exitProcess
@@ -25,9 +30,6 @@ import app.threedollars.manager.sign.ui.SignScreen
 import app.threedollars.manager.sign.ui.SplashScreen
 import app.threedollars.manager.sign.ui.WaitingScreen
 import app.threedollars.manager.sign.viewmodel.LoginViewModel
-import com.kakao.sdk.auth.model.OAuthToken
-import com.kakao.sdk.common.model.ClientError
-import com.kakao.sdk.common.model.ClientErrorCause
 import com.kakao.sdk.user.UserApiClient
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -46,33 +48,47 @@ class LoginActivity : ComponentActivity() {
     }
 
     private fun loginKakao() {
-        val callback: (OAuthToken?, Throwable?) -> Unit = { token, error ->
-            if (error != null) {
-                Log.e("kakao", "카카오계정으로 로그인 실패", error)
-            } else if (token != null) {
-                loginViewModel.login(token.accessToken)
-                Log.i("TAG", "카카오계정으로 로그인 성공 ${token.accessToken}")
-            }
+        if (!isNetworkConnected()) {
+            toast(R.string.kakao_login_failed)
+            return
         }
-
         if (UserApiClient.instance.isKakaoTalkLoginAvailable(this)) {
             UserApiClient.instance.loginWithKakaoTalk(this) { token, error ->
-                if (error != null) {
-                    Log.e("kakao", "카카오톡으로 로그인 실패", error)
-                    if (error is ClientError && error.reason == ClientErrorCause.Cancelled) {
-                        return@loginWithKakaoTalk
+                when (val result = KakaoLoginResult.of(token?.accessToken, error)) {
+                    is KakaoLoginResult.Success -> loginViewModel.login(result.accessToken)
+                    KakaoLoginResult.Cancelled -> Unit
+                    KakaoLoginResult.Failure -> {
+                        Log.e(KAKAO_LOG_TAG, "카카오톡으로 로그인 실패", error)
+                        loginWithKakaoAccount()
                     }
-                    UserApiClient.instance.loginWithKakaoAccount(this, callback = callback)
-                } else if (token != null) {
-                    loginViewModel.login(token.accessToken)
-                    Log.i("TAG", "카카오톡으로 로그인 성공 ${token.accessToken}")
                 }
             }
         } else {
-            UserApiClient.instance.loginWithKakaoAccount(this, callback = callback)
+            loginWithKakaoAccount()
         }
     }
+
+    private fun loginWithKakaoAccount() {
+        UserApiClient.instance.loginWithKakaoAccount(this) { token, error ->
+            when (val result = KakaoLoginResult.of(token?.accessToken, error)) {
+                is KakaoLoginResult.Success -> loginViewModel.login(result.accessToken)
+                KakaoLoginResult.Cancelled -> Unit
+                KakaoLoginResult.Failure -> {
+                    Log.e(KAKAO_LOG_TAG, "카카오계정으로 로그인 실패", error)
+                    toast(R.string.kakao_login_failed)
+                }
+            }
+        }
+    }
+
+    private fun isNetworkConnected(): Boolean {
+        val connectivityManager = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val capabilities = connectivityManager.getNetworkCapabilities(connectivityManager.activeNetwork)
+        return capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+    }
 }
+
+private const val KAKAO_LOG_TAG = "kakao"
 
 @Composable
 fun LoginNavigationGraph(viewModel: LoginViewModel, loginKakao: () -> Unit) {
@@ -98,11 +114,9 @@ fun LoginNavigationGraph(viewModel: LoginViewModel, loginKakao: () -> Unit) {
         }
     }
 
-    // 503 에러 시 점검 다이얼로그 표시
     if (showMaintenanceDialog) {
         MaintenanceDialog(
             onDismiss = {
-                // 재시도: 앱 종료 후 재시작 유도
                 MaintenanceStateManager.reset()
                 context.findActivity().finish()
                 exitProcess(0)

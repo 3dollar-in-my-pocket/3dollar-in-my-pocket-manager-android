@@ -29,6 +29,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 scripts/check-module-deps.sh     # 모듈 의존 방향 검사 (CI 기준, lint.yml)
 scripts/check-compose-only.sh    # XML 레이아웃·ViewBinding 금지 검사 (CI 기준, lint.yml)
+./gradlew detekt ktlintCheck     # 아키텍처 규칙(R4~R9)·주석 금지(R11)·코드 스멜·포맷 (CI 기준, lint.yml). 포맷 자동 수정: ktlintFormat
 scripts/test-summary.sh          # 테스트 결과를 PR 코멘트 형식으로 요약
 ```
 
@@ -108,7 +109,11 @@ UI (Compose) → ViewModel → UseCase → Repository → DataSource → API/Dat
 - 개발 빌드 배포: `firebase-distribution.yml` (`docs/process/dev-build-distribution.md`)
 - Play 업로드: `play-release.yml` (`docs/process/play-release.md`)
 - 기본 응답 언어는 한국어. 버전 변경·의존성 추가·`build-logic` 변경은 사용자 승인 없이 하지 않는다.
-- **신규 UI는 Jetpack Compose로만 작성한다.** XML 레이아웃·Fragment·ViewBinding을 새로 만들지 않는다(`scripts/check-compose-only.sh`). 세부 규칙은 `AGENTS.md` "UI".
+- **신규 UI는 Jetpack Compose로만 작성한다.** CI가 강제한다(XML·ViewBinding: `scripts/check-compose-only.sh`, View·Fragment·Activity: detekt). 세부 규칙은 `AGENTS.md` "UI".
+
+## Coding Style
+
+- 주석 금지는 detekt `NoComment`(R11)가 CI에서 막는다. 걸리면 주석 대신 이름·함수 분리·타입으로 코드가 스스로 설명되게 고친다.
 
 ## Module Dependencies
 
