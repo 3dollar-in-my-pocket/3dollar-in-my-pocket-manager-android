@@ -32,9 +32,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -82,29 +83,30 @@ internal fun ProfileEditScreen(
     }
     val originalContactNumber = bossStoreRetrieve.contactNumbers.firstOrNull()?.number.toStringDefault()
     val isContactNumberChanged = contactNumberValue.text != originalContactNumber
-    val isContactNumberValid = contactNumberValue.text.isEmpty() || PhoneNumberUtils.isValidPhoneNumber(contactNumberValue.text)
+    val isContactNumberValid = isContactNumberSavable(current = contactNumberValue.text, original = originalContactNumber)
     val contactNumberToSave = when {
         !isContactNumberChanged -> originalContactNumber
-        PhoneNumberUtils.isValidPhoneNumber(contactNumberValue.text) -> PhoneNumberUtils.toApiFormat(contactNumberValue.text)
+        PhoneNumberUtils.isCompletePhoneNumber(contactNumberValue.text) -> PhoneNumberUtils.toApiFormat(contactNumberValue.text)
         else -> ""
     }
 
     val originalForm = ProfileEditForm(
         name = bossStoreRetrieve.name,
-        snsUrl = bossStoreRetrieve.snsUrl,
+        snsUrl = normalizeSnsUrl(bossStoreRetrieve.snsUrl),
         categoryIds = bossStoreRetrieve.categories.map { it.categoryId },
         contactNumber = originalContactNumber,
         photos = RepresentativePhotoState.from(bossStoreRetrieve.representativeImageUrls),
     )
     val patch = ProfileEditForm(
         name = name,
-        snsUrl = sns,
+        snsUrl = normalizeSnsUrl(sns),
         categoryIds = selectedStoreCategories,
         contactNumber = contactNumberToSave,
         photos = photoState,
     ).toPatch(original = originalForm)
 
-    val isEnable = (patch.hasChanges || isContactNumberChanged) && isContactNumberValid && photoState.count > 0 && !isSaving
+    val isSnsUrlValid = isSnsUrlSavable(current = sns, original = bossStoreRetrieve.snsUrl.toStringDefault())
+    val isEnable = (patch.hasChanges || isContactNumberChanged) && isContactNumberValid && isSnsUrlValid && photoState.count > 0 && !isSaving
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -134,6 +136,7 @@ internal fun ProfileEditScreen(
                 onChangeName = { name = it },
                 onPhotosAdd = { photoState = photoState.add(it) },
                 onPhotoDelete = { photoState = photoState.remove(it) },
+                onPhotoMove = { from, to -> photoState = photoState.move(from, to) },
                 onChangeSNS = { sns = it },
                 onChangeContactNumber = { contactNumberValue = it },
                 onStoreCategorySelected = onStoreCategorySelected
@@ -220,7 +223,6 @@ fun ProfileEditBottom(
     )
 }
 
-
 @Composable
 internal fun ProfileEditContents(
     modifier: Modifier = Modifier,
@@ -232,6 +234,7 @@ internal fun ProfileEditContents(
     onChangeName: (String) -> Unit,
     onPhotosAdd: (List<String>) -> Unit,
     onPhotoDelete: (Int) -> Unit,
+    onPhotoMove: (Int, Int) -> Unit,
     onChangeSNS: (String) -> Unit,
     onChangeContactNumber: (TextFieldValue) -> Unit,
     onStoreCategorySelected: (Int) -> Unit,
@@ -260,7 +263,8 @@ internal fun ProfileEditContents(
         RepresentativePhotoSection(
             state = photoState,
             onPhotosAdd = onPhotosAdd,
-            onPhotoDelete = onPhotoDelete
+            onPhotoDelete = onPhotoDelete,
+            onPhotoMove = onPhotoMove,
         )
         ProFileTitleTextContent(
             titleText = "SNS",
@@ -270,7 +274,8 @@ internal fun ProfileEditContents(
         DefaultTextFieldContent(
             default = sns,
             hint = "SNS를 입력해 주세요.",
-            maxLength = 50,
+            maxLength = SNS_URL_MAX_LENGTH,
+            keyboardType = KeyboardType.Uri,
             onChangeText = onChangeSNS
         )
         ProFileTitleTextContent(
@@ -345,7 +350,7 @@ fun PhoneNumberTextField(
     onPhoneNumberChange: (TextFieldValue) -> Unit,
 ) {
     val phoneNumber = phoneNumberValue.text
-    val isValid = phoneNumber.isEmpty() || PhoneNumberUtils.isValidPhoneNumber(phoneNumber)
+    val isValid = PhoneNumberUtils.isValidPhoneNumberInput(phoneNumber)
     val isComplete = PhoneNumberUtils.isCompletePhoneNumber(phoneNumber)
 
     Column(
@@ -354,7 +359,8 @@ fun PhoneNumberTextField(
         DefaultTextFieldContent(
             value = phoneNumberValue,
             hint = "고객들에게 알리고 싶은 연락처를 적어주세요!",
-            maxLength = 13,
+            maxLength = CONTACT_NUMBER_MAX_LENGTH,
+            keyboardType = KeyboardType.Phone,
             onValueChange = { newValue ->
                 if (PhoneNumberUtils.isValidPhoneNumberInput(newValue.text)) {
                     val formattedText = PhoneNumberUtils.formatPhoneNumber(newValue.text)
@@ -369,14 +375,14 @@ fun PhoneNumberTextField(
 
         if (phoneNumber.isNotEmpty() && !isValid) {
             Text(
-                text = "올바른 휴대폰번호 형식이 아닙니다",
+                text = stringResource(id = R.string.contact_number_invalid),
                 color = androidx.compose.ui.graphics.Color.Red,
                 fontSize = 12.sp,
                 modifier = Modifier.padding(top = 4.dp, start = 24.dp, end = 24.dp)
             )
         } else if (phoneNumber.isNotEmpty() && !isComplete) {
             Text(
-                text = "휴대폰번호를 완성해주세요",
+                text = stringResource(id = R.string.contact_number_incomplete),
                 color = Gray30,
                 fontSize = 12.sp,
                 modifier = Modifier.padding(top = 4.dp, start = 24.dp, end = 24.dp)
@@ -385,4 +391,4 @@ fun PhoneNumberTextField(
     }
 }
 
-
+private const val CONTACT_NUMBER_MAX_LENGTH = 14

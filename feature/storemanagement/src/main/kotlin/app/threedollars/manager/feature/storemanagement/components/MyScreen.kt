@@ -2,6 +2,7 @@ package app.threedollars.manager.feature.storemanagement.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,23 +14,24 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -38,7 +40,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.threedollars.common.ext.toIntDefault
@@ -46,7 +47,6 @@ import app.threedollars.common.ext.toStringDefault
 import app.threedollars.common.ui.Gray0
 import app.threedollars.common.ui.Gray100
 import app.threedollars.common.ui.Gray40
-import app.threedollars.common.ui.Gray50
 import app.threedollars.common.ui.Gray70
 import app.threedollars.common.ui.Gray95
 import app.threedollars.common.ui.Green
@@ -79,7 +79,7 @@ internal fun MyScreen(
             .fillMaxSize(1f)
             .verticalScroll(scrollState),
     ) {
-        val introduction = bossStoreRetrieve.introduction.ifEmpty { "손님들에게 감동을 드릴 한마디를 적어주세요!ex) 오전에 오시면 서비스가 있습니다!" }
+        val introduction = bossStoreRetrieve.introduction.ifEmpty { stringResource(R.string.my_store_introduction_placeholder) }
         DisplayProfileInfo(
             profile = ProfileModel(
                 images = bossStoreRetrieve.representativeImageUrls,
@@ -88,19 +88,19 @@ internal fun MyScreen(
                 snsLink = bossStoreRetrieve.snsUrl,
                 contactNumber = bossStoreRetrieve.contactNumbers.firstOrNull()?.number ?: "없음"
             ),
+            storeId = bossStoreRetrieve.bossStoreId,
             editClick = {
                 onScreenTypeUpdate(ScreenType.PROFILE_EDIT)
             }
         )
-        Spacer(modifier = Modifier.height(44.dp))
+        Spacer(modifier = Modifier.height(StoreInfoSpacing.overviewTop))
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp),
+                .padding(horizontal = StoreInfoSpacing.screenHorizontal),
         ) {
             TitleContents(
-                bottomPadding = 12.dp,
-                TitleModel(
+                title = TitleModel(
                     title = "사장님 한마디",
                     buttonName = "정보수정",
                     buttonClick = {
@@ -112,14 +112,12 @@ internal fun MyScreen(
                 text = introduction,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(White, shape = RoundedCornerShape(12.dp))
-                    .padding(16.dp),
-                fontSize = 14.sp,
-                color = if (bossStoreRetrieve.introduction.isEmpty()) Gray40 else Gray95,
+                    .background(White, shape = RoundedCornerShape(StoreInfoSpacing.cardCorner))
+                    .padding(StoreInfoSpacing.cardPadding),
+                style = if (bossStoreRetrieve.introduction.isEmpty()) StoreInfoTextStyles.placeholder else StoreInfoTextStyles.body,
             )
-            Spacer(modifier = Modifier.height(37.dp))
+            Spacer(modifier = Modifier.height(StoreInfoSpacing.sectionTop))
             TitleContents(
-                bottomPadding = 16.dp,
                 title = TitleModel(
                     title = "메뉴 정보",
                     buttonName = "메뉴 관리",
@@ -138,9 +136,8 @@ internal fun MyScreen(
                     )
                 },
             )
-            Spacer(modifier = Modifier.height(40.dp))
+            Spacer(modifier = Modifier.height(StoreInfoSpacing.sectionTop))
             TitleContents(
-                bottomPadding = 12.dp,
                 title = TitleModel(
                     title = "계좌정보",
                     buttonName = "정보 수정",
@@ -156,9 +153,8 @@ internal fun MyScreen(
             } else {
                 AccountEmptyContents()
             }
-            Spacer(modifier = Modifier.height(36.dp))
+            Spacer(modifier = Modifier.height(StoreInfoSpacing.sectionTop))
             TitleContents(
-                bottomPadding = 16.dp,
                 title = TitleModel(
                     title = "영업 일정",
                     buttonName = "일정 관리",
@@ -186,41 +182,28 @@ private fun AccountEmptyContents() {
         text = stringResource(R.string.account_empty_placeholder),
         modifier = Modifier
             .fillMaxWidth()
-            .background(White, shape = RoundedCornerShape(12.dp))
-            .padding(16.dp),
-        fontSize = 14.sp,
-        color = Gray40,
+            .background(White, shape = RoundedCornerShape(StoreInfoSpacing.cardCorner))
+            .padding(StoreInfoSpacing.cardPadding),
+        style = StoreInfoTextStyles.placeholder,
     )
 }
 
 @Composable
 private fun AccountContents(accountNumber: AccountNumbersVo) {
-    Row(
+    Text(
+        text = "${accountNumber.bankVo.description} ${accountNumber.accountNumber} | ${accountNumber.accountHolder}",
         modifier = Modifier
             .fillMaxWidth()
-            .background(White, shape = RoundedCornerShape(12.dp))
-            .padding(16.dp),
-    ) {
-        Text(
-            text = "${accountNumber.bankVo.description} ${accountNumber.accountNumber}",
-            modifier = Modifier
-                .wrapContentSize(),
-            fontSize = 14.sp,
-            color = Gray95,
-        )
-        Text(
-            text = " ${accountNumber.accountHolder}",
-            modifier = Modifier
-                .wrapContentSize(),
-            fontSize = 14.sp,
-            color = Gray95,
-        )
-    }
+            .background(White, shape = RoundedCornerShape(StoreInfoSpacing.cardCorner))
+            .padding(StoreInfoSpacing.cardPadding),
+        style = StoreInfoTextStyles.body,
+    )
 }
 
 @Composable
 private fun DisplayProfileInfo(
     profile: ProfileModel,
+    storeId: String,
     editClick: () -> Unit = {},
 ) {
     Box(modifier = Modifier.fillMaxWidth()) {
@@ -230,15 +213,17 @@ private fun DisplayProfileInfo(
                 .fillMaxWidth()
                 .height(240.dp),
         )
-        ProfileContents(profile, editClick)
+        ProfileContents(profile = profile, storeId = storeId, editClick = editClick)
     }
 }
 
 @Composable
 private fun ProfileContents(
     profile: ProfileModel,
+    storeId: String,
     editClick: () -> Unit,
 ) {
+    val context = LocalContext.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -256,14 +241,14 @@ private fun ProfileContents(
             style = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false)),
         )
         LazyRow(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = CATEGORY_ROW_VERTICAL_PADDING),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             items(profile.category) {
                 CategoryItem(it)
             }
         }
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(StoreInfoSpacing.categoryToContact - CATEGORY_ROW_VERTICAL_PADDING))
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -273,13 +258,13 @@ private fun ProfileContents(
             Row {
                 Text(
                     text = "SNS",
-                    modifier = Modifier.defaultMinSize(44.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold
+                    modifier = Modifier.defaultMinSize(44.dp),
+                    style = StoreInfoTextStyles.contactLabel,
                 )
                 Spacer(modifier = Modifier.width(41.dp))
                 Text(
                     text = profile.snsLink,
-                    color = Gray50,
-                    fontSize = 12.sp,
+                    style = StoreInfoTextStyles.contactValue,
                     textAlign = TextAlign.End,
                     maxLines = 1,
                     modifier = Modifier.fillMaxWidth()
@@ -289,13 +274,13 @@ private fun ProfileContents(
             Row {
                 Text(
                     text = "연락처",
-                    modifier = Modifier.defaultMinSize(44.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold
+                    modifier = Modifier.defaultMinSize(44.dp),
+                    style = StoreInfoTextStyles.contactLabel,
                 )
                 Spacer(modifier = Modifier.width(41.dp))
                 Text(
                     text = profile.contactNumber,
-                    color = Gray50,
-                    fontSize = 12.sp,
+                    style = StoreInfoTextStyles.contactValue,
                     textAlign = TextAlign.End,
                     maxLines = 1,
                     modifier = Modifier.fillMaxWidth()
@@ -305,14 +290,10 @@ private fun ProfileContents(
         Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = "대표 정보 수정",
-            style = TextStyle(
-                fontSize = 16.sp,
-                textAlign = TextAlign.Center,
-                color = Color.White
-            ),
+            style = StoreInfoTextStyles.primaryButton.copy(textAlign = TextAlign.Center),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp)
+                .height(StoreInfoSpacing.overviewButtonHeight)
                 .background(
                     color = colorResource(id = R.color.green500),
                     shape = RoundedCornerShape(8.dp)
@@ -320,8 +301,40 @@ private fun ProfileContents(
                 .wrapContentHeight(Alignment.CenterVertically)
                 .clickable { editClick() },
         )
+        if (storeId.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(StoreInfoSpacing.overviewButtonGap))
+            CustomerStoreViewButton(onClick = { openCustomerStoreView(context, storeId) })
+        }
     }
 }
+
+@Composable
+private fun CustomerStoreViewButton(onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(StoreInfoSpacing.overviewButtonHeight)
+            .background(color = White, shape = RoundedCornerShape(8.dp))
+            .border(width = 1.dp, color = Green, shape = RoundedCornerShape(8.dp))
+            .clickable(onClick = onClick),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.my_store_customer_view),
+            style = StoreInfoTextStyles.secondaryButton,
+        )
+        Spacer(modifier = Modifier.width(4.dp))
+        Icon(
+            painter = painterResource(id = R.drawable.ic_external_link),
+            contentDescription = null,
+            tint = Green,
+            modifier = Modifier.size(16.dp),
+        )
+    }
+}
+
+private val CATEGORY_ROW_VERTICAL_PADDING = 8.dp
 
 @Composable
 private fun CategoryItem(category: String) {
@@ -340,27 +353,23 @@ private fun CategoryItem(category: String) {
 
 @Composable
 private fun TitleContents(
-    bottomPadding: Dp = 16.dp,
     title: TitleModel,
 ) {
     Row(
         modifier = Modifier
-            .padding(bottom = bottomPadding)
+            .padding(bottom = StoreInfoSpacing.sectionTitleBottom)
             .fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(
             text = title.title,
-            color = Gray95,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold
+            style = StoreInfoTextStyles.sectionTitle,
         )
         Text(
             text = title.buttonName,
             modifier = Modifier.clickable { title.buttonClick() },
-            color = Green,
-            fontSize = 12.sp
+            style = StoreInfoTextStyles.sectionAction,
         )
     }
 }
@@ -387,23 +396,20 @@ internal fun MenuItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(White, shape = RoundedCornerShape(12.dp))
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .background(White, shape = RoundedCornerShape(StoreInfoSpacing.cardCorner))
+            .padding(StoreInfoSpacing.cardPadding),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column {
             Text(
                 text = menu.name.toStringDefault(),
-                fontSize = 14.sp,
-                color = Gray95,
-                fontWeight = FontWeight.Bold
+                style = StoreInfoTextStyles.menuName,
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(StoreInfoSpacing.menuTextGap))
             Text(
                 text = menuPriceLabel(count = menu.count, price = menu.price.toIntDefault()),
-                fontSize = 14.sp,
-                color = Gray95
+                style = StoreInfoTextStyles.menuPrice,
             )
         }
         AsyncImage(
@@ -452,7 +458,7 @@ fun MenuEmptyItem() {
 internal fun BusinessScheduleContents(
     businessSchedules: List<BusinessScheduleModel>,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(StoreInfoSpacing.cardGap)) {
         businessSchedules.forEach {
             BusinessScheduleItem(it)
         }
@@ -466,27 +472,25 @@ internal fun BusinessScheduleItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(White, shape = RoundedCornerShape(12.dp))
-            .padding(16.dp),
+            .background(White, shape = RoundedCornerShape(StoreInfoSpacing.cardCorner))
+            .padding(StoreInfoSpacing.cardPadding),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(
             text = businessSchedule.dayOfTWeek,
-            fontSize = 14.sp,
+            style = StoreInfoTextStyles.weekDay,
             color = if (businessSchedule.isWeekend) Red else Gray95
         )
         Column(horizontalAlignment = Alignment.End) {
             Text(
                 text = businessSchedule.openingHours,
-                fontSize = 16.sp,
+                style = StoreInfoTextStyles.openingHours,
                 color = if (businessSchedule.isOpen) Gray70 else Red,
-                fontWeight = FontWeight.Bold,
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = businessSchedule.locationDescription,
-                fontSize = 14.sp,
-                color = Gray70
+                style = StoreInfoTextStyles.appearanceLocation,
             )
         }
     }
