@@ -28,9 +28,6 @@ import app.threedollars.data.response.CouponListResponse
 import app.threedollars.data.response.CouponResponse
 import app.threedollars.data.response.FaqCategoriesResponse
 import app.threedollars.data.response.FaqResponse
-import app.threedollars.data.response.FeedbackFullResponse
-import app.threedollars.data.response.FeedbackSpecificResponse
-import app.threedollars.data.response.FeedbackTypesResponse
 import app.threedollars.data.response.ImageUploadResponse
 import app.threedollars.data.response.LoginResponse
 import app.threedollars.data.response.NonceResponse
@@ -155,23 +152,6 @@ internal interface NetworkService {
 
     @GET("v1/faqs")
     suspend fun getFaqs(@Query("category") category: String = ""): Response<BaseResponse<List<FaqResponse>>>
-
-    @GET("v1/feedback/{targetType}/target/{targetId}/full")
-    suspend fun getFeedbackFull(
-        @Path("targetType") targetType: String,
-        @Path("targetId") targetId: String,
-    ): Response<BaseResponse<List<FeedbackFullResponse>>>
-
-    @GET("v1/feedback/{targetType}/target/{targetId}/specific")
-    suspend fun getFeedbackSpecific(
-        @Path("targetType") targetType: String,
-        @Path("targetId") targetId: String,
-        @Query("startDate") startDAte: String,
-        @Query("endDate") endDate: String,
-    ): Response<BaseResponse<FeedbackSpecificResponse>>
-
-    @GET("v1/feedback/{targetType}/types")
-    suspend fun getFeedbackTypes(@Path("targetType") targetType: String): Response<BaseResponse<List<FeedbackTypesResponse>>>
 
     @Multipart
     @POST("v1/upload/{fileType}")

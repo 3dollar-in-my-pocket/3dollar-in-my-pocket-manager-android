@@ -29,8 +29,6 @@ import app.threedollars.data.response.CouponListResponse
 import app.threedollars.data.response.CouponResponse
 import app.threedollars.data.response.FaqCategoriesResponse
 import app.threedollars.data.response.FaqResponse
-import app.threedollars.data.response.FeedbackFullResponse
-import app.threedollars.data.response.FeedbackTypesResponse
 import app.threedollars.data.response.ImageUploadResponse
 import app.threedollars.data.response.LoginResponse
 import app.threedollars.data.response.NonceResponse
@@ -187,18 +185,6 @@ internal class RemoteDataSourceImpl @Inject constructor(private val networkServi
     override fun getFaqs(category: String): Flow<Resource<List<FaqResponse>>> = flow {
         emit(safeApiCall { networkService.getFaqs(category) })
     }
-
-    override fun getFeedbackFull(
-        targetType: String,
-        targetId: String,
-    ): Flow<Resource<List<FeedbackFullResponse>>> = flow {
-        emit(safeApiCall { networkService.getFeedbackFull(targetType, targetId) })
-    }
-
-    override fun getFeedbackTypes(targetType: String): Flow<Resource<List<FeedbackTypesResponse>>> =
-        flow {
-            emit(safeApiCall { networkService.getFeedbackTypes(targetType) })
-        }
 
     override fun postImageUpload(
         fileType: String,

@@ -11,8 +11,6 @@ import app.threedollars.domain.dto.BossStoreRetrieveDto
 import app.threedollars.domain.dto.CategoriesDto
 import app.threedollars.domain.dto.ContactNumbersDto
 import app.threedollars.domain.dto.EnumsDto
-import app.threedollars.domain.dto.FeedbackFullDto
-import app.threedollars.domain.dto.FeedbackTypesDto
 import app.threedollars.domain.dto.LocationDto
 import app.threedollars.domain.dto.MenusDto
 import app.threedollars.domain.dto.OpenStatusDto
@@ -44,7 +42,6 @@ internal fun BossStoreRetrieveDto?.dtoToVo() = BossStoreRetrieveVo(
     updatedAt = this?.updatedAt.toStringDefault(),
     accountNumbers = this?.accountNumbersDto?.map { it.dtoToVo() } ?: listOf(),
     contactNumbers = this?.contactNumbersDto?.map { it.dtoToVo() } ?: listOf(),
-    subscriberCount = this?.favoriteDto?.subscriberCount ?: 0,
     rating = this?.rating.toDoubleDefault(),
     reviewTotalCount = this?.reviewTotalCount.toIntDefault()
 )
@@ -144,18 +141,6 @@ internal fun BossEnumsDto.dtoToVo() = bankType.map { it.dtoToVo() }
 internal fun EnumsDto.dtoToVo() = BankTypeVo(
     key = key,
     description = description,
-)
-
-internal fun FeedbackFullDto.dtoToVo() = FeedbackFullVo(
-    count = count,
-    feedbackType = feedbackType,
-    ratio = ratio,
-)
-
-internal fun FeedbackTypesDto.dtoToVo() = FeedbackTypesVo(
-    description = description,
-    emoji = emoji,
-    feedbackType = feedbackType,
 )
 
 internal fun StoreReviewDto.StoreReview.dtoToVo() = ReviewVo(

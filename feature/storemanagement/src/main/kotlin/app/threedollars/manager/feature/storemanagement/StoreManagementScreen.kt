@@ -34,7 +34,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.paging.compose.LazyPagingItems
 import app.threedollars.common.analytics.AnalyticsLogger
 import app.threedollars.common.toDisplayErrorMessage
 import app.threedollars.common.ui.Gray0
@@ -44,7 +43,6 @@ import app.threedollars.common.ui.Red
 import app.threedollars.common.ui.Tooltip
 import app.threedollars.common.ui.TooltipTailDirection
 import app.threedollars.common.ui.White
-import app.threedollars.domain.dto.ContentsDto
 import app.threedollars.manager.feature.storemanagement.components.BossCommentScreen
 import app.threedollars.manager.feature.storemanagement.components.BusinessScheduleEditScreen
 import app.threedollars.manager.feature.storemanagement.components.MyScreen
@@ -56,14 +54,11 @@ import app.threedollars.manager.feature.storemanagement.components.menumanagemen
 import app.threedollars.manager.feature.storemanagement.components.message.MessageTab
 import app.threedollars.manager.feature.storemanagement.components.profile.ProfileEditScreen
 import app.threedollars.manager.feature.storemanagement.components.profile.ProfileSaveRequest
-import app.threedollars.manager.feature.storemanagement.components.review.FeedbackScreen
 import app.threedollars.manager.feature.storemanagement.components.review.ReviewContent
 import app.threedollars.manager.feature.storemanagement.components.storepost.StorePostTab
 import app.threedollars.manager.feature.storemanagement.model.BankTypeVo
 import app.threedollars.manager.feature.storemanagement.model.BossStorePatchModel
 import app.threedollars.manager.feature.storemanagement.model.BossStoreRetrieveVo
-import app.threedollars.manager.feature.storemanagement.model.FeedbackFullVo
-import app.threedollars.manager.feature.storemanagement.model.FeedbackTypesVo
 import app.threedollars.manager.feature.storemanagement.model.ReviewVo
 import app.threedollars.manager.feature.storemanagement.model.StoreCategoriesVo
 
@@ -78,9 +73,6 @@ internal fun StoreManagementScreen(
     errorMessage: String?,
     scheduleDays: List<ScheduleDay>,
     reviews: List<ReviewVo>,
-    feedbackFulls: List<FeedbackFullVo>,
-    feedbackTypes: List<FeedbackTypesVo>,
-    feedbackSpecific: LazyPagingItems<ContentsDto>,
     showCouponNewBadge: Boolean,
     showCouponTooltip: Boolean,
     showMessageTooltip: Boolean,
@@ -142,15 +134,10 @@ internal fun StoreManagementScreen(
                 ScreenType.REVIEW_INFO -> {
                     Spacer(modifier = Modifier.padding(top = 12.dp))
                     ReviewContent(
-                        subscriberCount = bossStoreRetrieve.subscriberCount,
                         rating = bossStoreRetrieve.rating,
                         reviewTotalCount = bossStoreRetrieve.reviewTotalCount,
                         storeName = bossStoreRetrieve.name,
                         reviews = reviews,
-                        feedbackFulls = feedbackFulls,
-                        feedbackTypes = feedbackTypes,
-                        onScreenTypeUpdate = onScreenTypeUpdate,
-                        onSendMessageClick = onMessageTabClick,
                         onAllReviewNavigate = onAllReviewNavigate,
                         onStickerClick = onStickerClick
                     )
@@ -171,15 +158,6 @@ internal fun StoreManagementScreen(
                     CouponTab(
                         storeId = bossStoreRetrieve.bossStoreId,
                         onRegisterNavigate = onRegisterCouponNavigate
-                    )
-                }
-
-                ScreenType.FEEDBACK -> {
-                    FeedbackScreen(
-                        feedbackFulls = feedbackFulls,
-                        feedbackTypes = feedbackTypes,
-                        feedbackSpecific = feedbackSpecific,
-                        onScreenTypeUpdate = onScreenTypeUpdate
                     )
                 }
 
