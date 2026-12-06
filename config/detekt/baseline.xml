@@ -52,6 +52,7 @@
     <ID>ReturnCount:ErrorMessage.kt$fun String?.toDisplayErrorMessage(): String?</ID>
     <ID>ReturnCount:MessageViewModel.kt$MessageViewModel$fun send()</ID>
     <ID>ReturnCount:StorePostViewModel.kt$StorePostViewModel$private suspend fun uploadLocalPhotos( photos: List&lt;UploadPhoto&gt;, localBodies: (UploadPhoto.Local) -&gt; RequestBody?, ): List&lt;String&gt;?</ID>
+    <ID>ReturnCount:SystemUtils.kt$internal fun Context.getCurrentLocationName(location: LatLng?): String</ID>
     <ID>SwallowedException:CoroutineUtils.kt$e: CancellationException</ID>
     <ID>SwallowedException:DataStoreManager.kt$DataStoreManager$e: Exception</ID>
     <ID>SwallowedException:NetworkModule.kt$NetworkModule$e: PackageManager.NameNotFoundException</ID>
