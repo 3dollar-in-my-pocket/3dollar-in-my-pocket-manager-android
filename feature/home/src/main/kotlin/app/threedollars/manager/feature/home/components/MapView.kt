@@ -1,6 +1,5 @@
 package app.threedollars.manager.feature.home.components
 
-
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.threedollars.common.ui.Pink_OP20
@@ -19,6 +18,8 @@ import com.naver.maps.map.compose.MarkerState
 import com.naver.maps.map.compose.NaverMap
 import com.naver.maps.map.overlay.OverlayImage
 
+private const val SELECTED_AROUND_MARKER_Z_INDEX = 1
+
 @OptIn(ExperimentalNaverMapApi::class)
 @Composable
 internal fun MapView(
@@ -26,34 +27,39 @@ internal fun MapView(
     cameraPositionState: CameraPositionState,
     openLocation: LatLng,
     currentLocation: LatLng,
-    isFoodTruckCheck: Boolean,
+    showOtherStores: Boolean,
     bossStoreArounds: List<BossStoreRetrieveAroundVo>,
+    selectedAroundStoreId: String?,
     openStatus: StoreStateType,
+    onAroundStoreClick: (String) -> Unit,
+    onMapClick: () -> Unit,
 ) {
     NaverMap(
         modifier = modifier,
         cameraPositionState = cameraPositionState,
         properties = MapProperties(locationTrackingMode = LocationTrackingMode.None),
         uiSettings = MapUiSettings(isZoomControlEnabled = false, isLocationButtonEnabled = false),
+        onMapClick = { _, _ -> onMapClick() },
     ) {
-        if(openStatus == StoreStateType.OPEN) {
-            Marker(
-                state = MarkerState(openLocation),
-                icon = OverlayImage.fromResource(R.drawable.ic_marker)
-            )
-            CircleOverlay(center = currentLocation, color = Pink_OP20, radius = 110.0)
-        }else{
-            Marker(
-                state = MarkerState(cameraPositionState.position.target),
-                icon = OverlayImage.fromResource(R.drawable.ic_marker)
-            )
-            CircleOverlay(center = currentLocation, color = Pink_OP20, radius = 110.0)
-        }
-        if (isFoodTruckCheck) {
-            bossStoreArounds.forEach {
+        val myMarkerLocation = if (openStatus == StoreStateType.OPEN) openLocation else cameraPositionState.position.target
+        Marker(
+            state = MarkerState(myMarkerLocation),
+            icon = OverlayImage.fromResource(R.drawable.ic_marker)
+        )
+        CircleOverlay(center = currentLocation, color = Pink_OP20, radius = 110.0)
+        if (showOtherStores) {
+            bossStoreArounds.forEach { store ->
+                val isSelected = store.bossStoreId == selectedAroundStoreId
                 Marker(
-                    state = MarkerState(LatLng(it.location.latitude, it.location.longitude)),
-                    icon = OverlayImage.fromResource(R.drawable.ic_marker_disable)
+                    state = MarkerState(LatLng(store.location.latitude, store.location.longitude)),
+                    icon = OverlayImage.fromResource(
+                        if (isSelected) R.drawable.ic_marker_around_selected else R.drawable.ic_marker_disable
+                    ),
+                    zIndex = if (isSelected) SELECTED_AROUND_MARKER_Z_INDEX else 0,
+                    onClick = {
+                        onAroundStoreClick(store.bossStoreId)
+                        true
+                    },
                 )
             }
         }

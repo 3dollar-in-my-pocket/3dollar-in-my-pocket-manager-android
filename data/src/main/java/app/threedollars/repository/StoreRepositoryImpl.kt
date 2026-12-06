@@ -12,8 +12,8 @@ import app.threedollars.data.request.BossStoreRequest
 import app.threedollars.data.request.accountNumbersRequestOf
 import app.threedollars.data.request.contactNumbersRequestOf
 import app.threedollars.data.request.deleteAccountNumbersRequest
-import app.threedollars.data.response.toDto
 import app.threedollars.data.request.withRepresentativeImages
+import app.threedollars.data.response.toDto
 import app.threedollars.domain.dto.AppearanceDaysRequestDto
 import app.threedollars.domain.dto.BossEnumsDto
 import app.threedollars.domain.dto.BossStoreRetrieveAroundDto
@@ -137,14 +137,12 @@ internal class StoreRepositoryImpl @Inject constructor(
         }
 
     override fun getBossStoreRetrieveAround(
-        categoryId: String,
-        distanceKm: Int,
         mapLatitude: Double,
         mapLongitude: Double,
-        orderType: String,
-        size: Int,
+        deviceLatitude: Double?,
+        deviceLongitude: Double?,
     ): Flow<Resource<List<BossStoreRetrieveAroundDto>>> {
-        return remoteDataSource.getBossStoreRetrieveAround(categoryId, distanceKm, mapLatitude, mapLongitude, orderType, size)
+        return remoteDataSource.getBossStoreRetrieveAround(mapLatitude, mapLongitude, deviceLatitude, deviceLongitude)
             .map {
                 if (it.data != null) {
                     Resource.Success(data = it.data!!.toDto(), code = it.code)
