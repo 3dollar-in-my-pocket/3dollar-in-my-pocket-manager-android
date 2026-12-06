@@ -1,7 +1,5 @@
 package app.threedollars.manager.feature.home
 
-import app.threedollars.common.Resource
-import app.threedollars.domain.dto.AddressDto
 import app.threedollars.domain.dto.StorePreferenceDto
 import app.threedollars.manager.feature.home.model.BossStoreRetrieveAroundVo
 import app.threedollars.manager.feature.home.model.BossStoreRetrieveVo
@@ -9,39 +7,47 @@ import com.naver.maps.geometry.LatLng
 import com.naver.maps.map.NaverMap.DEFAULT_CAMERA_POSITION
 
 internal data class HomeState(
-    val openLocation: LatLng = DEFAULT_CAMERA_POSITION.target,
+    val openLocation: LatLng? = null,
     val location: LatLng = DEFAULT_CAMERA_POSITION.target,
     val currentLocation: LatLng = DEFAULT_CAMERA_POSITION.target,
-    val address: HomeAddress = HomeAddress.None,
+    val address: String = "",
+    val isAddressUnknown: Boolean = false,
     val bossStoreRetrieveMe: BossStoreRetrieveVo = BossStoreRetrieveVo(),
     val bossStoreRetrieveArounds: List<BossStoreRetrieveAroundVo> = listOf(),
     val autoOpenClose: AutoOpenCloseState = AutoOpenCloseState(),
-)
+    val hasCurrentLocation: Boolean = false,
+    val showOtherStores: Boolean = false,
+    val selectedAroundStoreId: String? = null,
+) {
+    val isOpen: Boolean
+        get() = bossStoreRetrieveMe.openStatus.status == StoreStateType.OPEN
 
-internal sealed interface HomeAddress {
-    data object None : HomeAddress
-    data object LocationPermissionRequired : HomeAddress
-    data object Unknown : HomeAddress
-    data class Found(val fullAddress: String) : HomeAddress
+    val storeMarkerLocation: LatLng
+        get() = openLocation ?: currentLocation
 
-    fun whenLocationUnavailable(): HomeAddress = if (this == None) Unknown else this
+    val selectedAroundStore: BossStoreRetrieveAroundVo?
+        get() = if (showOtherStores) bossStoreRetrieveArounds.firstOrNull { it.bossStoreId == selectedAroundStoreId } else null
 
-    companion object {
-        fun from(result: Resource<AddressDto>): HomeAddress {
-            val fullAddress = result.data?.fullAddress?.trim().orEmpty()
-            return if (result is Resource.Success && fullAddress.isNotEmpty()) Found(fullAddress) else Unknown
-        }
-    }
+    fun toggleOtherStores() = copy(showOtherStores = !showOtherStores, selectedAroundStoreId = null)
+
+    fun selectAroundStore(bossStoreId: String) = copy(selectedAroundStoreId = bossStoreId)
+
+    fun clearAroundStoreSelection() = copy(selectedAroundStoreId = null)
 }
 
 internal data class AutoOpenCloseState(
     val autoOpenCloseControl: Boolean = false,
     val showAlert: Boolean = false,
+    val isPreferenceLoaded: Boolean = false,
 ) {
+    val showSettingGuide: Boolean
+        get() = isPreferenceLoaded && !autoOpenCloseControl
+
     val shutterAction: ShutterAction
         get() = if (autoOpenCloseControl) ShutterAction.SHOW_AUTO_OPEN_CLOSE_ALERT else ShutterAction.CLOSE_STORE
 
-    fun withPreference(preference: StorePreferenceDto) = copy(autoOpenCloseControl = preference.autoOpenCloseControl)
+    fun withPreference(preference: StorePreferenceDto) =
+        copy(autoOpenCloseControl = preference.autoOpenCloseControl, isPreferenceLoaded = true)
 
     fun onShutterClick() = when (shutterAction) {
         ShutterAction.SHOW_AUTO_OPEN_CLOSE_ALERT -> copy(showAlert = true)

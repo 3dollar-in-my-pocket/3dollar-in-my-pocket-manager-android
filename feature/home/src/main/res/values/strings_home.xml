@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_address_unknown">알 수 없는 위치</string>
+    <string name="home_show_other_stores">다른 가게 보기</string>
+    <string name="home_off_title">현재 위치에서 영업을 시작할까요?</string>
+    <string name="home_off_description">영업을 시작하면 가게 위치와 영업 상태가 손님들에게 표시돼요.</string>
+    <string name="home_off_start">오늘의 영업 시작하기</string>
+    <string name="home_auto_setting_guide_question">매번 영업 시작하기가 번거로우신가요?</string>
+    <string name="home_auto_setting_guide_action">영업 상태 자동 변경 설정하기</string>
+    <string name="home_around_store_open">영업 중</string>
+    <string name="home_around_store_preparing">준비 중</string>
+    <string name="home_on_title">오늘은</string>
+    <string name="home_on_description">동안 영업중이시네요! 오늘도 대박나세요!</string>
+    <string name="home_on_close">셔터 내리기</string>
+</resources>

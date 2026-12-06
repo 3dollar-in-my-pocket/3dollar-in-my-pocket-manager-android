@@ -3,6 +3,7 @@ package app.threedollars.source
 import app.threedollars.common.Resource
 import app.threedollars.common.toDisplayErrorMessage
 import app.threedollars.data.BaseResponse
+import app.threedollars.data.model.Address
 import app.threedollars.data.request.BossAccountInfoRequest
 import app.threedollars.data.request.BossAccountSettingsRequest
 import app.threedollars.data.request.BossDeviceRequest
@@ -16,9 +17,7 @@ import app.threedollars.data.request.ReviewCommentRequest
 import app.threedollars.data.request.SignUpRequest
 import app.threedollars.data.request.StoreMessageCreateRequest
 import app.threedollars.data.request.StorePostRequest
-import app.threedollars.data.model.Address
 import app.threedollars.data.request.StorePreferenceRequest
-import app.threedollars.data.response.StorePreferenceResponse
 import app.threedollars.data.response.AppStatusResponse
 import app.threedollars.data.response.BossAccountInfoResponse
 import app.threedollars.data.response.BossEnumsResponse
@@ -39,10 +38,11 @@ import app.threedollars.data.response.StickersReplaceRequest
 import app.threedollars.data.response.StoreCategoriesResponse
 import app.threedollars.data.response.StoreMessageCreateResponse
 import app.threedollars.data.response.StoreMessageListResponse
-import app.threedollars.data.response.StoreRecommendationResponse
 import app.threedollars.data.response.StorePostCreateResponse
 import app.threedollars.data.response.StorePostListResponse
 import app.threedollars.data.response.StorePostResponse
+import app.threedollars.data.response.StorePreferenceResponse
+import app.threedollars.data.response.StoreRecommendationResponse
 import app.threedollars.data.response.StoreReviewResponse
 import app.threedollars.network.NetworkService
 import kotlinx.coroutines.CancellationException
@@ -155,22 +155,18 @@ internal class RemoteDataSourceImpl @Inject constructor(private val networkServi
     }
 
     override fun getBossStoreRetrieveAround(
-        categoryId: String,
-        distanceKm: Int,
         mapLatitude: Double,
         mapLongitude: Double,
-        orderType: String,
-        size: Int,
+        deviceLatitude: Double?,
+        deviceLongitude: Double?,
     ): Flow<Resource<List<BossStoreRetrieveAroundResponse>>> = flow {
         emit(
             safeApiCall {
                 networkService.getBossStoreRetrieveAround(
-                    categoryId,
-                    distanceKm,
-                    mapLatitude,
-                    mapLongitude,
-                    orderType,
-                    size
+                    mapLatitude = mapLatitude,
+                    mapLongitude = mapLongitude,
+                    deviceLatitude = deviceLatitude,
+                    deviceLongitude = deviceLongitude,
                 )
             }
         )
@@ -389,6 +385,10 @@ internal class RemoteDataSourceImpl @Inject constructor(private val networkServi
 
     override suspend fun getAddressByLocation(latitude: Double, longitude: Double): Resource<Address> = safeApiCall {
         networkService.getAddressByLocation(latitude = latitude, longitude = longitude)
+    }
+
+    override suspend fun putStorePostStickers(storeId: String, postId: String, request: StickersReplaceRequest): Resource<String> = safeApiCall {
+        networkService.putStorePostStickers(storeId = storeId, postId = postId, stickersReplaceRequest = request)
     }
 
     override suspend fun getStorePreference(storeId: String): Resource<StorePreferenceResponse> = safeApiCall {

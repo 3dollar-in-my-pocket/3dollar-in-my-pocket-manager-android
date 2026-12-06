@@ -15,34 +15,26 @@ import java.util.Locale
 internal fun currentLocationState(
     context: Context,
     fusedLocationClient: FusedLocationProviderClient,
-    onCurrentLocation: (LatLng) -> Unit,
-    onLocationUnavailable: () -> Unit,
+    onCurrentLocation: (LatLng) -> Unit
 ) {
     val permissionCheck =
-        ActivityCompat.checkSelfPermission(
-            context,
-            Manifest.permission.ACCESS_FINE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED &&
-            ActivityCompat.checkSelfPermission(
-                context,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-            ) == PackageManager.PERMISSION_GRANTED
+        ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED &&
+            ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED
     if (permissionCheck) {
         fusedLocationClient.lastLocation.addOnSuccessListener { location ->
             if (location != null) {
                 if (location.latitude in -90.0..90.0 && location.longitude in -180.0..180.0) {
                     onCurrentLocation(LatLng(location.latitude, location.longitude))
                 } else {
-                    onLocationUnavailable()
                     Toast.makeText(context, "잘못된 위치 값입니다.", Toast.LENGTH_SHORT).show()
                 }
             } else {
-                onLocationUnavailable()
                 Toast.makeText(context, "위치정보가 없습니다.", Toast.LENGTH_SHORT).show()
             }
         }.addOnFailureListener { e ->
             Log.e("currentLocationState", e.message ?: "위치 가져오기 실패")
-            onLocationUnavailable()
             Toast.makeText(context, "위치를 가져오는데 실패했습니다.", Toast.LENGTH_SHORT).show()
         }
     } else {
@@ -57,14 +49,10 @@ internal fun currentLocation(
     var latLang: LatLng? = null
 
     val permissionCheck =
-        ActivityCompat.checkSelfPermission(
-            context,
-            Manifest.permission.ACCESS_FINE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED &&
-            ActivityCompat.checkSelfPermission(
-                context,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-            ) == PackageManager.PERMISSION_GRANTED
+        ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED &&
+            ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED
     if (permissionCheck) {
         fusedLocationClient.lastLocation.addOnSuccessListener { location ->
             if (location != null) {

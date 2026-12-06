@@ -42,4 +42,16 @@
 
     <string name="message_request_failed">요청에 실패했습니다. 잠시 후 다시 시도해주세요.</string>
     <string name="message_bookmark_send_message">메세지 보내기</string>
+
+    <string name="store_post_like">좋아요</string>
+    <string name="store_post_like_count">좋아요 %1$d</string>
+    <string name="menu_count_placeholder">갯수를 입력해 주세요 (선택)</string>
+    <string name="menu_count_unit">개</string>
+    <string name="menu_reorder_handle">순서 변경</string>
+    <string name="menu_incomplete_message">* 메뉴명과 가격을 입력해주세요.</string>
+    <string name="contact_number_invalid">올바른 연락처 형식이 아닙니다</string>
+    <string name="contact_number_incomplete">연락처를 완성해주세요</string>
+    <string name="my_store_introduction_placeholder">손님들에게 하고 싶은 말을 적어주세요!\nex) 오전에 오시면 서비스가 있습니다!</string>
+    <string name="my_store_customer_view">손님에게 보이는 내 가게</string>
+    <string name="my_store_customer_view_unavailable">링크를 열 수 있는 앱이 없어요</string>
 </resources>

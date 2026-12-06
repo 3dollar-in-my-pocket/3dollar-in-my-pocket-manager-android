@@ -156,9 +156,8 @@ fun SettingScreen(
             leftText = "개인정보 처리방침", rightImage = R.drawable.ic_right_arrow,
             modifier = Modifier.padding(top = 8.dp),
             onClick = {
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://pool-battery-996.notion.site/3-3d0a9c55ddd74086b63582c308ca285e"))
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL))
                 openWebPage.launch(intent)
-
             }
         )
         SettingCategoryContent(
@@ -189,3 +188,5 @@ fun SettingScreen(
         }
     }
 }
+
+internal const val PRIVACY_POLICY_URL = "https://massive-iguana-121.notion.site/3e97ad52990e807496f6d50d66b97c14"

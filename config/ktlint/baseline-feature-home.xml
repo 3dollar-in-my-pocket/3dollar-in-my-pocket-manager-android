@@ -6,27 +6,9 @@
     <file name="src/main/kotlin/app/threedollars/manager/feature/home/components/AutoOpenCloseAlertDialog.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
-    <file name="src/main/kotlin/app/threedollars/manager/feature/home/components/HomeBottomOn.kt">
-        <error line="89" column="1" source="standard:final-newline" />
-    </file>
-    <file name="src/main/kotlin/app/threedollars/manager/feature/home/components/MapView.kt">
-        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="39" column="11" source="standard:keyword-spacing" />
-        <error line="45" column="10" source="standard:curly-spacing" />
-        <error line="45" column="10" source="standard:then-spacing" />
-        <error line="45" column="14" source="standard:curly-spacing" />
-        <error line="45" column="14" source="standard:keyword-spacing" />
-        <error line="61" column="1" source="standard:final-newline" />
-    </file>
-    <file name="src/main/kotlin/app/threedollars/manager/feature/home/model/BossStoreRetrieveAroundVo.kt">
-        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
-    </file>
     <file name="src/main/kotlin/app/threedollars/manager/feature/home/model/LocationVo.kt">
         <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
         <error line="7" column="1" source="standard:final-newline" />
-    </file>
-    <file name="src/main/kotlin/app/threedollars/manager/feature/home/model/Mapper.kt">
-        <error line="34" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/kotlin/app/threedollars/manager/feature/home/model/OpenStatusVo.kt">
         <error line="5" column="1" source="standard:no-consecutive-blank-lines" />

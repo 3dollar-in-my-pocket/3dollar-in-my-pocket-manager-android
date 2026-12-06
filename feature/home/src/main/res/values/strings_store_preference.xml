@@ -2,10 +2,10 @@
 <resources>
     <string name="store_preference_title">영업 설정</string>
     <string name="store_preference_open_button_description">영업 설정</string>
-    <string name="store_preference_retain_location_title">영업 종료 시 위치 노출</string>
-    <string name="store_preference_retain_location_description">영업 종료 시에도 위치가 손님들에게 공개됩니다.</string>
+    <string name="store_preference_retain_location_title">영업 종료 후에도 위치 표시</string>
+    <string name="store_preference_retain_location_description">영업이 끝나도 마지막 영업 위치가 손님들에게 표시돼요.</string>
     <string name="store_preference_auto_open_close_title">영업 상태 자동 변경</string>
-    <string name="store_preference_auto_open_close_description">설정한 영업 일정에 따라 자동으로 영업 상태가 변경됩니다.</string>
+    <string name="store_preference_auto_open_close_description">설정한 영업시간에 맞춰 자동으로 영업을 시작하고 종료해요.\n※ 영업시간 설정이 필요해요.</string>
     <string name="store_preference_error_default">요청에 실패했습니다. 잠시 후 다시 시도해주세요.</string>
     <string name="store_preference_error_confirm">확인</string>
     <string name="home_auto_alert_title">영업 상태 자동 변경이\n설정되어 있습니다!</string>

@@ -27,9 +27,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.threedollars.common.ui.Gray100
 import app.threedollars.common.ui.Gray40
-import app.threedollars.common.ui.Gray50
 import app.threedollars.common.ui.Gray60
 import app.threedollars.common.ui.Gray80
 import app.threedollars.common.ui.Gray95
@@ -54,10 +53,10 @@ internal fun StorePostCard(
     post: StorePostDto,
     onEditClick: (StorePostDto) -> Unit,
     onDeleteClick: (StorePostDto) -> Unit,
+    onLikeClick: (StorePostDto) -> Unit,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
     val images = post.sections.filter { it.sectionType == StorePostSectionType.IMAGE }
-    val likeCount = post.stickers.firstOrNull()?.count ?: 0
 
     Column(
         modifier = Modifier
@@ -146,23 +145,36 @@ internal fun StorePostCard(
             color = Gray95,
         )
 
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Image(
-                imageVector = ImageVector.vectorResource(R.drawable.ic_heart_fill),
-                contentDescription = null,
-                colorFilter = ColorFilter.tint(Gray50),
-                modifier = Modifier.size(16.dp),
-            )
-            Text(
-                text = "좋아요 $likeCount",
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Medium,
-                color = Gray60,
-            )
-        }
+        StorePostLikeButton(
+            isLiked = post.isLikedByMe,
+            likeCount = post.likeCount,
+            onClick = { onLikeClick(post) },
+        )
+    }
+}
+
+@Composable
+private fun StorePostLikeButton(
+    isLiked: Boolean,
+    likeCount: Int,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.clickable(onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Image(
+            imageVector = ImageVector.vectorResource(if (isLiked) R.drawable.ic_heart_fill else R.drawable.ic_heart_line),
+            contentDescription = stringResource(id = R.string.store_post_like),
+            modifier = Modifier.size(16.dp),
+        )
+        Text(
+            text = stringResource(id = R.string.store_post_like_count, likeCount),
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Medium,
+            color = Gray60,
+        )
     }
 }
 
