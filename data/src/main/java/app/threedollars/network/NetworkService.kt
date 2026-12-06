@@ -1,6 +1,7 @@
 package app.threedollars.network
 
 import app.threedollars.data.BaseResponse
+import app.threedollars.data.model.Address
 import app.threedollars.data.request.BossAccountInfoRequest
 import app.threedollars.data.request.BossAccountSettingsRequest
 import app.threedollars.data.request.BossDeviceRequest
@@ -136,6 +137,8 @@ internal interface NetworkService {
         @Query("mapLongitude") mapLongitude: Double,
         @Query("orderType") orderType: String = "DISTANCE_ASC",
         @Query("size") size: Int = 30,
+        @Header("X-Device-Latitude") deviceLatitude: Double? = null,
+        @Header("X-Device-Longitude") deviceLongitude: Double? = null,
     ): Response<BaseResponse<List<BossStoreRetrieveAroundResponse>>>
 
     @GET("v1/store/{storeId}/recommendation")
@@ -292,6 +295,12 @@ internal interface NetworkService {
         @Path("storeId") storeId: String,
         @Path("postId") postId: String,
     ): Response<BaseResponse<String>>
+
+    @GET("v1/addresses/by-location")
+    suspend fun getAddressByLocation(
+        @Query("latitude") latitude: Double,
+        @Query("longitude") longitude: Double,
+    ): Response<BaseResponse<Address>>
 
     @GET("v1/store/{storeId}/preference")
     suspend fun getStorePreference(

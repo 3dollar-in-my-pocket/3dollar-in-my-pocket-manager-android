@@ -3,6 +3,7 @@ package app.threedollars.source
 import app.threedollars.common.Resource
 import app.threedollars.common.toDisplayErrorMessage
 import app.threedollars.data.BaseResponse
+import app.threedollars.data.model.Address
 import app.threedollars.data.request.BossAccountInfoRequest
 import app.threedollars.data.request.BossAccountSettingsRequest
 import app.threedollars.data.request.BossDeviceRequest
@@ -154,22 +155,18 @@ internal class RemoteDataSourceImpl @Inject constructor(private val networkServi
     }
 
     override fun getBossStoreRetrieveAround(
-        categoryId: String,
-        distanceKm: Int,
         mapLatitude: Double,
         mapLongitude: Double,
-        orderType: String,
-        size: Int,
+        deviceLatitude: Double?,
+        deviceLongitude: Double?,
     ): Flow<Resource<List<BossStoreRetrieveAroundResponse>>> = flow {
         emit(
             safeApiCall {
                 networkService.getBossStoreRetrieveAround(
-                    categoryId,
-                    distanceKm,
-                    mapLatitude,
-                    mapLongitude,
-                    orderType,
-                    size
+                    mapLatitude = mapLatitude,
+                    mapLongitude = mapLongitude,
+                    deviceLatitude = deviceLatitude,
+                    deviceLongitude = deviceLongitude,
                 )
             }
         )
@@ -384,6 +381,10 @@ internal class RemoteDataSourceImpl @Inject constructor(private val networkServi
 
     override suspend fun deleteStorePost(storeId: String, postId: String): Resource<String> = safeApiCall {
         networkService.deleteStorePost(storeId = storeId, postId = postId)
+    }
+
+    override suspend fun getAddressByLocation(latitude: Double, longitude: Double): Resource<Address> = safeApiCall {
+        networkService.getAddressByLocation(latitude = latitude, longitude = longitude)
     }
 
     override suspend fun putStorePostStickers(storeId: String, postId: String, request: StickersReplaceRequest): Resource<String> = safeApiCall {

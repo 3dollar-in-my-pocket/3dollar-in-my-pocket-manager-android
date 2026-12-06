@@ -1,6 +1,7 @@
 package app.threedollars.source
 
 import app.threedollars.common.Resource
+import app.threedollars.data.model.Address
 import app.threedollars.data.request.BossAccountInfoRequest
 import app.threedollars.data.request.BossAccountSettingsRequest
 import app.threedollars.data.request.BossDeviceRequest
@@ -94,12 +95,10 @@ internal interface RemoteDataSource {
     fun getBossStoreRetrieveMe(): Flow<Resource<BossStoreRetrieveResponse>>
 
     fun getBossStoreRetrieveAround(
-        categoryId: String,
-        distanceKm: Int,
         mapLatitude: Double,
         mapLongitude: Double,
-        orderType: String,
-        size: Int,
+        deviceLatitude: Double?,
+        deviceLongitude: Double?,
     ): Flow<Resource<List<BossStoreRetrieveAroundResponse>>>
 
     fun getStoreRecommendation(storeId: String, date: String): Flow<Resource<StoreRecommendationResponse>>
@@ -194,6 +193,8 @@ internal interface RemoteDataSource {
     suspend fun patchStorePost(storeId: String, postId: String, request: StorePostRequest): Resource<StorePostResponse>
 
     suspend fun deleteStorePost(storeId: String, postId: String): Resource<String>
+
+    suspend fun getAddressByLocation(latitude: Double, longitude: Double): Resource<Address>
 
     suspend fun putStorePostStickers(storeId: String, postId: String, request: StickersReplaceRequest): Resource<String>
 

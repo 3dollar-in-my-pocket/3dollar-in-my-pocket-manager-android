@@ -7,10 +7,14 @@ import app.threedollars.common.Resource
 import app.threedollars.common.ext.toStringDefault
 import app.threedollars.domain.usecase.BossStoreOpenUseCase
 import app.threedollars.domain.usecase.BossStoreRetrieveUseCase
+import app.threedollars.domain.usecase.GetAddressByLocationUseCase
 import app.threedollars.domain.usecase.GetStorePreferenceUseCase
+import app.threedollars.manager.feature.home.model.BossStoreRetrieveVo
 import app.threedollars.manager.feature.home.model.dtoToVo
 import com.naver.maps.geometry.LatLng
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,7 +30,12 @@ internal class HomeViewModel @Inject constructor(
     private val bossStoreRetrieveUseCase: BossStoreRetrieveUseCase,
     private val bossStoreOpenUseCase: BossStoreOpenUseCase,
     private val getStorePreferenceUseCase: GetStorePreferenceUseCase,
+    private val getAddressByLocationUseCase: GetAddressByLocationUseCase,
 ) : BaseViewModel() {
+
+    private var addressLookupJob: Job? = null
+    private var lastAddressLookup: GeoPoint? = null
+    private var pendingAddressLookup: GeoPoint? = null
 
     private val _stateFlow: MutableStateFlow<HomeState> = MutableStateFlow(HomeState())
 
@@ -41,9 +50,11 @@ internal class HomeViewModel @Inject constructor(
             bossStoreRetrieveUseCase.getBossStoreRetrieveMe().collect {
                 if (it.code.toString() == "200") {
                     it.data?.let { data ->
+                        val store = data.dtoToVo()
                         _stateFlow.update { state ->
                             state.copy(
-                                bossStoreRetrieveMe = data.dtoToVo()
+                                bossStoreRetrieveMe = store,
+                                openLocation = store.openLocationOrNull() ?: state.openLocation,
                             )
                         }
                         refreshPreference()
@@ -84,18 +95,20 @@ internal class HomeViewModel @Inject constructor(
     }
 
     fun getBossStoreAround(latLng: LatLng) {
+        _stateFlow.update { state ->
+            state.copy(location = latLng, currentLocation = latLng, hasCurrentLocation = true)
+        }
         viewModelScope.launch(exceptionHandler) {
             bossStoreRetrieveUseCase.getBossStoreRetrieveAround(
                 mapLatitude = latLng.latitude,
-                mapLongitude = latLng.longitude
+                mapLongitude = latLng.longitude,
+                deviceLatitude = latLng.latitude,
+                deviceLongitude = latLng.longitude,
             ).collect {
                 if (it.code.toString() == "200") {
                     it.data?.let { data ->
                         _stateFlow.update { state ->
                             state.copy(
-                                location = latLng,
-                                openLocation = latLng,
-                                currentLocation = latLng,
                                 bossStoreRetrieveArounds = data.map { bossStoreRetrieveAroundDto -> bossStoreRetrieveAroundDto.dtoToVo() }
                             )
                         }
@@ -140,6 +153,7 @@ internal class HomeViewModel @Inject constructor(
                 _stateFlow.update { state ->
                     state.copy(
                         location = state.currentLocation,
+                        openLocation = null,
                         bossStoreRetrieveMe = state.bossStoreRetrieveMe.copy(
                             openStatus = state.bossStoreRetrieveMe.openStatus.copy(
                                 status = StoreStateType.CLOSE
@@ -151,10 +165,53 @@ internal class HomeViewModel @Inject constructor(
         }
     }
 
+    fun onCameraTargetChanged(cameraTarget: LatLng) {
+        val state = _stateFlow.value
+        if (!state.hasCurrentLocation) return
+        val lookup = AddressLookupPolicy.plan(
+            isOpen = state.isOpen,
+            storeLocation = state.storeMarkerLocation.toGeoPoint(),
+            cameraTarget = cameraTarget.toGeoPoint(),
+            lastLookup = lastAddressLookup,
+        )
+        if (isAlreadyLookingUp(lookup)) return
+        addressLookupJob?.cancel()
+        pendingAddressLookup = lookup?.target
+        addressLookupJob = lookup?.let(::launchAddressLookup)
+    }
+
+    private fun isAlreadyLookingUp(lookup: AddressLookup?): Boolean =
+        lookup != null && lookup.target == pendingAddressLookup && addressLookupJob?.isActive == true
+
+    private fun launchAddressLookup(lookup: AddressLookup): Job = viewModelScope.launch(exceptionHandler) {
+        delay(lookup.delayMillis)
+        val result = getAddressByLocationUseCase(latitude = lookup.target.latitude, longitude = lookup.target.longitude)
+        val fullAddress = result.data?.fullAddress
+        lastAddressLookup = lookup.target
+        if (result is Resource.Success && !fullAddress.isNullOrBlank()) {
+            updateAddress(fullAddress)
+        } else {
+            _stateFlow.update { it.copy(isAddressUnknown = true) }
+        }
+    }
+
+    fun toggleOtherStores() {
+        _stateFlow.update { it.toggleOtherStores() }
+    }
+
+    fun selectAroundStore(bossStoreId: String) {
+        _stateFlow.update { it.selectAroundStore(bossStoreId) }
+    }
+
+    fun clearAroundStoreSelection() {
+        _stateFlow.update { it.clearAroundStoreSelection() }
+    }
+
     fun updateAddress(address: String) {
         _stateFlow.update { state ->
             state.copy(
-                address = address
+                address = address,
+                isAddressUnknown = false,
             )
         }
     }
@@ -165,4 +222,9 @@ internal class HomeViewModel @Inject constructor(
         return formatter.format(Date())
     }
 
+    private fun BossStoreRetrieveVo.openLocationOrNull(): LatLng? {
+        val storeLocation = location ?: return null
+        if (openStatus.status != StoreStateType.OPEN) return null
+        return LatLng(storeLocation.latitude, storeLocation.longitude)
+    }
 }
