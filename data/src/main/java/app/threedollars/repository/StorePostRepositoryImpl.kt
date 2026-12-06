@@ -3,6 +3,7 @@ package app.threedollars.repository
 import app.threedollars.common.Resource
 import app.threedollars.common.ext.toStringDefault
 import app.threedollars.data.request.StorePostRequest
+import app.threedollars.data.response.StickersReplaceRequest
 import app.threedollars.domain.dto.StorePostCreateDto
 import app.threedollars.domain.dto.StorePostDto
 import app.threedollars.domain.dto.StorePostListDto
@@ -80,4 +81,17 @@ internal class StorePostRepositoryImpl @Inject constructor(
         },
         onFailure = { Resource.Error(errorMessage = it.message, code = "700") }
     )
+
+    override suspend fun putStorePostStickers(storeId: String, postId: String, stickerIds: List<String>): Resource<String> {
+        val result = remoteDataSource.putStorePostStickers(
+            storeId = storeId,
+            postId = postId,
+            request = StickersReplaceRequest(stickers = stickerIds.map { StickersReplaceRequest.Sticker(stickerId = it) }),
+        )
+        return if (result is Resource.Success) {
+            Resource.Success(data = result.data.toStringDefault(), code = result.code)
+        } else {
+            Resource.Error(errorMessage = result.errorMessage, code = result.code)
+        }
+    }
 }

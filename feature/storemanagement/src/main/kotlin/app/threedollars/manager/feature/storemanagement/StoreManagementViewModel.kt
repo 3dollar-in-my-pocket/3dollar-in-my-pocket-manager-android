@@ -6,7 +6,6 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.map
 import app.threedollars.common.ext.toStringDefault
-import app.threedollars.domain.dto.MenusDto
 import app.threedollars.domain.usecase.BossStoreRetrieveUseCase
 import app.threedollars.domain.usecase.BossStoreUseCase
 import app.threedollars.domain.usecase.CouponGuideUseCase
@@ -17,11 +16,12 @@ import app.threedollars.domain.usecase.ImageUploadUseCase
 import app.threedollars.domain.usecase.MessageGuideUseCase
 import app.threedollars.domain.usecase.PlatformStoreCategoryUseCase
 import app.threedollars.domain.usecase.PutStickersReplaceUseCase
-import app.threedollars.manager.feature.storemanagement.components.ScheduleDay
+import app.threedollars.manager.feature.storemanagement.components.menumanagement.toMenusDtos
+import app.threedollars.manager.feature.storemanagement.components.menumanagement.withUploadedImageUrls
 import app.threedollars.manager.feature.storemanagement.components.profile.ProfileSaveRequest
-import app.threedollars.manager.feature.storemanagement.model.AppearanceDaysVo
+import app.threedollars.manager.feature.storemanagement.components.toggleDay
+import app.threedollars.manager.feature.storemanagement.components.updateDay
 import app.threedollars.manager.feature.storemanagement.model.BossStorePatchModel
-import app.threedollars.manager.feature.storemanagement.model.OpeningHoursVo
 import app.threedollars.manager.feature.storemanagement.model.ReviewVo
 import app.threedollars.manager.feature.storemanagement.model.dtoToVo
 import app.threedollars.manager.feature.storemanagement.model.toDto
@@ -161,26 +161,11 @@ internal class StoreManagementViewModel @Inject constructor(
                             )
                         }
 
-                        val appearanceDays = _stateFlow.value.appearanceDays
-                        scheduleDays.forEach { scheduleDay ->
-                            if (scheduleDay.startTime.isNotEmpty() && scheduleDay.endTime.isNotEmpty()) {
-                                appearanceDays[scheduleDay.dayOfTheWeek] = AppearanceDaysVo(
-                                    dayOfTheWeek = scheduleDay.dayOfTheWeek,
-                                    openingHours = OpeningHoursVo(
-                                        startTime = scheduleDay.startTime,
-                                        endTime = scheduleDay.endTime
-                                    ),
-                                    locationDescription = scheduleDay.locationDescription,
-                                )
-                            }
-                        }
-
                         _stateFlow.update { state ->
                             state.copy(
                                 bossStoreRetrieve = data.dtoToVo(),
                                 selectedStoreCategories = data.categories.map { dto -> dto.categoryId.toStringDefault() },
                                 scheduleDays = scheduleDays,
-                                appearanceDays = appearanceDays
                             )
                         }
                     }
@@ -363,10 +348,9 @@ internal class StoreManagementViewModel @Inject constructor(
     fun patchMenu(
         bossStorePatchModel: BossStorePatchModel,
     ) {
-        val imageRequestBodyList =
-            bossStorePatchModel.menus?.filter { it.imageRequestBody != null }?.map {
-                it.imageRequestBody as RequestBody
-            }
+        if (_stateFlow.value.dialogType == DialogType.LOADING_DIALOG) return
+        val menus = bossStorePatchModel.menus.orEmpty()
+        val newImages = menus.mapNotNull { it.imageRequestBody }
         _stateFlow.update {
             it.copy(
                 dialogType = DialogType.LOADING_DIALOG,
@@ -374,156 +358,55 @@ internal class StoreManagementViewModel @Inject constructor(
             )
         }
         viewModelScope.launch {
-            if (bossStorePatchModel.menus.isNullOrEmpty()) {
-                bossStoreUseCase.patchBossStore(
-                    bossStoreId = bossStorePatchModel.bossStoreId,
-                    menus = listOf()
-                ).collect {
-                    _stateFlow.update {
-                        it.copy(
-                            screenType = ScreenType.STORE_INFO,
-                            dialogType = DialogType.NONE
-                        )
-                    }
-                }
-            } else {
-                if (imageRequestBodyList.isNullOrEmpty()) {
-                    val menus = bossStorePatchModel.menus.filter {
-                        !it.name.isNullOrEmpty() &&
-                                it.price != null &&
-                                it.price!! > 0
-                    }.map {
-                        MenusDto(
-                            name = it.name,
-                            price = it.price,
-                        )
-                    }
-                    bossStoreUseCase.patchBossStore(
-                        bossStoreId = bossStorePatchModel.bossStoreId,
-                        menus = menus
-                    ).collect {
-                        _stateFlow.update {
-                            it.copy(
-                                screenType = ScreenType.STORE_INFO,
-                                dialogType = DialogType.NONE
-                            )
-                        }
-                    }
+            val uploadedUrls = if (newImages.isEmpty()) emptyList() else uploadMenuImages(newImages) ?: return@launch
+            val result = bossStoreUseCase.patchBossStore(
+                bossStoreId = bossStorePatchModel.bossStoreId,
+                menus = menus.withUploadedImageUrls(uploadedUrls).toMenusDtos(),
+            ).first()
+            _stateFlow.update { state ->
+                if (result.code == SUCCESS_CODE) {
+                    state.copy(screenType = ScreenType.STORE_INFO, dialogType = DialogType.NONE)
                 } else {
-                    imageUploadUseCase.postImageUploadBulk(
-                        fileType = "BOSS_STORE_MENU_IMAGE",
-                        requestBodyList = imageRequestBodyList
-                    ).collect { resource ->
-                        if (resource.code == "200") {
-                            resource.data?.let { dtoList ->
-                                var index = 0
-                                bossStorePatchModel.menus.map { model ->
-                                    if (model.imageRequestBody != null && index < dtoList.size) {
-                                        model.copy(
-                                            imageUrl = dtoList[index++].imageUrl
-                                        )
-                                    } else {
-                                        model
-                                    }
-                                }.run {
-                                    val menus = this.map { menuModel ->
-                                        MenusDto(
-                                            imageUrl = menuModel.imageUrl,
-                                            name = menuModel.name,
-                                            price = menuModel.price,
-                                        )
-                                    }
-                                    bossStoreUseCase.patchBossStore(
-                                        bossStoreId = bossStorePatchModel.bossStoreId,
-                                        menus = menus
-                                    ).collect {
-                                        _stateFlow.update { state ->
-                                            if (it.data == "OK") {
-                                                state.copy(
-                                                    screenType = ScreenType.STORE_INFO,
-                                                    dialogType = DialogType.NONE
-                                                )
-                                            } else {
-                                                state.copy(
-                                                    errorMessage = it.errorMessage,
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    state.copy(dialogType = DialogType.ERROR_DIALOG, errorMessage = result.errorMessage.orEmpty())
                 }
             }
         }
     }
 
+    private suspend fun uploadMenuImages(images: List<RequestBody>): List<String>? {
+        val resource = imageUploadUseCase.postImageUploadBulk(
+            fileType = MENU_IMAGE_FILE_TYPE,
+            requestBodyList = images,
+        ).first()
+        val urls = resource.data?.mapNotNull { it.imageUrl }
+        if (resource.code == SUCCESS_CODE && urls != null && urls.size == images.size) return urls
+        _stateFlow.update { it.copy(dialogType = DialogType.ERROR_DIALOG, errorMessage = resource.errorMessage.orEmpty()) }
+        return null
+    }
+
     fun updateDaysStartTime(day: String, time: String) {
         _stateFlow.update { state ->
-            val updatedAppearanceDays = HashMap(state.appearanceDays)
-            val appearanceDaysVo = updatedAppearanceDays[day]
-
-            if (appearanceDaysVo != null) {
-                val openingHours = appearanceDaysVo.openingHours.copy(startTime = time)
-                updatedAppearanceDays[day] = appearanceDaysVo.copy(openingHours = openingHours)
-            }
-
-            state.copy(appearanceDays = updatedAppearanceDays)
+            state.copy(scheduleDays = state.scheduleDays.updateDay(day) { it.copy(startTime = time) })
         }
     }
 
     fun updateDaysEndTime(day: String, time: String) {
         _stateFlow.update { state ->
-            val updatedAppearanceDays = HashMap(state.appearanceDays)
-            val appearanceDaysVo = updatedAppearanceDays[day]
-
-            if (appearanceDaysVo != null) {
-                val openingHours = appearanceDaysVo.openingHours.copy(endTime = time)
-                updatedAppearanceDays[day] = appearanceDaysVo.copy(openingHours = openingHours)
-            }
-
-            state.copy(appearanceDays = updatedAppearanceDays)
+            state.copy(scheduleDays = state.scheduleDays.updateDay(day) { it.copy(endTime = time) })
         }
     }
 
     fun updateDaysLocationDescription(day: String, locationDescription: String) {
         _stateFlow.update { state ->
-            val updatedAppearanceDays = HashMap(state.appearanceDays)
-            val appearanceDaysVo = updatedAppearanceDays[day]
-
-            if (appearanceDaysVo != null) {
-                updatedAppearanceDays[day] =
-                    appearanceDaysVo.copy(locationDescription = locationDescription)
-            }
-
             state.copy(
-                appearanceDays = updatedAppearanceDays
+                scheduleDays = state.scheduleDays.updateDay(day) { it.copy(locationDescription = locationDescription) }
             )
         }
     }
 
-    fun updateScheduleDay(scheduleDay: ScheduleDay) {
-        val scheduleDays = _stateFlow.value.scheduleDays.toMutableList()
-        val appearanceDays = _stateFlow.value.appearanceDays
-        val index = scheduleDays.indexOfFirst { it.dayOfTheWeek == scheduleDay.dayOfTheWeek }
-        scheduleDays[index] = scheduleDay
-        scheduleDays.forEach {
-            if (it.isSelected) {
-                appearanceDays[it.dayOfTheWeek] = AppearanceDaysVo(
-                    it.dayOfTheWeek,
-                    OpeningHoursVo(it.startTime, it.endTime),
-                    it.locationDescription,
-                )
-            } else {
-                appearanceDays.remove(it.dayOfTheWeek)
-            }
-        }
+    fun toggleScheduleDay(dayOfTheWeek: String) {
         _stateFlow.update { state ->
-            state.copy(
-                scheduleDays = scheduleDays,
-                appearanceDays = appearanceDays
-            )
+            state.copy(scheduleDays = state.scheduleDays.toggleDay(dayOfTheWeek))
         }
     }
 
@@ -605,7 +488,6 @@ internal class StoreManagementViewModel @Inject constructor(
 
     fun putStickersReplace(reviewId: String, stickers: String) {
         viewModelScope.launch {
-
             val code = putStickersReplaceUseCase(
                 storeId = _stateFlow.value.bossStoreRetrieve.bossStoreId,
                 reviewId = reviewId,
@@ -620,3 +502,5 @@ internal class StoreManagementViewModel @Inject constructor(
 }
 
 private const val MAX_SELECTED_CATEGORY_COUNT = 3
+private const val SUCCESS_CODE = "200"
+private const val MENU_IMAGE_FILE_TYPE = "BOSS_STORE_MENU_IMAGE"

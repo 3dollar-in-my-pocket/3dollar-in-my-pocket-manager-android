@@ -7,7 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.threedollars.common.REVIEW_LIST
+import app.threedollars.common.StoreManagementTab
 import app.threedollars.common.ext.toast
 import app.threedollars.common.ui.DoubleBackExitHandler
 
@@ -17,7 +17,8 @@ fun StoreManagementRoute(
     onAllReviewNavigate: (String?) -> Unit,
     onUploadPostNavigate: () -> Unit,
     onRegisterCouponNavigate: () -> Unit,
-    screenType: String?
+    requestedTab: StoreManagementTab?,
+    onRequestedTabHandled: () -> Unit,
 ) {
     val viewModel: StoreManagementViewModel = hiltViewModel()
 
@@ -28,13 +29,12 @@ fun StoreManagementRoute(
     LaunchedEffect(Unit) {
         viewModel.loadCouponGuide()
         viewModel.loadMessageGuide()
-        screenType?.let {
-            val defaultScreenType = when(screenType){
-                REVIEW_LIST -> ScreenType.REVIEW_INFO
-                else -> ScreenType.STORE_INFO
-            }
-            viewModel.updateScreenType(defaultScreenType)
-        }
+    }
+
+    LaunchedEffect(requestedTab) {
+        if (requestedTab == null) return@LaunchedEffect
+        viewModel.openTab(requestedTab)
+        onRequestedTabHandled()
     }
 
     val context = LocalContext.current
@@ -89,7 +89,6 @@ fun StoreManagementRoute(
         bankTypes = uiState.bankTypes,
         errorMessage = uiState.errorMessage,
         scheduleDays = uiState.scheduleDays,
-        appearanceDays = uiState.appearanceDays,
         reviews = uiState.reviews,
         showCouponNewBadge = uiState.showCouponNewBadge,
         showCouponTooltip = uiState.showCouponTooltip,
@@ -106,7 +105,7 @@ fun StoreManagementRoute(
         onStartTimeUpdate = viewModel::updateDaysStartTime,
         onEndTimeUpdate = viewModel::updateDaysEndTime,
         onLocationDescriptionUpdate = viewModel::updateDaysLocationDescription,
-        onScheduleDayUpdate = viewModel::updateScheduleDay,
+        onScheduleDayToggle = viewModel::toggleScheduleDay,
         onAllReviewNavigate = onAllReviewNavigate,
         onUploadPostNavigate = onUploadPostNavigate,
         onRegisterCouponNavigate = onRegisterCouponNavigate,

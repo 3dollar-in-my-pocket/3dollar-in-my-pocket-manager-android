@@ -1,7 +1,7 @@
 package app.threedollars.data.response
 
-
 import app.threedollars.data.BaseResponse
+import app.threedollars.data.model.Address
 import app.threedollars.data.model.CategoriesModel
 import app.threedollars.data.model.LocationModel
 import app.threedollars.data.model.MenusModel
@@ -30,6 +30,10 @@ data class BossStoreRetrieveAroundResponse(
     val name: String? = null,
     @SerialName("openStatus")
     val openStatus: OpenStatusModel?,
+    @SerialName("rating")
+    val rating: Double? = null,
+    @SerialName("address")
+    val address: Address? = null,
     @SerialName("totalFeedbacksCounts")
     val totalFeedbacksCounts: Int? = null,
     @SerialName("updatedAt")
@@ -46,6 +50,8 @@ fun List<BossStoreRetrieveAroundResponse>.toDto() = map {
         menus = it.menus?.toDto() ?: listOf(),
         name = it.name,
         openStatus = it.openStatus?.toDto() ?: OpenStatusDto(),
+        rating = it.rating,
+        address = it.address?.toDto(),
         totalFeedbacksCounts = it.totalFeedbacksCounts,
         updatedAt = it.updatedAt
     )

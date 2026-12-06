@@ -55,7 +55,4 @@
         <error line="55" column="25" source="standard:keyword-spacing" />
         <error line="76" column="1" source="standard:final-newline" />
     </file>
-    <file name="src/main/java/app/threedollars/common/util/PhoneNumberUtils.kt">
-        <error line="53" column="1" source="standard:final-newline" />
-    </file>
 </baseline>

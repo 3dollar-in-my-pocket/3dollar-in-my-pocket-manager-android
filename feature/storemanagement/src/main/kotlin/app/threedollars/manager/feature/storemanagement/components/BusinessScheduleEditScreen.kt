@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -59,28 +60,26 @@ import app.threedollars.common.ui.Gray5
 import app.threedollars.common.ui.Green
 import app.threedollars.common.ui.Red
 import app.threedollars.common.ui.White
-import app.threedollars.domain.dto.AppearanceDaysRequestDto
 import app.threedollars.manager.feature.storemanagement.R
 import app.threedollars.manager.feature.storemanagement.ScreenType
 import app.threedollars.manager.feature.storemanagement.defaultScheduleDays
-import app.threedollars.manager.feature.storemanagement.model.AppearanceDaysVo
 import app.threedollars.manager.feature.storemanagement.model.BossStorePatchModel
 import app.threedollars.manager.feature.storemanagement.model.BossStoreRetrieveVo
 import com.vanpra.composematerialdialogs.MaterialDialog
 import com.vanpra.composematerialdialogs.datetime.time.timepicker
 import com.vanpra.composematerialdialogs.rememberMaterialDialogState
+import java.time.LocalTime
 
 @Composable
 internal fun BusinessScheduleEditScreen(
     bossStoreRetrieve: BossStoreRetrieveVo,
     scheduleDays: List<ScheduleDay>,
-    appearanceDays: HashMap<String, AppearanceDaysVo>,
     onScreenTypeUpdate: (ScreenType) -> Unit,
     onBossStorePatch: (BossStorePatchModel) -> Unit,
     onStartTimeUpdate: (String, String) -> Unit,
     onEndTimeUpdate: (String, String) -> Unit,
     onLocationDescriptionUpdate: (String, String) -> Unit,
-    onScheduleDayUpdate: (ScheduleDay) -> Unit,
+    onScheduleDayToggle: (String) -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -98,27 +97,18 @@ internal fun BusinessScheduleEditScreen(
             onStartTimeUpdate = onStartTimeUpdate,
             onEndTimeUpdate = onEndTimeUpdate,
             onLocationDescriptionUpdate = onLocationDescriptionUpdate,
-            onScheduleDayUpdate = onScheduleDayUpdate
+            onScheduleDayToggle = onScheduleDayToggle
         )
         BusinessScheduleBottom(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(64.dp),
-            isEnable = appearanceDays.values.all {
-                it.openingHours.startTime.isNotEmpty() && it.openingHours.endTime.isNotEmpty()
-            },
+            isEnable = scheduleDays.isSavable(),
             onClick = {
                 onBossStorePatch(
                     BossStorePatchModel(
                         bossStoreId = bossStoreRetrieve.bossStoreId,
-                        appearanceDays = appearanceDays.values.map {
-                            AppearanceDaysRequestDto(
-                                dayOfTheWeek = it.dayOfTheWeek,
-                                startTime = it.openingHours.startTime,
-                                endTime = it.openingHours.endTime,
-                                locationDescription = it.locationDescription,
-                            )
-                        }
+                        appearanceDays = scheduleDays.toAppearanceDayRequests()
                     )
                 )
             }
@@ -168,7 +158,7 @@ private fun BusinessScheduleContents(
     onStartTimeUpdate: (String, String) -> Unit,
     onEndTimeUpdate: (String, String) -> Unit,
     onLocationDescriptionUpdate: (String, String) -> Unit,
-    onScheduleDayUpdate: (ScheduleDay) -> Unit,
+    onScheduleDayToggle: (String) -> Unit,
 ) {
     val scrollState = rememberScrollState()
     Column(
@@ -179,7 +169,7 @@ private fun BusinessScheduleContents(
         Spacer(modifier = Modifier.height(32.dp))
         BusinessScheduleSelectDay(
             scheduleDays = scheduleDays,
-            onScheduleDayUpdate = onScheduleDayUpdate
+            onScheduleDayToggle = onScheduleDayToggle
         )
         Spacer(modifier = Modifier.height(48.dp))
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -206,7 +196,7 @@ private fun BusinessScheduleContents(
 @Composable
 private fun BusinessScheduleSelectDay(
     scheduleDays: List<ScheduleDay>,
-    onScheduleDayUpdate: (ScheduleDay) -> Unit,
+    onScheduleDayToggle: (String) -> Unit,
 ) {
     val title = buildAnnotatedString {
         withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
@@ -228,7 +218,7 @@ private fun BusinessScheduleSelectDay(
         Spacer(modifier = Modifier.height(16.dp))
         BusinessScheduleDays(
             scheduleDays = scheduleDays,
-            onScheduleDayUpdate = onScheduleDayUpdate
+            onScheduleDayToggle = onScheduleDayToggle
         )
     }
 }
@@ -236,13 +226,13 @@ private fun BusinessScheduleSelectDay(
 @Composable
 private fun BusinessScheduleDays(
     scheduleDays: List<ScheduleDay>,
-    onScheduleDayUpdate: (ScheduleDay) -> Unit,
+    onScheduleDayToggle: (String) -> Unit,
 ) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         scheduleDays.forEach {
             BusinessScheduleDay(
                 scheduleDay = it,
-                clickDay = onScheduleDayUpdate
+                clickDay = { onScheduleDayToggle(it.dayOfTheWeek) }
             )
         }
     }
@@ -251,7 +241,7 @@ private fun BusinessScheduleDays(
 @Composable
 private fun BusinessScheduleDay(
     scheduleDay: ScheduleDay,
-    clickDay: (ScheduleDay) -> Unit = {},
+    clickDay: () -> Unit = {},
 ) {
     val isSelected = scheduleDay.isSelected
     Box(
@@ -264,19 +254,7 @@ private fun BusinessScheduleDay(
                 color = if (isSelected) Black else Gray10,
                 shape = CircleShape
             )
-            .clickable {
-                val day = if (isSelected) {
-                    scheduleDay.copy(
-                        startTime = "",
-                        endTime = "",
-                        locationDescription = "",
-                        isSelected = false
-                    )
-                } else {
-                    scheduleDay.copy(isSelected = true)
-                }
-                clickDay(day)
-            },
+            .clickable(onClick = clickDay),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -297,9 +275,12 @@ private fun BusinessScheduleDayDetail(
     endTimeChanged: (String) -> Unit = {},
     locationDescriptionChanged: (String) -> Unit = {},
 ) {
-    var startTime by remember(scheduleDay) { mutableStateOf(scheduleDay.startTime.ifEmpty { "시작시간" }) }
-    var endTime by remember(scheduleDay) { mutableStateOf(scheduleDay.endTime.ifEmpty { "종료시간" }) }
-    var locationDescription by remember(scheduleDay) { mutableStateOf(scheduleDay.locationDescription) }
+    val startTime = scheduleDay.startTime.ifEmpty { "시작시간" }
+    val endTime = scheduleDay.endTime.ifEmpty { "종료시간" }
+    var locationDescription by remember(scheduleDay.dayOfTheWeek) { mutableStateOf(scheduleDay.locationDescription) }
+    LaunchedEffect(scheduleDay.locationDescription) {
+        locationDescription = scheduleDay.locationDescription
+    }
     val startTimeDialogState = rememberMaterialDialogState()
     MaterialDialog(
         dialogState = startTimeDialogState,
@@ -308,9 +289,12 @@ private fun BusinessScheduleDayDetail(
             negativeButton("취소")
         },
     ) {
-        timepicker(is24HourClock = true, title = "시작시간") {
-            startTime = it.toString()
-            startTimeChanged(startTime)
+        timepicker(
+            initialTime = timePickerInitialTime(scheduleDay.startTime, LocalTime.now()),
+            is24HourClock = true,
+            title = "시작시간"
+        ) {
+            startTimeChanged(it.toString())
         }
     }
     val endTimeDialogState = rememberMaterialDialogState()
@@ -322,11 +306,11 @@ private fun BusinessScheduleDayDetail(
         },
     ) {
         timepicker(
+            initialTime = timePickerInitialTime(scheduleDay.endTime, LocalTime.now()),
             is24HourClock = true,
             title = "종료시간"
         ) {
-            endTime = it.toString()
-            endTimeChanged(endTime)
+            endTimeChanged(it.toString())
         }
     }
     Row(

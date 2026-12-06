@@ -2,8 +2,8 @@ package app.threedollars.manager.feature.storemanagement
 
 import android.content.Context
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,8 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -50,13 +50,12 @@ import app.threedollars.manager.feature.storemanagement.components.ScheduleDay
 import app.threedollars.manager.feature.storemanagement.components.SystemAlertDialog
 import app.threedollars.manager.feature.storemanagement.components.account.AccountScreen
 import app.threedollars.manager.feature.storemanagement.components.coupon.CouponTab
-import app.threedollars.manager.feature.storemanagement.components.message.MessageTab
 import app.threedollars.manager.feature.storemanagement.components.menumanagement.MenuManagementScreen
+import app.threedollars.manager.feature.storemanagement.components.message.MessageTab
 import app.threedollars.manager.feature.storemanagement.components.profile.ProfileEditScreen
 import app.threedollars.manager.feature.storemanagement.components.profile.ProfileSaveRequest
 import app.threedollars.manager.feature.storemanagement.components.review.ReviewContent
 import app.threedollars.manager.feature.storemanagement.components.storepost.StorePostTab
-import app.threedollars.manager.feature.storemanagement.model.AppearanceDaysVo
 import app.threedollars.manager.feature.storemanagement.model.BankTypeVo
 import app.threedollars.manager.feature.storemanagement.model.BossStorePatchModel
 import app.threedollars.manager.feature.storemanagement.model.BossStoreRetrieveVo
@@ -73,7 +72,6 @@ internal fun StoreManagementScreen(
     bankTypes: List<BankTypeVo>,
     errorMessage: String?,
     scheduleDays: List<ScheduleDay>,
-    appearanceDays: HashMap<String, AppearanceDaysVo>,
     reviews: List<ReviewVo>,
     showCouponNewBadge: Boolean,
     showCouponTooltip: Boolean,
@@ -90,7 +88,7 @@ internal fun StoreManagementScreen(
     onStartTimeUpdate: (String, String) -> Unit,
     onEndTimeUpdate: (String, String) -> Unit,
     onLocationDescriptionUpdate: (String, String) -> Unit,
-    onScheduleDayUpdate: (ScheduleDay) -> Unit,
+    onScheduleDayToggle: (String) -> Unit,
     onAllReviewNavigate: (String?) -> Unit,
     onUploadPostNavigate: () -> Unit,
     onRegisterCouponNavigate: () -> Unit,
@@ -187,7 +185,6 @@ internal fun StoreManagementScreen(
                     MenuManagementScreen(
                         bossStoreRetrieve = bossStoreRetrieve,
                         dialogType = dialogType,
-                        errorMessage = errorMessage,
                         onMenuPatch = onMenuPatch,
                         onScreenTypeUpdate = onScreenTypeUpdate
                     )
@@ -207,13 +204,12 @@ internal fun StoreManagementScreen(
                     BusinessScheduleEditScreen(
                         bossStoreRetrieve = bossStoreRetrieve,
                         scheduleDays = scheduleDays,
-                        appearanceDays = appearanceDays,
                         onScreenTypeUpdate = onScreenTypeUpdate,
                         onBossStorePatch = onBossStorePatch,
                         onStartTimeUpdate = onStartTimeUpdate,
                         onEndTimeUpdate = onEndTimeUpdate,
                         onLocationDescriptionUpdate = onLocationDescriptionUpdate,
-                        onScheduleDayUpdate = onScheduleDayUpdate,
+                        onScheduleDayToggle = onScheduleDayToggle,
                     )
                 }
             }

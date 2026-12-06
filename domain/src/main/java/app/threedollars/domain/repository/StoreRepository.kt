@@ -1,7 +1,16 @@
 package app.threedollars.domain.repository
 
 import app.threedollars.common.Resource
-import app.threedollars.domain.dto.*
+import app.threedollars.domain.dto.AppearanceDaysRequestDto
+import app.threedollars.domain.dto.BossEnumsDto
+import app.threedollars.domain.dto.BossStoreRetrieveAroundDto
+import app.threedollars.domain.dto.BossStoreRetrieveDto
+import app.threedollars.domain.dto.FaqCategoriesDto
+import app.threedollars.domain.dto.FaqDto
+import app.threedollars.domain.dto.ImageUploadDto
+import app.threedollars.domain.dto.MenusDto
+import app.threedollars.domain.dto.StoreCategoriesDto
+import app.threedollars.domain.dto.StoreRecommendationDto
 import kotlinx.coroutines.flow.Flow
 import okhttp3.RequestBody
 
@@ -45,12 +54,10 @@ interface StoreRepository {
     fun getBossStoreRetrieveMe(): Flow<Resource<BossStoreRetrieveDto>>
 
     fun getBossStoreRetrieveAround(
-        categoryId: String,
-        distanceKm: Int,
         mapLatitude: Double,
         mapLongitude: Double,
-        orderType: String,
-        size: Int
+        deviceLatitude: Double?,
+        deviceLongitude: Double?,
     ): Flow<Resource<List<BossStoreRetrieveAroundDto>>>
 
     fun getStoreRecommendation(storeId: String, date: String): Flow<Resource<StoreRecommendationDto>>
