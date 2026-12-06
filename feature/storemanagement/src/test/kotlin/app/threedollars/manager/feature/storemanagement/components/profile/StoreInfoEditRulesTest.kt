@@ -17,6 +17,29 @@ class StoreInfoEditRulesTest {
     }
 
     @Test
+    fun `TH1679_TC41_SNS는_서버_최대_길이_300자까지_입력되고_제한보다_긴_기존_값도_줄일_수_있다`() {
+        val existing66 = "https://www.instagram.com/threedollars_store?igshid=abcdefghijklm"
+        val limit300 = "a".repeat(SNS_URL_MAX_LENGTH)
+
+        assertTrue(acceptsTextInput(newText = existing66 + "x", currentText = existing66, maxLength = SNS_URL_MAX_LENGTH))
+        assertTrue(acceptsTextInput(newText = limit300, currentText = limit300.dropLast(1), maxLength = SNS_URL_MAX_LENGTH))
+        assertFalse(acceptsTextInput(newText = limit300 + "a", currentText = limit300, maxLength = SNS_URL_MAX_LENGTH))
+        assertTrue(acceptsTextInput(newText = existing66.dropLast(1), currentText = existing66, maxLength = 50))
+        assertFalse(acceptsTextInput(newText = existing66 + "x", currentText = existing66, maxLength = 50))
+    }
+
+    @Test
+    fun `TH1679_TC41_https를_붙인_뒤_300자를_넘는_SNS는_저장할_수_없지만_건드리지_않은_기존_값은_저장할_수_있다`() {
+        val fitsAfterScheme = "a".repeat(SNS_URL_MAX_LENGTH - "https://".length)
+        val overAfterScheme = fitsAfterScheme + "a"
+
+        assertTrue(isSnsUrlSavable(current = fitsAfterScheme, original = ""))
+        assertFalse(isSnsUrlSavable(current = overAfterScheme, original = ""))
+        assertTrue(isSnsUrlSavable(current = overAfterScheme, original = overAfterScheme))
+        assertTrue(isSnsUrlSavable(current = "", original = overAfterScheme))
+    }
+
+    @Test
     fun `TH1679_TC37_저장된_연락처를_건드리지_않으면_형식이_달라도_저장할_수_있다`() {
         assertTrue(isContactNumberSavable(current = "0505-123-4567", original = "0505-123-4567"))
         assertTrue(isContactNumberSavable(current = "", original = "010-1234-5678"))

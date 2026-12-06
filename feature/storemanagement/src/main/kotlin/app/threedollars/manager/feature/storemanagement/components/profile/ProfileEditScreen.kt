@@ -105,7 +105,8 @@ internal fun ProfileEditScreen(
         photos = photoState,
     ).toPatch(original = originalForm)
 
-    val isEnable = (patch.hasChanges || isContactNumberChanged) && isContactNumberValid && photoState.count > 0 && !isSaving
+    val isSnsUrlValid = isSnsUrlSavable(current = sns, original = bossStoreRetrieve.snsUrl.toStringDefault())
+    val isEnable = (patch.hasChanges || isContactNumberChanged) && isContactNumberValid && isSnsUrlValid && photoState.count > 0 && !isSaving
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -273,7 +274,7 @@ internal fun ProfileEditContents(
         DefaultTextFieldContent(
             default = sns,
             hint = "SNS를 입력해 주세요.",
-            maxLength = 50,
+            maxLength = SNS_URL_MAX_LENGTH,
             keyboardType = KeyboardType.Uri,
             onChangeText = onChangeSNS
         )
