@@ -19,11 +19,10 @@ import app.threedollars.domain.usecase.ImageUploadUseCase
 import app.threedollars.domain.usecase.MessageGuideUseCase
 import app.threedollars.domain.usecase.PlatformStoreCategoryUseCase
 import app.threedollars.domain.usecase.PutStickersReplaceUseCase
-import app.threedollars.manager.feature.storemanagement.components.ScheduleDay
 import app.threedollars.manager.feature.storemanagement.components.profile.ProfileSaveRequest
-import app.threedollars.manager.feature.storemanagement.model.AppearanceDaysVo
+import app.threedollars.manager.feature.storemanagement.components.toggleDay
+import app.threedollars.manager.feature.storemanagement.components.updateDay
 import app.threedollars.manager.feature.storemanagement.model.BossStorePatchModel
-import app.threedollars.manager.feature.storemanagement.model.OpeningHoursVo
 import app.threedollars.manager.feature.storemanagement.model.ReviewVo
 import app.threedollars.manager.feature.storemanagement.model.dtoToVo
 import app.threedollars.manager.feature.storemanagement.model.toDto
@@ -175,26 +174,11 @@ internal class StoreManagementViewModel @Inject constructor(
                             )
                         }
 
-                        val appearanceDays = _stateFlow.value.appearanceDays
-                        scheduleDays.forEach { scheduleDay ->
-                            if (scheduleDay.startTime.isNotEmpty() && scheduleDay.endTime.isNotEmpty()) {
-                                appearanceDays[scheduleDay.dayOfTheWeek] = AppearanceDaysVo(
-                                    dayOfTheWeek = scheduleDay.dayOfTheWeek,
-                                    openingHours = OpeningHoursVo(
-                                        startTime = scheduleDay.startTime,
-                                        endTime = scheduleDay.endTime
-                                    ),
-                                    locationDescription = scheduleDay.locationDescription,
-                                )
-                            }
-                        }
-
                         _stateFlow.update { state ->
                             state.copy(
                                 bossStoreRetrieve = data.dtoToVo(),
                                 selectedStoreCategories = data.categories.map { dto -> dto.categoryId.toStringDefault() },
                                 scheduleDays = scheduleDays,
-                                appearanceDays = appearanceDays
                             )
                         }
                     }
@@ -404,8 +388,8 @@ internal class StoreManagementViewModel @Inject constructor(
                 if (imageRequestBodyList.isNullOrEmpty()) {
                     val menus = bossStorePatchModel.menus.filter {
                         !it.name.isNullOrEmpty() &&
-                                it.price != null &&
-                                it.price!! > 0
+                            it.price != null &&
+                            it.price!! > 0
                     }.map {
                         MenusDto(
                             name = it.name,
@@ -475,69 +459,27 @@ internal class StoreManagementViewModel @Inject constructor(
 
     fun updateDaysStartTime(day: String, time: String) {
         _stateFlow.update { state ->
-            val updatedAppearanceDays = HashMap(state.appearanceDays)
-            val appearanceDaysVo = updatedAppearanceDays[day]
-
-            if (appearanceDaysVo != null) {
-                val openingHours = appearanceDaysVo.openingHours.copy(startTime = time)
-                updatedAppearanceDays[day] = appearanceDaysVo.copy(openingHours = openingHours)
-            }
-
-            state.copy(appearanceDays = updatedAppearanceDays)
+            state.copy(scheduleDays = state.scheduleDays.updateDay(day) { it.copy(startTime = time) })
         }
     }
 
     fun updateDaysEndTime(day: String, time: String) {
         _stateFlow.update { state ->
-            val updatedAppearanceDays = HashMap(state.appearanceDays)
-            val appearanceDaysVo = updatedAppearanceDays[day]
-
-            if (appearanceDaysVo != null) {
-                val openingHours = appearanceDaysVo.openingHours.copy(endTime = time)
-                updatedAppearanceDays[day] = appearanceDaysVo.copy(openingHours = openingHours)
-            }
-
-            state.copy(appearanceDays = updatedAppearanceDays)
+            state.copy(scheduleDays = state.scheduleDays.updateDay(day) { it.copy(endTime = time) })
         }
     }
 
     fun updateDaysLocationDescription(day: String, locationDescription: String) {
         _stateFlow.update { state ->
-            val updatedAppearanceDays = HashMap(state.appearanceDays)
-            val appearanceDaysVo = updatedAppearanceDays[day]
-
-            if (appearanceDaysVo != null) {
-                updatedAppearanceDays[day] =
-                    appearanceDaysVo.copy(locationDescription = locationDescription)
-            }
-
             state.copy(
-                appearanceDays = updatedAppearanceDays
+                scheduleDays = state.scheduleDays.updateDay(day) { it.copy(locationDescription = locationDescription) }
             )
         }
     }
 
-    fun updateScheduleDay(scheduleDay: ScheduleDay) {
-        val scheduleDays = _stateFlow.value.scheduleDays.toMutableList()
-        val appearanceDays = _stateFlow.value.appearanceDays
-        val index = scheduleDays.indexOfFirst { it.dayOfTheWeek == scheduleDay.dayOfTheWeek }
-        scheduleDays[index] = scheduleDay
-        scheduleDays.forEach {
-            if (it.isSelected) {
-                appearanceDays[it.dayOfTheWeek] = AppearanceDaysVo(
-                    it.dayOfTheWeek,
-                    OpeningHoursVo(it.startTime, it.endTime),
-                    it.locationDescription,
-                )
-            } else {
-                appearanceDays.remove(it.dayOfTheWeek)
-            }
-        }
+    fun toggleScheduleDay(dayOfTheWeek: String) {
         _stateFlow.update { state ->
-            state.copy(
-                scheduleDays = scheduleDays,
-                appearanceDays = appearanceDays
-            )
+            state.copy(scheduleDays = state.scheduleDays.toggleDay(dayOfTheWeek))
         }
     }
 
@@ -655,7 +597,6 @@ internal class StoreManagementViewModel @Inject constructor(
 
     fun putStickersReplace(reviewId: String, stickers: String) {
         viewModelScope.launch {
-
             val code = putStickersReplaceUseCase(
                 storeId = _stateFlow.value.bossStoreRetrieve.bossStoreId,
                 reviewId = reviewId,
