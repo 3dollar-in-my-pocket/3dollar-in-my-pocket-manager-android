@@ -54,9 +54,6 @@
         <error line="16" column="1" source="standard:no-blank-line-before-rbrace" />
         <error line="17" column="1" source="standard:final-newline" />
     </file>
-    <file name="src/main/java/app/threedollars/data/model/MenusModel.kt">
-        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
-    </file>
     <file name="src/main/java/app/threedollars/data/model/OpenStatusModel.kt">
         <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
         <error line="16" column="1" source="standard:final-newline" />
