@@ -125,14 +125,4 @@ internal class UserRepositoryImpl @Inject constructor(
         val bossDeviceRequest = BossDeviceRequest(pushPlatformType, pushToken)
         return remoteDataSource.putBossDevice(bossDeviceRequest)
     }
-
-    override fun deleteBossDevice(): Flow<Resource<String>> = remoteDataSource.deleteBossDevice()
-
-    override fun putBossDeviceToken(
-        pushPlatformType: String,
-        pushToken: String
-    ): Flow<Resource<String>> {
-        val bossDeviceRequest = BossDeviceRequest(pushPlatformType, pushToken)
-        return remoteDataSource.putBossDeviceToken(bossDeviceRequest)
-    }
 }

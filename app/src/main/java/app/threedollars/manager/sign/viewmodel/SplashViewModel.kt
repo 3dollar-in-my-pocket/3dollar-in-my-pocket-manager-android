@@ -109,7 +109,7 @@ class SplashViewModel @Inject constructor(
                     when (it.code.toString()) {
                         "200" -> {
                             val firebaseToken = async { FirebaseMessaging.getInstance().token.await() }
-                            bossDeviceUseCase.putBossDeviceToken("FCM", firebaseToken.await()).collect {
+                            bossDeviceUseCase.putBossDevice("FCM", firebaseToken.await()).collect {
                                 _effect.send(SplashEffect.OnNavigate(LoginNavItem.Home))
                             }
                         }
