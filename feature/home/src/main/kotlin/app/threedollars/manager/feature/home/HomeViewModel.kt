@@ -78,13 +78,21 @@ internal class HomeViewModel @Inject constructor(
         }
     }
 
+    fun onStartClick(openStore: () -> Unit) {
+        onManualChangeClick(proceed = openStore)
+    }
+
     fun onShutterClick() {
-        when (_stateFlow.value.autoOpenClose.shutterAction) {
-            ShutterAction.SHOW_AUTO_OPEN_CLOSE_ALERT -> _stateFlow.update { state ->
-                state.copy(autoOpenClose = state.autoOpenClose.onShutterClick())
+        onManualChangeClick(proceed = ::storeClosed)
+    }
+
+    private fun onManualChangeClick(proceed: () -> Unit) {
+        when (_stateFlow.value.autoOpenClose.manualChangeAction) {
+            ManualChangeAction.SHOW_AUTO_OPEN_CLOSE_ALERT -> _stateFlow.update { state ->
+                state.copy(autoOpenClose = state.autoOpenClose.onManualChangeClick())
             }
 
-            ShutterAction.CLOSE_STORE -> storeClosed()
+            ManualChangeAction.PROCEED -> proceed()
         }
     }
 

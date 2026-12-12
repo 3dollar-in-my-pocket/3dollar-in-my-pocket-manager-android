@@ -43,22 +43,22 @@ internal data class AutoOpenCloseState(
     val showSettingGuide: Boolean
         get() = isPreferenceLoaded && !autoOpenCloseControl
 
-    val shutterAction: ShutterAction
-        get() = if (autoOpenCloseControl) ShutterAction.SHOW_AUTO_OPEN_CLOSE_ALERT else ShutterAction.CLOSE_STORE
+    val manualChangeAction: ManualChangeAction
+        get() = if (autoOpenCloseControl) ManualChangeAction.SHOW_AUTO_OPEN_CLOSE_ALERT else ManualChangeAction.PROCEED
 
     fun withPreference(preference: StorePreferenceDto) =
         copy(autoOpenCloseControl = preference.autoOpenCloseControl, isPreferenceLoaded = true)
 
-    fun onShutterClick() = when (shutterAction) {
-        ShutterAction.SHOW_AUTO_OPEN_CLOSE_ALERT -> copy(showAlert = true)
-        ShutterAction.CLOSE_STORE -> this
+    fun onManualChangeClick() = when (manualChangeAction) {
+        ManualChangeAction.SHOW_AUTO_OPEN_CLOSE_ALERT -> copy(showAlert = true)
+        ManualChangeAction.PROCEED -> this
     }
 
     fun dismissAlert() = copy(showAlert = false)
 }
 
-internal enum class ShutterAction {
-    CLOSE_STORE,
+internal enum class ManualChangeAction {
+    PROCEED,
     SHOW_AUTO_OPEN_CLOSE_ALERT,
 }
 
