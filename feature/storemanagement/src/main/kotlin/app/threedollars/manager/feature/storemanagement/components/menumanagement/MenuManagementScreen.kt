@@ -8,6 +8,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,12 +26,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -56,6 +59,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -348,26 +352,32 @@ private fun MenuInputFields(
                 }
             },
         )
-        val priceText = formatMenuPrice(menu.price)
-        MenuTextField(
+        Row(
             modifier = Modifier.padding(top = 8.dp),
-            value = TextFieldValue(text = priceText, selection = TextRange(menuPriceCursor(priceText))),
-            placeholder = "가격을 입력해 주세요",
-            keyboardType = KeyboardType.Number,
-            onValueChange = { newValue -> onMenuChange(menu.copy(price = parseMenuPriceInput(previousText = priceText, newText = newValue.text))) },
-        )
-        val countText = menu.count?.toString().orEmpty()
-        MenuTextField(
-            modifier = Modifier.padding(top = 8.dp),
-            value = TextFieldValue(text = countText, selection = TextRange(countText.length)),
-            placeholder = stringResource(id = R.string.menu_count_placeholder),
-            keyboardType = KeyboardType.Number,
-            suffix = stringResource(id = R.string.menu_count_unit),
-            onValueChange = { newValue -> onMenuChange(menu.copy(count = parseMenuCount(newValue.text))) },
-        )
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            val countText = menu.count?.toString().orEmpty()
+            MenuTextField(
+                modifier = Modifier.weight(1f),
+                value = TextFieldValue(text = countText, selection = TextRange(countText.length)),
+                placeholder = stringResource(id = R.string.menu_count_placeholder),
+                keyboardType = KeyboardType.Number,
+                suffix = stringResource(id = R.string.menu_count_unit),
+                onValueChange = { newValue -> onMenuChange(menu.copy(count = parseMenuCount(newValue.text))) },
+            )
+            val priceText = formatMenuPrice(menu.price)
+            MenuTextField(
+                modifier = Modifier.weight(1f),
+                value = TextFieldValue(text = priceText, selection = TextRange(menuPriceCursor(priceText))),
+                placeholder = stringResource(id = R.string.menu_price_placeholder),
+                keyboardType = KeyboardType.Number,
+                onValueChange = { newValue -> onMenuChange(menu.copy(price = parseMenuPriceInput(previousText = priceText, newText = newValue.text))) },
+            )
+        }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MenuTextField(
     value: TextFieldValue,
@@ -377,29 +387,56 @@ private fun MenuTextField(
     modifier: Modifier = Modifier,
     suffix: String? = null,
 ) {
-    TextField(
+    val interactionSource = remember { MutableInteractionSource() }
+    val shape = RoundedCornerShape(8.dp)
+    val colors = TextFieldDefaults.colors(
+        focusedPlaceholderColor = Gray30,
+        focusedContainerColor = Gray5,
+        cursorColor = Gray30,
+        disabledTextColor = Color.Transparent,
+        focusedIndicatorColor = Color.Transparent,
+        unfocusedIndicatorColor = Color.Transparent,
+        disabledIndicatorColor = Color.Transparent,
+    )
+    BasicTextField(
         value = value,
         onValueChange = onValueChange,
         singleLine = true,
         modifier = modifier.fillMaxWidth(),
-        placeholder = {
-            Text(text = placeholder, fontSize = 14.sp, fontWeight = FontWeight.W400)
-        },
-        suffix = suffix?.takeIf { value.text.isNotEmpty() }?.let { unit -> { Text(text = unit, fontSize = 14.sp) } },
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = ImeAction.Next),
-        shape = RoundedCornerShape(8.dp),
-        colors = TextFieldDefaults.colors(
-            focusedPlaceholderColor = Gray30,
-            focusedContainerColor = Gray5,
-            cursorColor = Gray30,
-            disabledTextColor = Color.Transparent,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-            disabledIndicatorColor = Color.Transparent,
-        ),
-        textStyle = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.W400),
+        textStyle = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.W400, color = MaterialTheme.colorScheme.onSurface),
+        cursorBrush = SolidColor(Gray30),
+        interactionSource = interactionSource,
+        decorationBox = { innerTextField ->
+            TextFieldDefaults.DecorationBox(
+                value = value.text,
+                innerTextField = innerTextField,
+                enabled = true,
+                singleLine = true,
+                visualTransformation = VisualTransformation.None,
+                interactionSource = interactionSource,
+                placeholder = {
+                    Text(text = placeholder, fontSize = 14.sp, fontWeight = FontWeight.W400, maxLines = 1)
+                },
+                suffix = suffix?.takeIf { value.text.isNotEmpty() }?.let { unit -> { Text(text = unit, fontSize = 14.sp) } },
+                shape = shape,
+                colors = colors,
+                contentPadding = TextFieldDefaults.contentPaddingWithoutLabel(start = MENU_FIELD_HORIZONTAL_PADDING, end = MENU_FIELD_HORIZONTAL_PADDING),
+                container = {
+                    TextFieldDefaults.Container(
+                        enabled = true,
+                        isError = false,
+                        interactionSource = interactionSource,
+                        colors = colors,
+                        shape = shape,
+                    )
+                },
+            )
+        },
     )
 }
+
+private val MENU_FIELD_HORIZONTAL_PADDING = 12.dp
 
 @Composable
 private fun AddMenuButton(onClick: () -> Unit) {
