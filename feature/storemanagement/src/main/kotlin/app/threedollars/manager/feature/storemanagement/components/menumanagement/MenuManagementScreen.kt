@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -358,7 +359,7 @@ private fun MenuInputFields(
         ) {
             val countText = menu.count?.toString().orEmpty()
             MenuTextField(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(MENU_COUNT_FIELD_WEIGHT),
                 value = TextFieldValue(text = countText, selection = TextRange(countText.length)),
                 placeholder = stringResource(id = R.string.menu_count_placeholder),
                 keyboardType = KeyboardType.Number,
@@ -367,7 +368,7 @@ private fun MenuInputFields(
             )
             val priceText = formatMenuPrice(menu.price)
             MenuTextField(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(MENU_PRICE_FIELD_WEIGHT),
                 value = TextFieldValue(text = priceText, selection = TextRange(menuPriceCursor(priceText))),
                 placeholder = stringResource(id = R.string.menu_price_placeholder),
                 keyboardType = KeyboardType.Number,
@@ -402,7 +403,9 @@ private fun MenuTextField(
         value = value,
         onValueChange = onValueChange,
         singleLine = true,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = TextFieldDefaults.MinHeight),
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = ImeAction.Next),
         textStyle = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.W400, color = MaterialTheme.colorScheme.onSurface),
         cursorBrush = SolidColor(Gray30),
@@ -436,7 +439,9 @@ private fun MenuTextField(
     )
 }
 
-private val MENU_FIELD_HORIZONTAL_PADDING = 12.dp
+private val MENU_FIELD_HORIZONTAL_PADDING = 8.dp
+private const val MENU_COUNT_FIELD_WEIGHT = 2f
+private const val MENU_PRICE_FIELD_WEIGHT = 3f
 
 @Composable
 private fun AddMenuButton(onClick: () -> Unit) {
