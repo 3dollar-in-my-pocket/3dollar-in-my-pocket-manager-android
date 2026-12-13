@@ -44,7 +44,8 @@
 
     <string name="store_post_like">좋아요</string>
     <string name="store_post_like_count">좋아요 %1$d</string>
-    <string name="menu_count_placeholder">갯수를 입력해 주세요 (선택)</string>
+    <string name="menu_count_placeholder">개수</string>
+    <string name="menu_price_placeholder">가격</string>
     <string name="menu_count_unit">개</string>
     <string name="menu_reorder_handle">순서 변경</string>
     <string name="menu_incomplete_message">* 메뉴명과 가격을 입력해주세요.</string>
