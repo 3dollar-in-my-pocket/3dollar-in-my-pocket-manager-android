@@ -98,7 +98,9 @@ fun HomeRoute(
         cameraPositionState = cameraPositionState,
         onStoreStateUpdate = { storeStateType, _ ->
             when (storeStateType) {
-                StoreStateType.OPEN -> openStoreIfInRange(context, viewModel, uiState.currentLocation, cameraPositionState.position.target)
+                StoreStateType.OPEN -> viewModel.onStartClick {
+                    openStoreIfInRange(context, viewModel, uiState.currentLocation, cameraPositionState.position.target)
+                }
                 StoreStateType.CLOSE -> viewModel.onShutterClick()
             }
         },
