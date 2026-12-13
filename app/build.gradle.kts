@@ -24,8 +24,8 @@ android {
     defaultConfig {
         targetSdk = 36
         applicationId = "app.threedollars.manager"
-        versionCode = 25
-        versionName = "1.5.0"
+        versionCode = 26
+        versionName = "1.6.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
