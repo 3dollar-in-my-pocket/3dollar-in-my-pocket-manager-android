@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
@@ -32,66 +30,55 @@ internal fun ReviewListView(
     onAllReviewNavigate: (String?) -> Unit,
     onStickerClick: (String, String) -> Unit,
 ) {
-    Card(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors().copy(
-            containerColor = White
-        )
+            .background(White)
+            .padding(vertical = 12.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .padding(
-                    horizontal = 16.dp,
-                    vertical = 12.dp
-                )
-        ) {
-            TotalReviewCountView(
-                reviewTotalCount = reviewTotalCount,
-                rating = rating
-            )
-            if (reviews.isNotEmpty()) {
-                reviews.forEach { reviewVo ->
-                    Spacer(modifier = Modifier.height(20.dp))
+        TotalReviewCountView(
+            reviewTotalCount = reviewTotalCount,
+            rating = rating
+        )
+        if (reviews.isNotEmpty()) {
+            reviews.forEach { reviewVo ->
+                Spacer(modifier = Modifier.height(20.dp))
 
-                    if (reviewVo.status == "FILTERED") {
-                        BlindReviewCardView(reviewVo = reviewVo)
-                    } else {
-                        ReviewCardView(
-                            reviewVo = reviewVo,
-                            storeName = storeName,
-                            onReviewDetailClick = onAllReviewNavigate,
-                            onStickerClick = onStickerClick
-                        )
-                    }
-                }
-
-                Button(
-                    onClick = {
-                        onAllReviewNavigate(null)
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 12.dp)
-                        .padding(horizontal = 24.dp),
-                    shape = RoundedCornerShape(8.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Green
-                    )
-                ) {
-                    Text(
-                        modifier = Modifier.padding(vertical = 8.dp),
-                        text = "리뷰 전체 보기",
-                        fontSize = 14.sp,
-                        color = White,
-                        fontWeight = FontWeight.SemiBold
+                if (reviewVo.status == "FILTERED") {
+                    BlindReviewCardView(reviewVo = reviewVo)
+                } else {
+                    ReviewCardView(
+                        reviewVo = reviewVo,
+                        storeName = storeName,
+                        onReviewDetailClick = onAllReviewNavigate,
+                        onStickerClick = onStickerClick
                     )
                 }
-            } else if (reviewTotalCount == 0) {
-                ReviewEmptyView()
             }
+
+            Button(
+                onClick = {
+                    onAllReviewNavigate(null)
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp)
+                    .padding(horizontal = 24.dp),
+                shape = RoundedCornerShape(8.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Green
+                )
+            ) {
+                Text(
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    text = "리뷰 전체 보기",
+                    fontSize = 14.sp,
+                    color = White,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        } else if (reviewTotalCount == 0) {
+            ReviewEmptyView()
         }
     }
 }
