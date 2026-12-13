@@ -35,7 +35,7 @@ internal object HomeSpacing {
     val addressInnerHorizontal = 24.dp
     val cardCorner = 20.dp
     val cardTop = 24.dp
-    val cardBottom = 32.dp
+    val cardBottom = 16.dp
     val cardTextStart = 2.dp
     val offTitleToDescription = 8.dp
     val onTitleToDescription = 2.dp
