@@ -52,6 +52,7 @@ import app.threedollars.common.util.PhoneNumberUtils
 import app.threedollars.manager.feature.storemanagement.ContentUriToRequestBody
 import app.threedollars.manager.feature.storemanagement.R
 import app.threedollars.manager.feature.storemanagement.ScreenType
+import app.threedollars.manager.feature.storemanagement.components.sns.SnsAccountRoute
 import app.threedollars.manager.feature.storemanagement.model.BossStoreRetrieveVo
 import app.threedollars.manager.feature.storemanagement.model.StoreCategoriesVo
 
@@ -128,6 +129,7 @@ internal fun ProfileEditScreen(
                             topEnd = 32.dp
                         )
                     ),
+                storeId = bossStoreRetrieve.bossStoreId,
                 storeCategories = storeCategories,
                 name = name,
                 photoState = photoState,
@@ -226,6 +228,7 @@ fun ProfileEditBottom(
 @Composable
 internal fun ProfileEditContents(
     modifier: Modifier = Modifier,
+    storeId: String,
     storeCategories: List<StoreCategoriesVo>,
     name: String,
     photoState: RepresentativePhotoState,
@@ -266,17 +269,17 @@ internal fun ProfileEditContents(
             onPhotoDelete = onPhotoDelete,
             onPhotoMove = onPhotoMove,
         )
-        ProFileTitleTextContent(
-            titleText = "SNS",
-            isExplanationText = false,
-            isRequired = false
-        )
-        DefaultTextFieldContent(
-            default = sns,
-            hint = "SNS를 입력해 주세요.",
-            maxLength = SNS_URL_MAX_LENGTH,
-            keyboardType = KeyboardType.Uri,
-            onChangeText = onChangeSNS
+        SnsAccountRoute(
+            storeId = storeId,
+            addressInput = {
+                DefaultTextFieldContent(
+                    default = sns,
+                    hint = stringResource(id = R.string.sns_address_hint),
+                    maxLength = SNS_URL_MAX_LENGTH,
+                    keyboardType = KeyboardType.Uri,
+                    onChangeText = onChangeSNS
+                )
+            }
         )
         ProFileTitleTextContent(
             titleText = "연락처",

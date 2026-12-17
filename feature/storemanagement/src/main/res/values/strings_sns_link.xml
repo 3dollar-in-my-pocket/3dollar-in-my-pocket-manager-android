@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sns_section_title">SNS 계정</string>
+    <string name="sns_section_description">연결하면 최근 게시물이 손님 앱 가게 상세에 자동으로 보여요.</string>
+    <string name="sns_platform_threads">쓰레드</string>
+    <string name="sns_platform_instagram">인스타그램</string>
+    <string name="sns_platform_threads_hint">최근 게시물이 손님 앱에 보여요</string>
+    <string name="sns_platform_instagram_hint">프로페셔널 계정만 연결돼요</string>
+    <string name="sns_connect">연결하기</string>
+    <string name="sns_reconnect">다시 연결</string>
+    <string name="sns_disconnect">해제</string>
+    <string name="sns_username">\@%1$s</string>
+    <string name="sns_connected_status">%1$s 연결됨</string>
+    <string name="sns_expired_status">연결이 만료됐어요</string>
+    <string name="sns_expired_guide">%1$s 비밀번호를 바꾸거나 권한이 풀리면 연결이 끊겨요. 기존 글은 그대로 보이고, 다시 연결하면 새 글이 다시 올라와요.</string>
+    <string name="sns_expired_banner">%1$s 연결이 만료돼 새 글이 손님 앱에 올라오지 않아요. 기존 글은 그대로 보여요.</string>
+    <string name="sns_platform_separator">·</string>
+    <string name="sns_add_another_account">+ 다른 %1$s 계정 연결</string>
+    <string name="sns_address_only_toggle">연결 없이 주소만 입력할게요</string>
+    <string name="sns_address_only_guide">주소만 넣으면 손님 앱엔 바로가기 버튼만 보여요. 게시물까지 보여 주려면 위에서 연결해 주세요.</string>
+    <string name="sns_address_hint">SNS를 입력해 주세요.</string>
+    <string name="sns_disconnect_dialog_title">%1$s 연결을 해제할까요?</string>
+    <string name="sns_disconnect_dialog_message">해제하면 손님 앱 가게 상세에서 %1$s 게시물이 더 이상 보이지 않아요. 언제든 다시 연결할 수 있어요.</string>
+    <string name="sns_cancel">취소</string>
+    <string name="sns_notice_connected">%1$s 계정을 연결했어요</string>
+    <string name="sns_notice_disconnected">%1$s 연결을 해제했어요</string>
+    <string name="sns_notice_canceled">연동이 취소되었어요</string>
+    <string name="sns_notice_expired_request">연동 요청이 만료됐어요. 처음부터 다시 시도해 주세요.</string>
+    <string name="sns_notice_failed">연동에 실패했어요. 다시 시도해 주세요.</string>
+    <string name="sns_notice_browser_unavailable">로그인 화면을 열 수 있는 브라우저가 없어요</string>
+</resources>
