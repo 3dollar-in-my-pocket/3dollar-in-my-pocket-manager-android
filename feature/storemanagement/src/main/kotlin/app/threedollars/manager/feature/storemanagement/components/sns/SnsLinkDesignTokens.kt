@@ -35,6 +35,8 @@ internal object SnsLinkColors {
     val outlineButtonText = Gray65
     val connectedDot = Green
     val toggleText = Gray80
+    val badgeBackground = AlertPink100
+    val badgeText = AlertPink500
     val onFilledButton = White
     val threadsIconBackground = Black
     val instagramGradient = listOf(
@@ -56,6 +58,7 @@ internal object SnsLinkTextStyles {
     val filledButton = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = SnsLinkColors.onFilledButton)
     val outlineButton = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium, color = SnsLinkColors.outlineButtonText)
     val toggle = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium, color = SnsLinkColors.toggleText)
+    val badge = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = SnsLinkColors.badgeText)
     val addressGuide = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Normal, color = SnsLinkColors.subtitle)
 }
 
@@ -71,4 +74,6 @@ internal object SnsLinkSpacing {
     val buttonCorner = 8.dp
     val bannerCorner = 12.dp
     val connectedDotSize = 6.dp
+    val badgeCorner = 4.dp
+    val infoIconSize = 14.dp
 }

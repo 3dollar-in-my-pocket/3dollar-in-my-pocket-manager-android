@@ -29,4 +29,12 @@ class AppConfigRepositoryImpl @Inject constructor(
     override suspend fun saveMessageSubTabTooltipShown() = localDataSource.saveMessageSubTabTooltipShown()
 
     override suspend fun clearMessageTooltipShown() = localDataSource.clearMessageTooltipShown()
+
+    override fun isInstagramPrecheckDismissed(): Flow<Boolean> = localDataSource.isInstagramPrecheckDismissed()
+
+    override suspend fun saveInstagramPrecheckDismissed() = localDataSource.saveInstagramPrecheckDismissed()
+
+    override fun isInstagramConnectedOnDevice(): Flow<Boolean> = localDataSource.isInstagramConnectedOnDevice()
+
+    override suspend fun saveInstagramConnectedOnDevice() = localDataSource.saveInstagramConnectedOnDevice()
 }

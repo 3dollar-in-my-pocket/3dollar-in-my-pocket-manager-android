@@ -33,6 +33,7 @@ import app.threedollars.manager.feature.storemanagement.R
 internal fun SnsAccountSection(
     state: SnsLinkState,
     onConnect: (SnsPlatform) -> Unit,
+    onShowProfessionalGuide: () -> Unit,
     onDisconnect: (SnsLinkDto) -> Unit,
     addressInput: @Composable () -> Unit,
 ) {
@@ -55,6 +56,7 @@ internal fun SnsAccountSection(
                 group = group,
                 enabled = actionsEnabled,
                 onConnect = { onConnect(group.platform) },
+                onShowProfessionalGuide = onShowProfessionalGuide,
                 onDisconnect = onDisconnect,
             )
         }
@@ -67,10 +69,16 @@ private fun SnsPlatformGroupRows(
     group: SnsPlatformGroup,
     enabled: Boolean,
     onConnect: () -> Unit,
+    onShowProfessionalGuide: () -> Unit,
     onDisconnect: (SnsLinkDto) -> Unit,
 ) {
     if (group.links.isEmpty()) {
-        SnsDisconnectedRow(platform = group.platform, enabled = enabled, onConnect = onConnect)
+        SnsDisconnectedRow(
+            platform = group.platform,
+            enabled = enabled,
+            onConnect = onConnect,
+            onShowProfessionalGuide = onShowProfessionalGuide,
+        )
         return
     }
     group.links.forEach { link ->
@@ -142,6 +150,7 @@ private fun SnsAccountSectionPreview() {
             ),
         ),
         onConnect = {},
+        onShowProfessionalGuide = {},
         onDisconnect = {},
         addressInput = {},
     )

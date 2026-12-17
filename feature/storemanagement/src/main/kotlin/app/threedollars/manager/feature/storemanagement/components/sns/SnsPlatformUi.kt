@@ -15,12 +15,8 @@ internal val SnsPlatform.labelRes: Int
         SnsPlatform.INSTAGRAM -> R.string.sns_platform_instagram
     }
 
-@get:StringRes
-internal val SnsPlatform.hintRes: Int
-    get() = when (this) {
-        SnsPlatform.THREADS -> R.string.sns_platform_threads_hint
-        SnsPlatform.INSTAGRAM -> R.string.sns_platform_instagram_hint
-    }
+internal val SnsPlatform.requiresProfessionalAccount: Boolean
+    get() = this == SnsPlatform.INSTAGRAM
 
 @get:DrawableRes
 internal val SnsPlatform.iconRes: Int

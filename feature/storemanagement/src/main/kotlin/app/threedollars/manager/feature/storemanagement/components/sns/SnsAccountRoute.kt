@@ -59,7 +59,8 @@ internal fun SnsAccountRoute(
 
     SnsAccountSection(
         state = state,
-        onConnect = viewModel::startLink,
+        onConnect = viewModel::requestConnect,
+        onShowProfessionalGuide = viewModel::showProfessionalSwitchGuide,
         onDisconnect = viewModel::requestDisconnect,
         addressInput = addressInput,
     )
@@ -76,10 +77,15 @@ internal fun SnsAccountRoute(
         )
     }
 
-    if (state.showProfessionalAccountGuide) {
+    state.proGuideStep?.let { step ->
         SnsProfessionalAccountSheet(
-            onDismiss = viewModel::dismissProfessionalAccountGuide,
+            step = step,
+            isDontShowAgainChecked = state.isPrecheckDontShowAgainChecked,
+            onDontShowAgainChange = viewModel::setPrecheckDontShowAgain,
+            onConfirmProfessional = viewModel::confirmProfessionalAccount,
+            onShowSwitchGuide = viewModel::showProfessionalSwitchGuide,
             onRetry = viewModel::retryAfterProfessionalSwitch,
+            onDismiss = viewModel::dismissProfessionalAccountGuide,
         )
     }
 }

@@ -13,7 +13,9 @@ internal data class SnsLinkState(
     val isProcessing: Boolean = false,
     val isAwaitingAuthorization: Boolean = false,
     val disconnectTarget: SnsLinkDto? = null,
-    val showProfessionalAccountGuide: Boolean = false,
+    val proGuideStep: SnsProGuideStep? = null,
+    val isPrecheckDontShowAgainChecked: Boolean = false,
+    val isInstagramPrecheckSkippedOnDevice: Boolean = false,
 ) {
     val platformGroups: List<SnsPlatformGroup>
         get() = SnsPlatform.entries.map { platform ->
@@ -29,6 +31,25 @@ internal data class SnsLinkState(
     }
 
     fun withoutLink(snsLinkId: String): SnsLinkState = copy(links = links.filterNot { it.snsLinkId == snsLinkId })
+
+    fun needsInstagramPrecheck(platform: SnsPlatform): Boolean =
+        platform == SnsPlatform.INSTAGRAM &&
+            !isInstagramPrecheckSkippedOnDevice &&
+            links.none { it.platform == SnsPlatform.INSTAGRAM }
+
+    val shouldRememberPrecheckDismissal: Boolean
+        get() = proGuideStep == SnsProGuideStep.PRECHECK && isPrecheckDontShowAgainChecked
+
+    fun withProGuide(step: SnsProGuideStep?): SnsLinkState = copy(
+        proGuideStep = step,
+        isPrecheckDontShowAgainChecked = isPrecheckDontShowAgainChecked && step == SnsProGuideStep.PRECHECK,
+    )
+}
+
+internal enum class SnsProGuideStep {
+    PRECHECK,
+    GUIDE,
+    FAILED,
 }
 
 internal data class SnsPlatformGroup(

@@ -12,6 +12,7 @@ import app.threedollars.domain.sns.SnsLinkReturnUrl
 import app.threedollars.domain.usecase.ConnectSnsLinkUseCase
 import app.threedollars.domain.usecase.DisconnectSnsLinkUseCase
 import app.threedollars.domain.usecase.GetSnsLinksUseCase
+import app.threedollars.domain.usecase.InstagramPrecheckUseCase
 import app.threedollars.domain.usecase.StartSnsLinkUseCase
 import app.threedollars.manager.feature.storemanagement.BuildConfig
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -33,6 +34,7 @@ internal class SnsLinkViewModel @Inject constructor(
     private val startSnsLinkUseCase: StartSnsLinkUseCase,
     private val connectSnsLinkUseCase: ConnectSnsLinkUseCase,
     private val disconnectSnsLinkUseCase: DisconnectSnsLinkUseCase,
+    private val instagramPrecheckUseCase: InstagramPrecheckUseCase,
     private val callbackChannel: SnsLinkCallbackChannel,
 ) : BaseViewModel() {
 
@@ -48,6 +50,11 @@ internal class SnsLinkViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             callbackChannel.pending.filterNotNull().collect { consumePendingCallback() }
+        }
+        viewModelScope.launch {
+            instagramPrecheckUseCase.isSkippedOnDevice().collect { skipped ->
+                _stateFlow.update { it.copy(isInstagramPrecheckSkippedOnDevice = skipped) }
+            }
         }
     }
 
@@ -95,13 +102,44 @@ internal class SnsLinkViewModel @Inject constructor(
         }
     }
 
+    fun requestConnect(platform: SnsPlatform) {
+        val state = _stateFlow.value
+        if (state.isProcessing) return
+        if (state.needsInstagramPrecheck(platform)) {
+            _stateFlow.update { it.withProGuide(SnsProGuideStep.PRECHECK) }
+        } else {
+            startLink(platform)
+        }
+    }
+
+    fun showProfessionalSwitchGuide() {
+        moveProGuide(SnsProGuideStep.GUIDE)
+    }
+
+    fun setPrecheckDontShowAgain(checked: Boolean) {
+        _stateFlow.update { it.copy(isPrecheckDontShowAgainChecked = checked) }
+    }
+
+    fun confirmProfessionalAccount() {
+        moveProGuide(null)
+        startLink(SnsPlatform.INSTAGRAM)
+    }
+
     fun dismissProfessionalAccountGuide() {
-        _stateFlow.update { it.copy(showProfessionalAccountGuide = false) }
+        moveProGuide(null)
     }
 
     fun retryAfterProfessionalSwitch() {
-        dismissProfessionalAccountGuide()
+        moveProGuide(null)
         startLink(SnsPlatform.INSTAGRAM)
+    }
+
+    private fun moveProGuide(step: SnsProGuideStep?) {
+        val shouldRemember = _stateFlow.value.shouldRememberPrecheckDismissal
+        _stateFlow.update { it.withProGuide(step) }
+        if (shouldRemember) {
+            viewModelScope.launch { instagramPrecheckUseCase.markDontShowAgain() }
+        }
     }
 
     fun onAuthorizationOpenFailed() {
@@ -161,7 +199,7 @@ internal class SnsLinkViewModel @Inject constructor(
 
     private fun handleFailure(callback: SnsLinkCallback.Failed) {
         if (callback.needsProfessionalAccountGuide) {
-            _stateFlow.update { it.copy(showProfessionalAccountGuide = true) }
+            _stateFlow.update { it.withProGuide(SnsProGuideStep.FAILED) }
         } else {
             viewModelScope.launch {
                 _effectFlow.emit(SnsLinkEffect.ShowNotice(callback.failure.toNotice(), callback.platform))
@@ -182,6 +220,7 @@ internal class SnsLinkViewModel @Inject constructor(
             if (result is Resource.Success) {
                 val link = result.data
                 _stateFlow.update { state -> (if (link != null) state.withLink(link) else state).copy(isProcessing = false) }
+                if (callback.platform == SnsPlatform.INSTAGRAM) instagramPrecheckUseCase.markInstagramConnected()
                 _effectFlow.emit(SnsLinkEffect.ShowNotice(SnsLinkNotice.CONNECTED, callback.platform))
             } else {
                 _stateFlow.update { it.copy(isProcessing = false) }

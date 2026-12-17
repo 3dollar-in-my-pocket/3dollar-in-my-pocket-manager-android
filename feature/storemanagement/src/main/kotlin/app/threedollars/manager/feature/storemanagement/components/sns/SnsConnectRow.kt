@@ -36,12 +36,19 @@ internal fun SnsDisconnectedRow(
     platform: SnsPlatform,
     enabled: Boolean,
     onConnect: () -> Unit,
+    onShowProfessionalGuide: () -> Unit,
 ) {
     SnsRowContainer(isExpired = false) {
         SnsRowHeader(
             platform = platform,
             title = stringResource(platform.labelRes),
-            subtitle = { Text(text = stringResource(platform.hintRes), style = SnsLinkTextStyles.rowSubtitle) },
+            subtitle = {
+                if (platform.requiresProfessionalAccount) {
+                    SnsProfessionalRequirement(onInfoClick = onShowProfessionalGuide)
+                } else {
+                    Text(text = stringResource(R.string.sns_platform_threads_hint), style = SnsLinkTextStyles.rowSubtitle)
+                }
+            },
         ) {
             SnsFilledButton(
                 text = stringResource(R.string.sns_connect),
@@ -163,6 +170,33 @@ private fun SnsPlatformIcon(platform: SnsPlatform) {
 }
 
 @Composable
+private fun SnsProfessionalRequirement(onInfoClick: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        SnsProfessionalBadge()
+        Image(
+            modifier = Modifier
+                .clip(CircleShape)
+                .clickable(onClick = onInfoClick)
+                .padding(4.dp)
+                .size(SnsLinkSpacing.infoIconSize),
+            painter = painterResource(R.drawable.ic_sns_info),
+            contentDescription = stringResource(R.string.sns_professional_info),
+        )
+    }
+}
+
+@Composable
+private fun SnsProfessionalBadge() {
+    Text(
+        modifier = Modifier
+            .background(SnsLinkColors.badgeBackground, RoundedCornerShape(SnsLinkSpacing.badgeCorner))
+            .padding(horizontal = 6.dp, vertical = 2.dp),
+        text = stringResource(R.string.sns_professional_badge),
+        style = SnsLinkTextStyles.badge,
+    )
+}
+
+@Composable
 private fun SnsConnectedStatus(platformLabel: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
@@ -218,7 +252,8 @@ private fun SnsConnectRowPreview() {
         modifier = Modifier.padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        SnsDisconnectedRow(platform = SnsPlatform.THREADS, enabled = true, onConnect = {})
+        SnsDisconnectedRow(platform = SnsPlatform.THREADS, enabled = true, onConnect = {}, onShowProfessionalGuide = {})
+        SnsDisconnectedRow(platform = SnsPlatform.INSTAGRAM, enabled = true, onConnect = {}, onShowProfessionalGuide = {})
         SnsLinkedRow(
             link = SnsLinkDto("1", SnsPlatform.THREADS, SnsLinkStatus.CONNECTED, "bungeo.lab", "2026-12-13T14:05:00"),
             enabled = true,
