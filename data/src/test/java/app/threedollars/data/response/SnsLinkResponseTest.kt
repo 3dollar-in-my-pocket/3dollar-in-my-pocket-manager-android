@@ -1,5 +1,6 @@
 package app.threedollars.data.response
 
+import app.threedollars.data.BaseResponse
 import app.threedollars.domain.dto.SnsLinkStatus
 import app.threedollars.domain.dto.SnsPlatform
 import kotlinx.serialization.json.Json
@@ -24,7 +25,7 @@ class SnsLinkResponseTest {
 
         val links = response.toDtos()
 
-        assertEquals(listOf("1789234501234567890", "1789234509876543210", "1789234512345678901", "1789234588888888888"), links.map { it.snsLinkId })
+        assertEquals(listOf("1789234501234567890", "1789234509876543210", "1789234512345678901"), links.map { it.snsLinkId })
         assertEquals(SnsPlatform.THREADS, links[0].platform)
         assertEquals(SnsLinkStatus.CONNECTED, links[0].status)
         assertEquals("my_store", links[0].username)
@@ -34,12 +35,20 @@ class SnsLinkResponseTest {
 
     @Test
     fun `TH1734_TC1_앱이_모르는_플랫폼은_목록에서_빼고_모르는_상태는_만료로_다룬다`() {
-        val response = json.decodeFromString<SnsLinkListResponse>(fixture("snsLinkList.json"))
+        val response = json.decodeFromString<SnsLinkListResponse>(fixture("snsLinkListUnknownValues.json"))
 
         val links = response.toDtos()
 
         assertEquals(false, links.any { it.username == "my_store_tt" })
         assertEquals(SnsLinkStatus.EXPIRED, links.first { it.username == "my_store_old" }.status)
+    }
+
+    @Test
+    fun `TH1734_TC1_dev서버의_빈_목록_응답은_빈_리스트가_된다`() {
+        val response = json.decodeFromString<BaseResponse<SnsLinkListResponse>>(fixture("snsLinkListEmptyDev.json"))
+
+        assertEquals(true, response.ok)
+        assertEquals(emptyList<Any>(), checkNotNull(response.data).toDtos())
     }
 
     @Test
