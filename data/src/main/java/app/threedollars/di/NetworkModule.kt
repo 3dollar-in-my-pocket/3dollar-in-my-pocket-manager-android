@@ -7,6 +7,7 @@ import app.threedollars.data.BuildConfig
 import app.threedollars.db.DataStoreManager
 import app.threedollars.network.MaintenanceInterceptor
 import app.threedollars.network.NetworkService
+import app.threedollars.network.SensitiveRequestSkippingInterceptor
 import app.threedollars.source.LocalDataSourceImpl.Companion.ACCESS_TOKEN
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import dagger.Module
@@ -54,14 +55,14 @@ object NetworkModule {
 
                 val request = it.request().newBuilder()
                     .removeHeader("User-Agent")
-                    .addHeader("User-Agent", versionName + " (${applicationId}); " + Build.VERSION.SDK_INT)
+                    .addHeader("User-Agent", versionName + " ($applicationId); " + Build.VERSION.SDK_INT)
                     .addHeader("Authorization", "Bearer $token")
                     .addHeader("X-ANDROID-SERVICE-VERSION", BuildConfig.BUILD_TYPE + "_" + versionName)
                     .build()
                 it.proceed(request)
             }
             .addInterceptor(maintenanceInterceptor)
-            .addInterceptor(httpLoggingInterceptor)
+            .addInterceptor(SensitiveRequestSkippingInterceptor(httpLoggingInterceptor))
             .build()
     }
 

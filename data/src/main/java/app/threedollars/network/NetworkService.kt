@@ -14,6 +14,8 @@ import app.threedollars.data.request.NonceRequest
 import app.threedollars.data.request.ReportRequest
 import app.threedollars.data.request.ReviewCommentRequest
 import app.threedollars.data.request.SignUpRequest
+import app.threedollars.data.request.SnsLinkAuthorizationRequest
+import app.threedollars.data.request.SnsLinkConnectRequest
 import app.threedollars.data.request.StoreMessageCreateRequest
 import app.threedollars.data.request.StorePostRequest
 import app.threedollars.data.request.StorePreferenceRequest
@@ -31,6 +33,9 @@ import app.threedollars.data.response.FaqResponse
 import app.threedollars.data.response.ImageUploadResponse
 import app.threedollars.data.response.LoginResponse
 import app.threedollars.data.response.NonceResponse
+import app.threedollars.data.response.SnsLinkAuthorizationResponse
+import app.threedollars.data.response.SnsLinkListResponse
+import app.threedollars.data.response.SnsLinkResponse
 import app.threedollars.data.response.StickersReplaceRequest
 import app.threedollars.data.response.StoreCategoriesResponse
 import app.threedollars.data.response.StoreMessageCreateResponse
@@ -321,4 +326,29 @@ internal interface NetworkService {
         @Header("X-Nonce-Token") nonce: String,
         @Body storeMessageCreateRequest: StoreMessageCreateRequest,
     ): Response<BaseResponse<StoreMessageCreateResponse>>
+
+    @GET("v1/boss/store/{storeId}/sns-links")
+    suspend fun getSnsLinks(
+        @Path("storeId") storeId: String,
+    ): Response<BaseResponse<SnsLinkListResponse>>
+
+    @POST("v1/boss/store/{storeId}/sns-link/{snsPlatform}/authorization")
+    suspend fun postSnsLinkAuthorization(
+        @Path("storeId") storeId: String,
+        @Path("snsPlatform") snsPlatform: String,
+        @Body snsLinkAuthorizationRequest: SnsLinkAuthorizationRequest,
+    ): Response<BaseResponse<SnsLinkAuthorizationResponse>>
+
+    @POST("v1/boss/store/{storeId}/sns-link/{snsPlatform}")
+    suspend fun postSnsLinkConnect(
+        @Path("storeId") storeId: String,
+        @Path("snsPlatform") snsPlatform: String,
+        @Body snsLinkConnectRequest: SnsLinkConnectRequest,
+    ): Response<BaseResponse<SnsLinkResponse>>
+
+    @DELETE("v1/boss/store/{storeId}/sns-link/{snsLinkId}")
+    suspend fun deleteSnsLink(
+        @Path("storeId") storeId: String,
+        @Path("snsLinkId") snsLinkId: String,
+    ): Response<BaseResponse<String>>
 }
