@@ -16,4 +16,9 @@ interface AppConfigRepository {
     fun isMessageSubTabTooltipShown(): Flow<Boolean>
     suspend fun saveMessageSubTabTooltipShown()
     suspend fun clearMessageTooltipShown()
+
+    fun isInstagramPrecheckDismissed(): Flow<Boolean>
+    suspend fun saveInstagramPrecheckDismissed()
+    fun isInstagramConnectedOnDevice(): Flow<Boolean>
+    suspend fun saveInstagramConnectedOnDevice()
 }

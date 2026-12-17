@@ -10,6 +10,8 @@ import app.threedollars.data.request.BossStoreRequest
 import app.threedollars.data.request.CouponRegisterRequest
 import app.threedollars.data.request.LoginRequest
 import app.threedollars.data.request.SignUpRequest
+import app.threedollars.data.request.SnsLinkAuthorizationRequest
+import app.threedollars.data.request.SnsLinkConnectRequest
 import app.threedollars.data.request.StoreMessageCreateRequest
 import app.threedollars.data.request.StorePostRequest
 import app.threedollars.data.request.StorePreferenceRequest
@@ -27,6 +29,9 @@ import app.threedollars.data.response.FaqResponse
 import app.threedollars.data.response.ImageUploadResponse
 import app.threedollars.data.response.LoginResponse
 import app.threedollars.data.response.NonceResponse
+import app.threedollars.data.response.SnsLinkAuthorizationResponse
+import app.threedollars.data.response.SnsLinkListResponse
+import app.threedollars.data.response.SnsLinkResponse
 import app.threedollars.data.response.StickersReplaceRequest
 import app.threedollars.data.response.StoreCategoriesResponse
 import app.threedollars.data.response.StoreMessageCreateResponse
@@ -198,4 +203,12 @@ internal interface RemoteDataSource {
     suspend fun getStoreMessages(storeId: String, size: Int, cursor: String?): Resource<StoreMessageListResponse>
 
     suspend fun postStoreMessage(storeId: String, nonce: String, request: StoreMessageCreateRequest): Resource<StoreMessageCreateResponse>
+
+    suspend fun getSnsLinks(storeId: String): Resource<SnsLinkListResponse>
+
+    suspend fun postSnsLinkAuthorization(storeId: String, snsPlatform: String, request: SnsLinkAuthorizationRequest): Resource<SnsLinkAuthorizationResponse>
+
+    suspend fun postSnsLinkConnect(storeId: String, snsPlatform: String, request: SnsLinkConnectRequest): Resource<SnsLinkResponse>
+
+    suspend fun deleteSnsLink(storeId: String, snsLinkId: String): Resource<String>
 }

@@ -5,6 +5,7 @@ import app.threedollars.domain.repository.AppConfigRepository
 import app.threedollars.domain.repository.AppRepository
 import app.threedollars.domain.repository.CouponRepository
 import app.threedollars.domain.repository.ReviewRepository
+import app.threedollars.domain.repository.SnsLinkRepository
 import app.threedollars.domain.repository.StoreMessageRepository
 import app.threedollars.domain.repository.StorePostRepository
 import app.threedollars.domain.repository.StorePreferenceRepository
@@ -15,6 +16,7 @@ import app.threedollars.repository.AppConfigRepositoryImpl
 import app.threedollars.repository.AppRepositoryImpl
 import app.threedollars.repository.CouponRepositoryImpl
 import app.threedollars.repository.ReviewRepositoryImpl
+import app.threedollars.repository.SnsLinkRepositoryImpl
 import app.threedollars.repository.StoreMessageRepositoryImpl
 import app.threedollars.repository.StorePostRepositoryImpl
 import app.threedollars.repository.StorePreferenceRepositoryImpl
@@ -49,6 +51,10 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     internal abstract fun provideStorePostRepository(impl: StorePostRepositoryImpl): StorePostRepository
+
+    @Binds
+    @Singleton
+    internal abstract fun provideSnsLinkRepository(impl: SnsLinkRepositoryImpl): SnsLinkRepository
 
     @Binds
     @Singleton

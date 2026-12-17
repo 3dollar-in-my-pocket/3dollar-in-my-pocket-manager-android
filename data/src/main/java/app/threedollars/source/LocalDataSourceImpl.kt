@@ -57,6 +57,14 @@ class LocalDataSourceImpl @Inject constructor(private val dataStoreManager: Data
         dataStoreManager.saveBooleanData(MESSAGE_SUB_TAB_TOOLTIP_SHOWN, false)
     }
 
+    override fun isInstagramPrecheckDismissed(): Flow<Boolean> = dataStoreManager.getBooleanData(SNS_INSTAGRAM_PRECHECK_DISMISSED)
+
+    override suspend fun saveInstagramPrecheckDismissed() = dataStoreManager.saveBooleanData(SNS_INSTAGRAM_PRECHECK_DISMISSED, true)
+
+    override fun isInstagramConnectedOnDevice(): Flow<Boolean> = dataStoreManager.getBooleanData(SNS_INSTAGRAM_CONNECTED_ON_DEVICE)
+
+    override suspend fun saveInstagramConnectedOnDevice() = dataStoreManager.saveBooleanData(SNS_INSTAGRAM_CONNECTED_ON_DEVICE, true)
+
     companion object {
         const val SOCIAL_ACCESS_TOKEN = "social_access_token"
         const val ACCESS_TOKEN = "access_token"
@@ -67,5 +75,7 @@ class LocalDataSourceImpl @Inject constructor(private val dataStoreManager: Data
         const val COUPON_TOOLTIP_SHOWN = "coupon_tooltip_shown"
         const val MESSAGE_MAIN_TAB_TOOLTIP_SHOWN = "message_main_tab_tooltip_shown"
         const val MESSAGE_SUB_TAB_TOOLTIP_SHOWN = "message_sub_tab_tooltip_shown"
+        const val SNS_INSTAGRAM_PRECHECK_DISMISSED = "sns_instagram_precheck_dismissed"
+        const val SNS_INSTAGRAM_CONNECTED_ON_DEVICE = "sns_instagram_connected_on_device"
     }
 }

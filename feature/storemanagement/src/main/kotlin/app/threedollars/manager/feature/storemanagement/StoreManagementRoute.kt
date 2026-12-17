@@ -31,8 +31,10 @@ fun StoreManagementRoute(
         viewModel.loadMessageGuide()
     }
 
-    LaunchedEffect(requestedTab) {
+    val isStoreLoaded = uiState.bossStoreRetrieve.bossStoreId.isNotBlank()
+    LaunchedEffect(requestedTab, isStoreLoaded) {
         if (requestedTab == null) return@LaunchedEffect
+        if (requestedTab.requiresLoadedStore && !isStoreLoaded) return@LaunchedEffect
         viewModel.openTab(requestedTab)
         onRequestedTabHandled()
     }
@@ -75,7 +77,7 @@ fun StoreManagementRoute(
                 ScreenType.MENU_MANAGEMENT,
                 ScreenType.BOSS_COMMENT,
                 ScreenType.ACCOUNT,
-                    -> viewModel.updateScreenType(ScreenType.STORE_INFO)
+                -> viewModel.updateScreenType(ScreenType.STORE_INFO)
                 else -> {}
             }
         }

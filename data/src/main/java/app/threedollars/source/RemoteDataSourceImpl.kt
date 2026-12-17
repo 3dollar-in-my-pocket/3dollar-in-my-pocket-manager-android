@@ -15,6 +15,8 @@ import app.threedollars.data.request.LoginRequest
 import app.threedollars.data.request.ReportRequest
 import app.threedollars.data.request.ReviewCommentRequest
 import app.threedollars.data.request.SignUpRequest
+import app.threedollars.data.request.SnsLinkAuthorizationRequest
+import app.threedollars.data.request.SnsLinkConnectRequest
 import app.threedollars.data.request.StoreMessageCreateRequest
 import app.threedollars.data.request.StorePostRequest
 import app.threedollars.data.request.StorePreferenceRequest
@@ -32,6 +34,9 @@ import app.threedollars.data.response.FaqResponse
 import app.threedollars.data.response.ImageUploadResponse
 import app.threedollars.data.response.LoginResponse
 import app.threedollars.data.response.NonceResponse
+import app.threedollars.data.response.SnsLinkAuthorizationResponse
+import app.threedollars.data.response.SnsLinkListResponse
+import app.threedollars.data.response.SnsLinkResponse
 import app.threedollars.data.response.StickersReplaceRequest
 import app.threedollars.data.response.StoreCategoriesResponse
 import app.threedollars.data.response.StoreMessageCreateResponse
@@ -398,6 +403,30 @@ internal class RemoteDataSourceImpl @Inject constructor(private val networkServi
         request: StoreMessageCreateRequest,
     ): Resource<StoreMessageCreateResponse> = safeApiCall {
         networkService.postStoreMessage(storeId = storeId, nonce = nonce, storeMessageCreateRequest = request)
+    }
+
+    override suspend fun getSnsLinks(storeId: String): Resource<SnsLinkListResponse> = safeApiCall {
+        networkService.getSnsLinks(storeId = storeId)
+    }
+
+    override suspend fun postSnsLinkAuthorization(
+        storeId: String,
+        snsPlatform: String,
+        request: SnsLinkAuthorizationRequest,
+    ): Resource<SnsLinkAuthorizationResponse> = safeApiCall {
+        networkService.postSnsLinkAuthorization(storeId = storeId, snsPlatform = snsPlatform, snsLinkAuthorizationRequest = request)
+    }
+
+    override suspend fun postSnsLinkConnect(
+        storeId: String,
+        snsPlatform: String,
+        request: SnsLinkConnectRequest,
+    ): Resource<SnsLinkResponse> = safeApiCall {
+        networkService.postSnsLinkConnect(storeId = storeId, snsPlatform = snsPlatform, snsLinkConnectRequest = request)
+    }
+
+    override suspend fun deleteSnsLink(storeId: String, snsLinkId: String): Resource<String> = safeApiCall {
+        networkService.deleteSnsLink(storeId = storeId, snsLinkId = snsLinkId)
     }
 }
 

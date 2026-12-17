@@ -1,0 +1,7 @@
+{
+  "contents": [
+    { "snsLinkId": "1789234501234567890", "snsPlatform": "THREADS", "status": "CONNECTED", "username": "my_store", "connectedAt": "2026-12-13T14:05:00" },
+    { "snsLinkId": "1789234599999999999", "snsPlatform": "TIKTOK", "status": "CONNECTED", "username": "my_store_tt", "connectedAt": "2026-12-16T10:00:00" },
+    { "snsLinkId": "1789234588888888888", "snsPlatform": "INSTAGRAM", "status": "REVOKED", "username": "my_store_old", "connectedAt": "2026-12-16T11:00:00" }
+  ]
+}

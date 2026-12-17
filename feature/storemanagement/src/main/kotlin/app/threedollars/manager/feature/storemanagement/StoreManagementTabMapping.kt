@@ -9,7 +9,11 @@ internal fun StoreManagementTab.toScreenType(): ScreenType =
         StoreManagementTab.NEWS -> ScreenType.STORE_POST
         StoreManagementTab.MESSAGES -> ScreenType.MESSAGE
         StoreManagementTab.COUPONS -> ScreenType.COUPON
+        StoreManagementTab.PROFILE_EDIT -> ScreenType.PROFILE_EDIT
     }
+
+internal val StoreManagementTab.requiresLoadedStore: Boolean
+    get() = this == StoreManagementTab.PROFILE_EDIT
 
 internal fun StoreManagementViewModel.openTab(tab: StoreManagementTab) {
     when (val screenType = tab.toScreenType()) {
