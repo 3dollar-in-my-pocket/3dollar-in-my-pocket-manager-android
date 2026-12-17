@@ -36,7 +36,7 @@ internal fun SnsAccountSection(
     onDisconnect: (SnsLinkDto) -> Unit,
     addressInput: @Composable () -> Unit,
 ) {
-    val actionsEnabled = state.isLoaded && !state.isProcessing
+    val actionsEnabled = !state.isProcessing
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -81,11 +81,6 @@ private fun SnsPlatformGroupRows(
             onDisconnect = { onDisconnect(link) },
         )
     }
-    Text(
-        modifier = Modifier.clickable(enabled = enabled, onClick = onConnect),
-        text = stringResource(R.string.sns_add_another_account, stringResource(group.platform.labelRes)),
-        style = SnsLinkTextStyles.addAccount,
-    )
 }
 
 @Composable

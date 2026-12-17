@@ -2,6 +2,7 @@ package app.threedollars.manager.feature.storemanagement.components.sns
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
@@ -23,6 +24,11 @@ internal fun SnsAccountRoute(
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
 
     LaunchedEffect(storeId) { viewModel.onEntered(storeId) }
+
+    DisposableEffect(viewModel) {
+        viewModel.onScreenAttached()
+        onDispose { viewModel.onScreenDetached() }
+    }
 
     LifecycleResumeEffect(viewModel) {
         viewModel.onScreenResumed()
@@ -67,6 +73,13 @@ internal fun SnsAccountRoute(
             dismissText = stringResource(R.string.sns_cancel),
             onConfirm = viewModel::confirmDisconnect,
             onDismiss = viewModel::cancelDisconnect,
+        )
+    }
+
+    if (state.showProfessionalAccountGuide) {
+        SnsProfessionalAccountSheet(
+            onDismiss = viewModel::dismissProfessionalAccountGuide,
+            onRetry = viewModel::retryAfterProfessionalSwitch,
         )
     }
 }

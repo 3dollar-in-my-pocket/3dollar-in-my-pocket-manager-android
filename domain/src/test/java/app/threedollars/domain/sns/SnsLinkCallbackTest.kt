@@ -61,13 +61,37 @@ class SnsLinkCallbackTest {
     @Test
     fun `TH1734_TC4_받은_결과는_한번만_꺼내지고_두번째는_비어있다`() {
         val channel = SnsLinkCallbackChannel()
-        channel.publish(SnsLinkCallback.Failed(SnsPlatform.THREADS, SnsLinkFailure.DENIED))
+        channel.publish(SnsLinkCallback.Failed(SnsPlatform.THREADS, SnsLinkFailure.DENIED), receivedAtMillis = 1_000L)
 
-        val first = channel.take()
-        val second = channel.take()
+        val first = channel.take(nowMillis = 2_000L)
+        val second = channel.take(nowMillis = 2_000L)
 
         assertEquals(SnsLinkCallback.Failed(SnsPlatform.THREADS, SnsLinkFailure.DENIED), first)
         assertNull(second)
         assertNull(channel.pending.value)
+    }
+
+    @Test
+    fun `TH1734_TC4_state유효시간_10분이_지난_결과는_연결하지_않고_버린다`() {
+        val channel = SnsLinkCallbackChannel()
+        val receivedAt = 1_000L
+        channel.publish(SnsLinkCallback.Failed(SnsPlatform.THREADS, SnsLinkFailure.DENIED), receivedAtMillis = receivedAt)
+
+        val taken = channel.take(nowMillis = receivedAt + SnsLinkCallbackChannel.STATE_VALID_MILLIS + 1)
+
+        assertNull(taken)
+        assertNull(channel.pending.value)
+    }
+
+    @Test
+    fun `TH1734_TC4_연결화면이_붙어있는지_화면수로_판단한다`() {
+        val channel = SnsLinkCallbackChannel()
+
+        assertFalse(channel.hasAttachedScreen)
+        channel.attachScreen()
+        assertTrue(channel.hasAttachedScreen)
+        channel.detachScreen()
+        channel.detachScreen()
+        assertFalse(channel.hasAttachedScreen)
     }
 }

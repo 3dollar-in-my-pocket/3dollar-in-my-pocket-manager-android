@@ -9,6 +9,6 @@ import javax.inject.Inject
 class ConnectSnsLinkUseCase @Inject constructor(
     private val snsLinkRepository: SnsLinkRepository,
 ) {
-    suspend operator fun invoke(storeId: String, platform: SnsPlatform, state: String, handoff: String): Resource<SnsLinkDto> =
+    suspend operator fun invoke(storeId: String, platform: SnsPlatform, state: String, handoff: String): Resource<SnsLinkDto?> =
         snsLinkRepository.connect(storeId = storeId, platform = platform, state = state, handoff = handoff)
 }

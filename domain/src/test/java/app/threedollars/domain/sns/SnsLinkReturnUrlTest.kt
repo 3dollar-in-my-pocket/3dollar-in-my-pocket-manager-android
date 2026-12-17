@@ -14,10 +14,12 @@ class SnsLinkReturnUrlTest {
     }
 
     @Test
-    fun `TH1734_TC6_앱스킴의_snsLink_경로만_연동결과로_받는다`() {
-        assertTrue(SnsLinkReturnUrl.matches(scheme = "dollars-manager-dev", target = "snsLink"))
-        assertTrue(SnsLinkReturnUrl.matches(scheme = "dollars-manager", target = "snsLink"))
-        assertFalse(SnsLinkReturnUrl.matches(scheme = "dollars-manager", target = "store"))
-        assertFalse(SnsLinkReturnUrl.matches(scheme = "https", target = "snsLink"))
+    fun `TH1734_TC6_자기_빌드_스킴의_snsLink_경로만_연동결과로_받는다`() {
+        assertTrue(SnsLinkReturnUrl.matches(scheme = "dollars-manager-dev", target = "snsLink", isDevBuild = true))
+        assertTrue(SnsLinkReturnUrl.matches(scheme = "dollars-manager", target = "snsLink", isDevBuild = false))
+        assertFalse(SnsLinkReturnUrl.matches(scheme = "dollars-manager", target = "snsLink", isDevBuild = true))
+        assertFalse(SnsLinkReturnUrl.matches(scheme = "dollars-manager-dev", target = "snsLink", isDevBuild = false))
+        assertFalse(SnsLinkReturnUrl.matches(scheme = "dollars-manager", target = "store", isDevBuild = false))
+        assertFalse(SnsLinkReturnUrl.matches(scheme = "https", target = "snsLink", isDevBuild = false))
     }
 }

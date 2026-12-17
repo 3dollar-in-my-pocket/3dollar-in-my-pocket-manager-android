@@ -32,12 +32,18 @@ internal class SnsLinkRepositoryImpl @Inject constructor(
         platform: SnsPlatform,
         state: String,
         handoff: String,
-    ): Resource<SnsLinkDto> =
-        remoteDataSource.postSnsLinkConnect(
+    ): Resource<SnsLinkDto?> {
+        val result = remoteDataSource.postSnsLinkConnect(
             storeId = storeId,
             snsPlatform = platform.name,
             request = SnsLinkConnectRequest(state = state, handoff = handoff),
-        ).mapSuccess { it.toDtoOrNull() }
+        )
+        return if (result is Resource.Success) {
+            Resource.Success(data = result.data?.toDtoOrNull(), code = result.code)
+        } else {
+            Resource.Error(errorMessage = result.errorMessage, code = result.code)
+        }
+    }
 
     override suspend fun disconnect(storeId: String, snsLinkId: String): Resource<String> =
         remoteDataSource.deleteSnsLink(storeId = storeId, snsLinkId = snsLinkId).mapSuccess { it }

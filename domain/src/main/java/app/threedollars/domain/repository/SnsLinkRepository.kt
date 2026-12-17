@@ -9,7 +9,7 @@ interface SnsLinkRepository {
 
     suspend fun createAuthorization(storeId: String, platform: SnsPlatform, returnUrl: String): Resource<String>
 
-    suspend fun connect(storeId: String, platform: SnsPlatform, state: String, handoff: String): Resource<SnsLinkDto>
+    suspend fun connect(storeId: String, platform: SnsPlatform, state: String, handoff: String): Resource<SnsLinkDto?>
 
     suspend fun disconnect(storeId: String, snsLinkId: String): Resource<String>
 }

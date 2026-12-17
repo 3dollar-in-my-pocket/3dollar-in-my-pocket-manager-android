@@ -3,6 +3,8 @@ package app.threedollars.manager.feature.storemanagement.components.sns
 import app.threedollars.domain.dto.SnsLinkDto
 import app.threedollars.domain.dto.SnsLinkStatus
 import app.threedollars.domain.dto.SnsPlatform
+import app.threedollars.domain.sns.SnsLinkCallback
+import app.threedollars.domain.sns.SnsLinkFailure
 
 internal data class SnsLinkState(
     val storeId: String = "",
@@ -11,6 +13,7 @@ internal data class SnsLinkState(
     val isProcessing: Boolean = false,
     val isAwaitingAuthorization: Boolean = false,
     val disconnectTarget: SnsLinkDto? = null,
+    val showProfessionalAccountGuide: Boolean = false,
 ) {
     val platformGroups: List<SnsPlatformGroup>
         get() = SnsPlatform.entries.map { platform ->
@@ -48,3 +51,6 @@ internal sealed interface SnsLinkEffect {
 
     data class ShowServerMessage(val message: String?) : SnsLinkEffect
 }
+
+internal val SnsLinkCallback.Failed.needsProfessionalAccountGuide: Boolean
+    get() = platform == SnsPlatform.INSTAGRAM && failure == SnsLinkFailure.FAILED

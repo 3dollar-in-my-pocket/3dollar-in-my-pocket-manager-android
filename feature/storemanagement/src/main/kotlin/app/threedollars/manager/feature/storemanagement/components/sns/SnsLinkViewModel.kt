@@ -58,8 +58,21 @@ internal class SnsLinkViewModel @Inject constructor(
         consumePendingCallback()
     }
 
+    fun onScreenAttached() {
+        callbackChannel.attachScreen()
+    }
+
+    fun onScreenDetached() {
+        callbackChannel.detachScreen()
+    }
+
     fun onScreenResumed() {
-        if (!_stateFlow.value.isAwaitingAuthorization || callbackChannel.pending.value != null) return
+        val state = _stateFlow.value
+        if (!state.isLoaded) {
+            refresh()
+            return
+        }
+        if (!state.isAwaitingAuthorization || callbackChannel.pending.value != null) return
         _stateFlow.update { it.copy(isAwaitingAuthorization = false) }
         refresh()
     }
@@ -77,8 +90,18 @@ internal class SnsLinkViewModel @Inject constructor(
             } else {
                 _stateFlow.update { it.copy(isProcessing = false) }
                 _effectFlow.emit(SnsLinkEffect.ShowServerMessage(result.errorMessage))
+                refresh()
             }
         }
+    }
+
+    fun dismissProfessionalAccountGuide() {
+        _stateFlow.update { it.copy(showProfessionalAccountGuide = false) }
+    }
+
+    fun retryAfterProfessionalSwitch() {
+        dismissProfessionalAccountGuide()
+        startLink(SnsPlatform.INSTAGRAM)
     }
 
     fun onAuthorizationOpenFailed() {
@@ -132,11 +155,19 @@ internal class SnsLinkViewModel @Inject constructor(
         _stateFlow.update { it.copy(isAwaitingAuthorization = false) }
         when (callback) {
             is SnsLinkCallback.Authorized -> connect(storeId = storeId, callback = callback)
-            is SnsLinkCallback.Failed -> viewModelScope.launch {
+            is SnsLinkCallback.Failed -> handleFailure(callback)
+        }
+    }
+
+    private fun handleFailure(callback: SnsLinkCallback.Failed) {
+        if (callback.needsProfessionalAccountGuide) {
+            _stateFlow.update { it.copy(showProfessionalAccountGuide = true) }
+        } else {
+            viewModelScope.launch {
                 _effectFlow.emit(SnsLinkEffect.ShowNotice(callback.failure.toNotice(), callback.platform))
-                refresh()
             }
         }
+        refresh()
     }
 
     private fun connect(storeId: String, callback: SnsLinkCallback.Authorized) {
@@ -148,10 +179,10 @@ internal class SnsLinkViewModel @Inject constructor(
                 state = callback.state,
                 handoff = callback.handoff,
             )
-            val link = (result as? Resource.Success)?.data
-            if (link != null) {
-                _stateFlow.update { it.withLink(link).copy(isProcessing = false) }
-                _effectFlow.emit(SnsLinkEffect.ShowNotice(SnsLinkNotice.CONNECTED, link.platform))
+            if (result is Resource.Success) {
+                val link = result.data
+                _stateFlow.update { state -> (if (link != null) state.withLink(link) else state).copy(isProcessing = false) }
+                _effectFlow.emit(SnsLinkEffect.ShowNotice(SnsLinkNotice.CONNECTED, callback.platform))
             } else {
                 _stateFlow.update { it.copy(isProcessing = false) }
                 _effectFlow.emit(SnsLinkEffect.ShowServerMessage(result.errorMessage))

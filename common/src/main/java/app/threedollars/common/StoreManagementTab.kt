@@ -6,6 +6,7 @@ enum class StoreManagementTab(val queryValue: String) {
     NEWS("news"),
     MESSAGES("messages"),
     COUPONS("coupons"),
+    PROFILE_EDIT("profile-edit"),
     ;
 
     companion object {

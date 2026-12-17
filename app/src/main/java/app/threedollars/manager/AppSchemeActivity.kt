@@ -1,11 +1,15 @@
 package app.threedollars.manager
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
+import app.threedollars.common.StoreManagementTab
 import app.threedollars.domain.sns.SnsLinkCallbackChannel
+import app.threedollars.manager.deeplink.ManagerDeepLink
+import app.threedollars.manager.deeplink.isSnsLinkReturn
 import app.threedollars.manager.deeplink.toManagerDeepLink
 import app.threedollars.manager.deeplink.toSnsLinkCallback
 import app.threedollars.manager.sign.LoginNavItem
@@ -36,12 +40,10 @@ class AppSchemeActivity : ComponentActivity() {
 
     private fun handleAppSchemeIntent(intent: Intent?) {
         val uri = intent?.data
-        val snsLinkCallback = uri?.toSnsLinkCallback()
-        val mainIntent = if (snsLinkCallback != null) {
-            snsLinkCallbackChannel.publish(snsLinkCallback)
-            MainActivity.newIntent(this, deepLink = null)
-        } else {
-            uri?.toManagerDeepLink()?.let { deepLink -> MainActivity.newIntent(this, deepLink) }
+        val mainIntent = when {
+            uri == null -> null
+            uri.isSnsLinkReturn(isDevBuild = BuildConfig.DEBUG) -> snsLinkReturnIntent(uri, intent)
+            else -> uri.toManagerDeepLink()?.let { deepLink -> MainActivity.newIntent(this, deepLink) }
         }
         mainIntent?.let {
             startActivity(
@@ -49,5 +51,14 @@ class AppSchemeActivity : ComponentActivity() {
             )
         }
         finish()
+    }
+
+    private fun snsLinkReturnIntent(uri: Uri, intent: Intent): Intent {
+        val isReplayedFromRecents = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (!isReplayedFromRecents) {
+            uri.toSnsLinkCallback()?.let { snsLinkCallbackChannel.publish(it) }
+        }
+        val deepLink = if (snsLinkCallbackChannel.hasAttachedScreen) null else ManagerDeepLink.StoreManagement(StoreManagementTab.PROFILE_EDIT)
+        return MainActivity.newIntent(this, deepLink)
     }
 }

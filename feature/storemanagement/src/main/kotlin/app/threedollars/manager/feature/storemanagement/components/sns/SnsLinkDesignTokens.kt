@@ -56,7 +56,6 @@ internal object SnsLinkTextStyles {
     val filledButton = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = SnsLinkColors.onFilledButton)
     val outlineButton = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium, color = SnsLinkColors.outlineButtonText)
     val toggle = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium, color = SnsLinkColors.toggleText)
-    val addAccount = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium, color = SnsLinkColors.outlineButtonText)
     val addressGuide = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Normal, color = SnsLinkColors.subtitle)
 }
 

@@ -3,7 +3,10 @@ package app.threedollars.manager.feature.storemanagement.components.sns
 import app.threedollars.domain.dto.SnsLinkDto
 import app.threedollars.domain.dto.SnsLinkStatus
 import app.threedollars.domain.dto.SnsPlatform
+import app.threedollars.domain.sns.SnsLinkCallback
+import app.threedollars.domain.sns.SnsLinkFailure
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -63,5 +66,13 @@ class SnsLinkStateTest {
         val result = state.withoutLink("1")
 
         assertEquals(listOf("2"), result.links.map { it.snsLinkId })
+    }
+
+    @Test
+    fun `TH1734_TC5_인스타그램_FAILED_결과일때만_프로페셔널계정_안내시트를_띄운다`() {
+        assertTrue(SnsLinkCallback.Failed(SnsPlatform.INSTAGRAM, SnsLinkFailure.FAILED).needsProfessionalAccountGuide)
+        assertFalse(SnsLinkCallback.Failed(SnsPlatform.INSTAGRAM, SnsLinkFailure.DENIED).needsProfessionalAccountGuide)
+        assertFalse(SnsLinkCallback.Failed(SnsPlatform.INSTAGRAM, SnsLinkFailure.EXPIRED_REQUEST).needsProfessionalAccountGuide)
+        assertFalse(SnsLinkCallback.Failed(SnsPlatform.THREADS, SnsLinkFailure.FAILED).needsProfessionalAccountGuide)
     }
 }
